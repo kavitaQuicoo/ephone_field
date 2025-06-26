@@ -43,6 +43,7 @@ dependencies:
   go_router: ^15.2.3
   flutter_svg: ^2.2.0
   otp_pin_field: ^1.4.1
+  expansion_widget: ^0.1.0
 
 
 dev_dependencies:

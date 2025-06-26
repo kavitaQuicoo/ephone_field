@@ -19,11 +19,33 @@ class $AssetsImagesGen {
   AssetGenImage get applelogo =>
       const AssetGenImage('assets/images/applelogo.png');
 
+  /// File path: assets/images/banner1.png
+  AssetGenImage get banner1 => const AssetGenImage('assets/images/banner1.png');
+
+  /// File path: assets/images/coin-holding 1.png
+  AssetGenImage get coinHolding1 =>
+      const AssetGenImage('assets/images/coin-holding 1.png');
+
   /// File path: assets/images/gmail.png
   AssetGenImage get gmail => const AssetGenImage('assets/images/gmail.png');
 
+  /// File path: assets/images/money-wallet 1.png
+  AssetGenImage get moneyWallet1 =>
+      const AssetGenImage('assets/images/money-wallet 1.png');
+
+  /// File path: assets/images/sedan-left angle.png
+  AssetGenImage get sedanLeftAngle =>
+      const AssetGenImage('assets/images/sedan-left angle.png');
+
   /// List of all assets
-  List<AssetGenImage> get values => [applelogo, gmail];
+  List<AssetGenImage> get values => [
+    applelogo,
+    banner1,
+    coinHolding1,
+    gmail,
+    moneyWallet1,
+    sedanLeftAngle,
+  ];
 }
 
 class $AssetsSvgGen {

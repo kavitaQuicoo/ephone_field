@@ -124,6 +124,7 @@ class SetPasswordScreen extends StatelessWidget {
               ),
               SizedBox(height: 5.h),
               InkWell(
+                onTap: () => context.goNamed(AppRoutes.setProfile),
                 borderRadius: BorderRadius.circular(44.px),
                 child: Container(
                   height: 6.h,

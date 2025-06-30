@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/choose_earning_style.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/choose_your_city.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/complete_your_profile_screen.dart';
+import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_profile_photo_screen.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/ongoing_contribution.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/otp_verification_screen.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/set_password_screen.dart';
@@ -80,6 +81,11 @@ class AppRouter {
         path: '/completeYourProfile',
         builder: (context, state) => CompleteYourProfileScreen(),
       ),
+      GoRoute(
+        name: AppRoutes.uploadProfilePicture,
+        path: '/uploadProfilePicture',
+        builder: (context, state) => UploadProfilePhotoScreen(),
+      ),
     ],
   );
 }
@@ -97,4 +103,5 @@ class AppRoutes {
   static const String onGoingContribution = 'onGoingContribution';
   static const String chooseYourEarningStyle = 'chooseYourEarningStyle';
   static const String completeYourProfile = 'completeYourProfile';
+  static const String uploadProfilePicture = 'uploadProfilePicture';
 }

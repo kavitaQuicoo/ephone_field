@@ -51,12 +51,18 @@ class $AssetsImagesGen {
 class $AssetsSvgGen {
   const $AssetsSvgGen();
 
+  /// File path: assets/svg/BG.svg
+  SvgGenImage get bg => const SvgGenImage('assets/svg/BG.svg');
+
+  /// File path: assets/svg/document 1.svg
+  SvgGenImage get document1 => const SvgGenImage('assets/svg/document 1.svg');
+
   /// File path: assets/svg/oneappdoesitall.svg
   SvgGenImage get oneappdoesitall =>
       const SvgGenImage('assets/svg/oneappdoesitall.svg');
 
   /// List of all assets
-  List<SvgGenImage> get values => [oneappdoesitall];
+  List<SvgGenImage> get values => [bg, document1, oneappdoesitall];
 }
 
 class Assets {

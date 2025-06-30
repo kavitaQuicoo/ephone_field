@@ -3,7 +3,19 @@ import 'package:go_router/go_router.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/choose_earning_style.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/choose_your_city.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/complete_your_profile_screen.dart';
+import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_abn.dart';
+import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_banking_details.dart';
+import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_cpvr.dart';
+import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_driver_acc_screen.dart';
+import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_driver_license.dart';
+import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_driver_safety_education.dart';
+import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_police_check.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_profile_photo_screen.dart';
+import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_proof_identity.dart';
+import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_vehicle_detail.dart';
+import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_vehicle_inspection_report.dart';
+import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_vehicle_insurance.dart';
+import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_vevo_check.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/ongoing_contribution.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/otp_verification_screen.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/set_password_screen.dart';
@@ -86,6 +98,66 @@ class AppRouter {
         path: '/uploadProfilePicture',
         builder: (context, state) => UploadProfilePhotoScreen(),
       ),
+      GoRoute(
+        name: AppRoutes.uploadDriverLicense,
+        path: '/uploadDriverLicense',
+        builder: (context, state) => UploadDriverLicenseScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.uploadProofOfIdentity,
+        path: '/uploadProofOfIdentity',
+        builder: (context, state) => UploadProofIdentityScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.uploadVevoCheck,
+        path: '/uploadVevoCheck',
+        builder: (context, state) => UploadVevoCheckScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.uploadDriverAccreditation,
+        path: '/uploadDriverAccreditation',
+        builder: (context, state) => UploadDriverAccScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.uploadCPVR,
+        path: '/uploadCPVR',
+        builder: (context, state) => UploadCpvrScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.uploadVehicleInspectionReport,
+        path: '/uploadVehicleInspectionReport',
+        builder: (context, state) => UploadVehicleInspectionReportScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.uploadVehicleInsurance,
+        path: '/uploadVehicleInsurance',
+        builder: (context, state) => UploadVehicleInsuranceScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.uploadPoliceCheck,
+        path: '/uploadPoliceCheck',
+        builder: (context, state) => UploadPoliceCheckScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.uploadABN,
+        path: '/uploadABN',
+        builder: (context, state) => UploadAbnScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.uploadBankingDetails,
+        path: '/uploadBankingDetails',
+        builder: (context, state) => UploadBankingDetailsScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.uploadVehicleDetails,
+        path: '/uploadVehicleDetails',
+        builder: (context, state) => UploadVehicleDetailScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.uploadDriverSafetyEducation,
+        path: '/uploadDriverSafetyEducation',
+        builder: (context, state) => UploadDriverSafetyEducationScreen(),
+      ),
     ],
   );
 }
@@ -104,4 +176,18 @@ class AppRoutes {
   static const String chooseYourEarningStyle = 'chooseYourEarningStyle';
   static const String completeYourProfile = 'completeYourProfile';
   static const String uploadProfilePicture = 'uploadProfilePicture';
+  static const String uploadDriverLicense = 'uploadDriverLicense';
+  static const String uploadProofOfIdentity = 'uploadProofOfIdentity';
+  static const String uploadVevoCheck = 'uploadVevoCheck';
+  static const String uploadDriverAccreditation = 'uploadDriverAccreditation';
+  static const String uploadCPVR = 'uploadCPVR';
+  static const String uploadVehicleInspectionReport =
+      'uploadVehicleInspectionReport';
+  static const String uploadVehicleInsurance = 'uploadVehicleInsurance';
+  static const String uploadPoliceCheck = 'uploadPoliceCheck';
+  static const String uploadABN = 'uploadABN';
+  static const String uploadBankingDetails = 'uploadBankingDetails';
+  static const String uploadVehicleDetails = 'uploadVehicleDetails';
+  static const String uploadDriverSafetyEducation =
+      'uploadDriverSafetyEducation';
 }

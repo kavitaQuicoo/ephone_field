@@ -37,6 +37,10 @@ class $AssetsImagesGen {
   AssetGenImage get sedanLeftAngle =>
       const AssetGenImage('assets/images/sedan-left angle.png');
 
+  /// File path: assets/images/user_profile.png
+  AssetGenImage get userProfile =>
+      const AssetGenImage('assets/images/user_profile.png');
+
   /// List of all assets
   List<AssetGenImage> get values => [
     applelogo,
@@ -45,6 +49,7 @@ class $AssetsImagesGen {
     gmail,
     moneyWallet1,
     sedanLeftAngle,
+    userProfile,
   ];
 }
 

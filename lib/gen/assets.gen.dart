@@ -26,12 +26,24 @@ class $AssetsImagesGen {
   AssetGenImage get coinHolding1 =>
       const AssetGenImage('assets/images/coin-holding 1.png');
 
+  /// File path: assets/images/driver_acc.png
+  AssetGenImage get driverAcc =>
+      const AssetGenImage('assets/images/driver_acc.png');
+
+  /// File path: assets/images/driver_license.png
+  AssetGenImage get driverLicense =>
+      const AssetGenImage('assets/images/driver_license.png');
+
   /// File path: assets/images/gmail.png
   AssetGenImage get gmail => const AssetGenImage('assets/images/gmail.png');
 
   /// File path: assets/images/money-wallet 1.png
   AssetGenImage get moneyWallet1 =>
       const AssetGenImage('assets/images/money-wallet 1.png');
+
+  /// File path: assets/images/proofIdentity.png
+  AssetGenImage get proofIdentity =>
+      const AssetGenImage('assets/images/proofIdentity.png');
 
   /// File path: assets/images/sedan-left angle.png
   AssetGenImage get sedanLeftAngle =>
@@ -41,15 +53,22 @@ class $AssetsImagesGen {
   AssetGenImage get userProfile =>
       const AssetGenImage('assets/images/user_profile.png');
 
+  /// File path: assets/images/vevo.png
+  AssetGenImage get vevo => const AssetGenImage('assets/images/vevo.png');
+
   /// List of all assets
   List<AssetGenImage> get values => [
     applelogo,
     banner1,
     coinHolding1,
+    driverAcc,
+    driverLicense,
     gmail,
     moneyWallet1,
+    proofIdentity,
     sedanLeftAngle,
     userProfile,
+    vevo,
   ];
 }
 
@@ -59,15 +78,32 @@ class $AssetsSvgGen {
   /// File path: assets/svg/BG.svg
   SvgGenImage get bg => const SvgGenImage('assets/svg/BG.svg');
 
+  /// File path: assets/svg/calender.svg
+  SvgGenImage get calender => const SvgGenImage('assets/svg/calender.svg');
+
   /// File path: assets/svg/document 1.svg
   SvgGenImage get document1 => const SvgGenImage('assets/svg/document 1.svg');
+
+  /// File path: assets/svg/driver_license.svg
+  SvgGenImage get driverLicense =>
+      const SvgGenImage('assets/svg/driver_license.svg');
 
   /// File path: assets/svg/oneappdoesitall.svg
   SvgGenImage get oneappdoesitall =>
       const SvgGenImage('assets/svg/oneappdoesitall.svg');
 
+  /// File path: assets/svg/upload_file.svg
+  SvgGenImage get uploadFile => const SvgGenImage('assets/svg/upload_file.svg');
+
   /// List of all assets
-  List<SvgGenImage> get values => [bg, document1, oneappdoesitall];
+  List<SvgGenImage> get values => [
+    bg,
+    calender,
+    document1,
+    driverLicense,
+    oneappdoesitall,
+    uploadFile,
+  ];
 }
 
 class Assets {

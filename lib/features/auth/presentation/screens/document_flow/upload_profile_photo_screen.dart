@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:quicoo_driver_app/core/navigation/routes.dart';
 import 'package:quicoo_driver_app/core/ui/colors.dart';
-import 'package:quicoo_driver_app/core/ui/widgets/back_button.dart';
 import 'package:quicoo_driver_app/gen/assets.gen.dart';
 import 'package:sizer/sizer.dart';
 

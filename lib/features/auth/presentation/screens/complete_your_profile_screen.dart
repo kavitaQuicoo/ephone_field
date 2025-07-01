@@ -122,8 +122,7 @@ class CompleteYourProfileScreen extends StatelessWidget {
               itemBuilder: (context, index) {
                 if (index < documentItems.length) {
                   return DocumentListItemWidget(
-                    onTap: () =>
-                        context.goNamed(AppRoutes.uploadProfilePicture),
+                    onTap: () => context.goNamed(documentItems[index].pathName),
                     subtitle: documentItems[index].subtitle,
                     documentStatus: documentItems[index].status,
                     title: documentItems[index].title,

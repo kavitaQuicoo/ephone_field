@@ -41,6 +41,10 @@ class $AssetsImagesGen {
   AssetGenImage get moneyWallet1 =>
       const AssetGenImage('assets/images/money-wallet 1.png');
 
+  /// File path: assets/images/police-check.png
+  AssetGenImage get policeCheck =>
+      const AssetGenImage('assets/images/police-check.png');
+
   /// File path: assets/images/proofIdentity.png
   AssetGenImage get proofIdentity =>
       const AssetGenImage('assets/images/proofIdentity.png');
@@ -65,6 +69,7 @@ class $AssetsImagesGen {
     driverLicense,
     gmail,
     moneyWallet1,
+    policeCheck,
     proofIdentity,
     sedanLeftAngle,
     userProfile,

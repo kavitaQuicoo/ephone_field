@@ -114,7 +114,7 @@ class _ContributionExpandableCardState
                       ),
                     ],
                   ),
-                  Assets.images.sedanLeftAngle.image(width: 25.w),
+                  Assets.images.sedanLeftAngle.image(width: 20.w),
                 ],
               ),
             ),

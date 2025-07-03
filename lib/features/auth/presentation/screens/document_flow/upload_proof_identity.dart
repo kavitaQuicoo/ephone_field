@@ -26,7 +26,7 @@ class UploadProofIdentityScreen extends StatelessWidget {
         ),
         leading: IconButton(
           onPressed: () {
-            context.goNamed(AppRoutes.completeYourProfile);
+            context.pop();
           },
           icon: Icon(
             Icons.arrow_back_ios_new_rounded,
@@ -101,6 +101,30 @@ class UploadProofIdentityScreen extends StatelessWidget {
                 ],
               ),
             ),
+            Spacer(),
+            InkWell(
+              borderRadius: BorderRadius.circular(44.px),
+              child: Container(
+                height: 6.h,
+                width: 95.w,
+                decoration: BoxDecoration(
+                  color: AppColors.grey_500,
+                  borderRadius: BorderRadius.circular(44.px),
+                ),
+                child: Center(
+                  child: Text(
+                    "Submit",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 22.px,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.green_500,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: 3.h),
           ],
         ),
       ),

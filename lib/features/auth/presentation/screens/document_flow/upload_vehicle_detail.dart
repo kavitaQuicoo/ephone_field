@@ -28,7 +28,7 @@ class UploadVehicleDetailScreen extends StatelessWidget {
         ),
         leading: IconButton(
           onPressed: () {
-            context.goNamed(AppRoutes.completeYourProfile);
+            context.pop();
           },
           icon: Icon(
             Icons.arrow_back_ios_new_rounded,

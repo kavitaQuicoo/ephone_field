@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:quicoo_driver_app/core/ui/colors.dart';
 import 'package:sizer/sizer.dart';
 
 class CustomBackButton extends StatelessWidget {
-  final VoidCallback onBack;
-  const CustomBackButton({super.key, required this.onBack});
+  const CustomBackButton({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -13,7 +13,7 @@ class CustomBackButton extends StatelessWidget {
         SizedBox(width: 3.w),
         InkWell(
           onTap: () {
-            onBack();
+            context.pop();
           },
           child: Container(
             decoration: BoxDecoration(color: AppColors.white),

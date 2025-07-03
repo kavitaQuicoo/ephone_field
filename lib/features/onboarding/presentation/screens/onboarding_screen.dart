@@ -65,7 +65,7 @@ class OnboardingScreen extends StatelessWidget {
             bottom: 15.h,
             child: InkWell(
               borderRadius: BorderRadius.circular(60.px),
-              onTap: () => context.goNamed(AppRoutes.welcome),
+              onTap: () => context.push(AppRoutes.welcome.withLeadingSlash()),
               child: Container(
                 padding: EdgeInsets.symmetric(
                   vertical: 32.px,

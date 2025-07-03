@@ -20,9 +20,7 @@ class SetPasswordScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                CustomBackButton(
-                  onBack: () => context.goNamed(AppRoutes.signup),
-                ),
+                CustomBackButton(),
                 SizedBox(width: 18.w),
                 Column(
                   children: [
@@ -124,7 +122,8 @@ class SetPasswordScreen extends StatelessWidget {
               ),
               SizedBox(height: 5.h),
               InkWell(
-                onTap: () => context.goNamed(AppRoutes.setProfile),
+                onTap: () =>
+                    context.push(AppRoutes.setProfile.withLeadingSlash()),
                 borderRadius: BorderRadius.circular(44.px),
                 child: Container(
                   height: 6.h,

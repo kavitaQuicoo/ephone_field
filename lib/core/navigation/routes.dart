@@ -31,131 +31,131 @@ class AppRouter {
     routes: [
       GoRoute(
         name: AppRoutes.home,
-        path: '/',
+        path: AppRoutes.home.withLeadingSlash(),
         builder: (context, state) => Placeholder(),
       ),
       GoRoute(
         name: AppRoutes.onboarding,
-        path: '/onboarding',
+        path: AppRoutes.onboarding.withLeadingSlash(),
         builder: (context, state) => OnboardingScreen(),
       ),
       GoRoute(
         name: AppRoutes.welcome,
-        path: '/welcome',
+        path: AppRoutes.welcome.withLeadingSlash(),
         builder: (context, state) => WelcomeScreen(),
       ),
       GoRoute(
         name: AppRoutes.signup,
-        path: '/signup',
+        path: AppRoutes.signup.withLeadingSlash(),
         builder: (context, state) => SignupScreen(),
       ),
       GoRoute(
         name: AppRoutes.otpVerification,
-        path: '/otpVerification',
+        path: AppRoutes.otpVerification.withLeadingSlash(),
         builder: (context, state) => OtpVerificationScreen(),
       ),
       GoRoute(
         name: AppRoutes.setPassword,
-        path: '/setPassword',
+        path: AppRoutes.setPassword.withLeadingSlash(),
         builder: (context, state) => SetPasswordScreen(),
       ),
       GoRoute(
         name: AppRoutes.setProfile,
-        path: '/setProfile',
+        path: AppRoutes.setProfile.withLeadingSlash(),
         builder: (context, state) => SetProfileScreen(),
       ),
       GoRoute(
         name: AppRoutes.chooseYourCity,
-        path: '/chooseYourCity',
+        path: AppRoutes.chooseYourCity.withLeadingSlash(),
         builder: (context, state) => ChooseYourCityScreen(),
       ),
       GoRoute(
         name: AppRoutes.termsandConditions,
-        path: '/termsandConditions',
+        path: AppRoutes.termsandConditions.withLeadingSlash(),
 
         builder: (context, state) {
-          final onBack = (state.uri.queryParameters["onBack"]);
+          final onBack = (state.extra as Map<String, String>)["onBack"];
           return TermsAndConditionScreen(onBackPath: onBack ?? "");
         },
       ),
       GoRoute(
         name: AppRoutes.onGoingContribution,
-        path: '/onGoingContribution',
+        path: AppRoutes.onGoingContribution.withLeadingSlash(),
         builder: (context, state) => OngoingContributionScreen(),
       ),
       GoRoute(
         name: AppRoutes.chooseYourEarningStyle,
-        path: '/chooseYourEarningStyle',
+        path: AppRoutes.chooseYourEarningStyle.withLeadingSlash(),
         builder: (context, state) => ChooseEarningStyleScreen(),
       ),
       GoRoute(
         name: AppRoutes.completeYourProfile,
-        path: '/completeYourProfile',
+        path: AppRoutes.completeYourProfile.withLeadingSlash(),
         builder: (context, state) => CompleteYourProfileScreen(),
       ),
       GoRoute(
         name: AppRoutes.uploadProfilePicture,
-        path: '/uploadProfilePicture',
+        path: AppRoutes.uploadProfilePicture.withLeadingSlash(),
         builder: (context, state) => UploadProfilePhotoScreen(),
       ),
       GoRoute(
         name: AppRoutes.uploadDriverLicense,
-        path: '/uploadDriverLicense',
+        path: AppRoutes.uploadDriverLicense.withLeadingSlash(),
         builder: (context, state) => UploadDriverLicenseScreen(),
       ),
       GoRoute(
         name: AppRoutes.uploadProofOfIdentity,
-        path: '/uploadProofOfIdentity',
+        path: AppRoutes.uploadProofOfIdentity.withLeadingSlash(),
         builder: (context, state) => UploadProofIdentityScreen(),
       ),
       GoRoute(
         name: AppRoutes.uploadVevoCheck,
-        path: '/uploadVevoCheck',
+        path: AppRoutes.uploadVevoCheck.withLeadingSlash(),
         builder: (context, state) => UploadVevoCheckScreen(),
       ),
       GoRoute(
         name: AppRoutes.uploadDriverAccreditation,
-        path: '/uploadDriverAccreditation',
+        path: AppRoutes.uploadDriverAccreditation.withLeadingSlash(),
         builder: (context, state) => UploadDriverAccScreen(),
       ),
       GoRoute(
         name: AppRoutes.uploadCPVR,
-        path: '/uploadCPVR',
+        path: AppRoutes.uploadCPVR.withLeadingSlash(),
         builder: (context, state) => UploadCpvrScreen(),
       ),
       GoRoute(
         name: AppRoutes.uploadVehicleInspectionReport,
-        path: '/uploadVehicleInspectionReport',
+        path: AppRoutes.uploadVehicleInspectionReport.withLeadingSlash(),
         builder: (context, state) => UploadVehicleInspectionReportScreen(),
       ),
       GoRoute(
         name: AppRoutes.uploadVehicleInsurance,
-        path: '/uploadVehicleInsurance',
+        path: AppRoutes.uploadVehicleInsurance.withLeadingSlash(),
         builder: (context, state) => UploadVehicleInsuranceScreen(),
       ),
       GoRoute(
         name: AppRoutes.uploadPoliceCheck,
-        path: '/uploadPoliceCheck',
+        path: AppRoutes.uploadPoliceCheck.withLeadingSlash(),
         builder: (context, state) => UploadPoliceCheckScreen(),
       ),
       GoRoute(
         name: AppRoutes.uploadABN,
-        path: '/uploadABN',
+        path: AppRoutes.uploadABN.withLeadingSlash(),
         builder: (context, state) => UploadAbnScreen(),
       ),
       GoRoute(
         name: AppRoutes.uploadBankingDetails,
-        path: '/uploadBankingDetails',
+        path: AppRoutes.uploadBankingDetails.withLeadingSlash(),
         builder: (context, state) => UploadBankingDetailsScreen(),
       ),
       GoRoute(
         name: AppRoutes.uploadVehicleDetails,
-        path: '/uploadVehicleDetails',
+        path: AppRoutes.uploadVehicleDetails.withLeadingSlash(),
         builder: (context, state) => UploadVehicleDetailScreen(),
       ),
       GoRoute(
         name: AppRoutes.uploadDriverSafetyEducation,
-        path: '/uploadDriverSafetyEducation',
+        path: AppRoutes.uploadDriverSafetyEducation.withLeadingSlash(),
         builder: (context, state) => UploadDriverSafetyEducationScreen(),
       ),
     ],
@@ -190,4 +190,10 @@ class AppRoutes {
   static const String uploadVehicleDetails = 'uploadVehicleDetails';
   static const String uploadDriverSafetyEducation =
       'uploadDriverSafetyEducation';
+}
+
+extension AddLeadingSlash on String {
+  String withLeadingSlash() {
+    return startsWith('/') ? this : '/$this';
+  }
 }

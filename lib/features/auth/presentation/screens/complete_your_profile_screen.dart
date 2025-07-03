@@ -22,10 +22,7 @@ class CompleteYourProfileScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                CustomBackButton(
-                  onBack: () =>
-                      context.goNamed(AppRoutes.chooseYourEarningStyle),
-                ),
+                CustomBackButton(),
                 SizedBox(width: 24.w),
                 Text(
                   "Welcome",
@@ -122,7 +119,9 @@ class CompleteYourProfileScreen extends StatelessWidget {
               itemBuilder: (context, index) {
                 if (index < documentItems.length) {
                   return DocumentListItemWidget(
-                    onTap: () => context.goNamed(documentItems[index].pathName),
+                    onTap: () => context.push(
+                      documentItems[index].pathName.withLeadingSlash(),
+                    ),
                     subtitle: documentItems[index].subtitle,
                     documentStatus: documentItems[index].status,
                     title: documentItems[index].title,

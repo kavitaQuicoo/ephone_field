@@ -18,7 +18,7 @@ class OtpVerificationScreen extends StatelessWidget {
         child: Column(
           children: [
             SizedBox(height: 8.h),
-            CustomBackButton(onBack: () => context.goNamed(AppRoutes.signup)),
+            CustomBackButton(),
           ],
         ),
       ),
@@ -56,7 +56,7 @@ class OtpVerificationScreen extends StatelessWidget {
               showDefaultKeyboard: true,
               maxLength: 5,
               onSubmit: (value) {
-                context.goNamed(AppRoutes.setPassword);
+                context.push(AppRoutes.setPassword.withLeadingSlash());
               },
               onChange: (value) {},
             ),

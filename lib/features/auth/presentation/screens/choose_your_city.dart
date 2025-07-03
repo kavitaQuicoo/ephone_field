@@ -21,9 +21,7 @@ class ChooseYourCityScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                CustomBackButton(
-                  onBack: () => context.goNamed(AppRoutes.setProfile),
-                ),
+                CustomBackButton(),
                 SizedBox(width: 13.w),
                 Text(
                   "Choose Your City",
@@ -168,11 +166,9 @@ class ChooseYourCityScreen extends StatelessWidget {
                         ),
                         TextSpan(
                           recognizer: TapGestureRecognizer()
-                            ..onTap = () => context.goNamed(
-                              AppRoutes.termsandConditions,
-                              queryParameters: {
-                                "onBack": AppRoutes.chooseYourCity,
-                              },
+                            ..onTap = () => context.push(
+                              AppRoutes.termsandConditions.withLeadingSlash(),
+                              extra: {"onBack": AppRoutes.chooseYourCity},
                             ),
                           text: 'View Terms',
                           style: TextStyle(
@@ -188,7 +184,9 @@ class ChooseYourCityScreen extends StatelessWidget {
               ),
               Spacer(),
               InkWell(
-                onTap: () => context.goNamed(AppRoutes.onGoingContribution),
+                onTap: () => context.push(
+                  AppRoutes.onGoingContribution.withLeadingSlash(),
+                ),
                 borderRadius: BorderRadius.circular(44.px),
                 child: Container(
                   height: 6.h,

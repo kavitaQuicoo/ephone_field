@@ -28,9 +28,7 @@ class _TermsAndConditionScreenState extends State<TermsAndConditionScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  CustomBackButton(
-                    onBack: () => context.goNamed(widget.onBackPath),
-                  ),
+                  CustomBackButton(),
                   SizedBox(width: 10.w),
                   Text(
                     "Terms and Conditions",

@@ -54,7 +54,8 @@ class WelcomeScreen extends StatelessWidget {
                 SizedBox(height: 5.h),
 
                 InkWell(
-                  onTap: () => context.goNamed(AppRoutes.signup),
+                  onTap: () =>
+                      context.push(AppRoutes.signup.withLeadingSlash()),
                   borderRadius: BorderRadius.circular(44.px),
                   child: Container(
                     height: 6.h,

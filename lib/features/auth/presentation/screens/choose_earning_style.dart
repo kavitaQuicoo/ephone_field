@@ -21,9 +21,7 @@ class ChooseEarningStyleScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                CustomBackButton(
-                  onBack: () => context.goNamed(AppRoutes.onGoingContribution),
-                ),
+                CustomBackButton(),
                 SizedBox(width: 20.w),
                 Text(
                   "Choose Your\nEarning Style",
@@ -105,7 +103,7 @@ class ChooseEarningStyleScreen extends StatelessWidget {
                       ],
                     ),
                     Spacer(),
-                    Assets.images.moneyWallet1.image(),
+                    Assets.images.moneyWallet1.image(width: 22.w),
                   ],
                 ),
               ),
@@ -161,7 +159,7 @@ class ChooseEarningStyleScreen extends StatelessWidget {
                       ],
                     ),
                     Spacer(),
-                    Assets.images.moneyWallet1.image(),
+                    Assets.images.moneyWallet1.image(width: 22.w),
                   ],
                 ),
               ),
@@ -180,7 +178,9 @@ class ChooseEarningStyleScreen extends StatelessWidget {
               ),
               SizedBox(height: 2.h),
               InkWell(
-                onTap: () => context.goNamed(AppRoutes.completeYourProfile),
+                onTap: () => context.push(
+                  AppRoutes.completeYourProfile.withLeadingSlash(),
+                ),
                 borderRadius: BorderRadius.circular(44.px),
                 child: Container(
                   height: 6.h,
@@ -202,6 +202,7 @@ class ChooseEarningStyleScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              SizedBox(height: 3.h),
             ],
           ),
         ),

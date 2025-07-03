@@ -18,7 +18,7 @@ class SignupScreen extends StatelessWidget {
         child: Column(
           children: [
             SizedBox(height: 8.h),
-            CustomBackButton(onBack: () => context.goNamed(AppRoutes.welcome)),
+            CustomBackButton(),
           ],
         ),
       ),
@@ -70,7 +70,8 @@ class SignupScreen extends StatelessWidget {
               ),
               SizedBox(height: 3.h),
               InkWell(
-                onTap: () => context.goNamed(AppRoutes.otpVerification),
+                onTap: () =>
+                    context.push(AppRoutes.otpVerification.withLeadingSlash()),
                 borderRadius: BorderRadius.circular(44.px),
                 child: Container(
                   height: 6.h,

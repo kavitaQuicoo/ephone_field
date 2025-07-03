@@ -22,9 +22,7 @@ class OngoingContributionScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                CustomBackButton(
-                  onBack: () => context.goNamed(AppRoutes.chooseYourCity),
-                ),
+                CustomBackButton(),
                 SizedBox(width: 20.w),
                 Text(
                   "Contribution",
@@ -111,11 +109,9 @@ class OngoingContributionScreen extends StatelessWidget {
                         ),
                         TextSpan(
                           recognizer: TapGestureRecognizer()
-                            ..onTap = () => context.goNamed(
-                              AppRoutes.termsandConditions,
-                              queryParameters: {
-                                "onBack": AppRoutes.onGoingContribution,
-                              },
+                            ..onTap = () => context.push(
+                              AppRoutes.termsandConditions.withLeadingSlash(),
+                              extra: {"onBack": AppRoutes.onGoingContribution},
                             ),
                           text: 'View Terms',
                           style: TextStyle(
@@ -131,7 +127,9 @@ class OngoingContributionScreen extends StatelessWidget {
               ),
 
               InkWell(
-                onTap: () => context.goNamed(AppRoutes.chooseYourEarningStyle),
+                onTap: () => context.push(
+                  AppRoutes.chooseYourEarningStyle.withLeadingSlash(),
+                ),
                 borderRadius: BorderRadius.circular(44.px),
                 child: Container(
                   height: 6.h,

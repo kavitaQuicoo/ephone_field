@@ -22,18 +22,20 @@ import 'package:quicoo_driver_app/features/auth/presentation/screens/set_passwor
 import 'package:quicoo_driver_app/features/auth/presentation/screens/set_profile_screen.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/sign_up_screen.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/terms_and_condition_screen.dart';
+import 'package:quicoo_driver_app/features/home/presentation/screens/home_screen.dart';
 import 'package:quicoo_driver_app/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:quicoo_driver_app/features/onboarding/presentation/screens/welcome_screen.dart';
 
 class AppRouter {
   static final router = GoRouter(
-    initialLocation: "/${AppRoutes.onboarding}",
+    initialLocation: "/home",
     routes: [
       GoRoute(
         name: AppRoutes.home,
         path: AppRoutes.home.withLeadingSlash(),
-        builder: (context, state) => Placeholder(),
+        builder: (context, state) => HomeScreen(),
       ),
+
       GoRoute(
         name: AppRoutes.onboarding,
         path: AppRoutes.onboarding.withLeadingSlash(),

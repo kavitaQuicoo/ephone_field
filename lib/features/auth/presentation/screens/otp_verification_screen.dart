@@ -28,21 +28,37 @@ class OtpVerificationScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(
-              "Enter Verification Code",
+              "Verify your account",
               style: TextStyle(
                 fontSize: 24.px,
                 fontWeight: FontWeight.w700,
                 color: AppColors.grey_500,
               ),
             ),
-            Text(
-              "We are automatically detecting a SMS send to your mobile number ******7412",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 16.px,
-                fontWeight: FontWeight.w500,
-                color: AppColors.grey_400,
-              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  "Enter the 4 digit code sent to your\nnumber +61 455-560....",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16.px,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.grey_300,
+                  ),
+                ),
+                Text(
+                  "Change",
+                  style: TextStyle(
+                    decoration: TextDecoration.underline,
+                    decorationColor: AppColors.purple_500,
+                    fontSize: 16.px,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.purple_500,
+                  ),
+                ),
+              ],
             ),
             SizedBox(height: 5.h),
             OtpPinField(
@@ -63,19 +79,27 @@ class OtpVerificationScreen extends StatelessWidget {
             SizedBox(height: 3.h),
             Text.rich(
               TextSpan(
-                text: 'Didn’t receive code?',
+                text: 'Didn’t receive code?\n',
                 style: TextStyle(
                   fontSize: 16.px,
                   fontWeight: FontWeight.w500,
-                  color: AppColors.grey_500,
+                  color: AppColors.grey_300,
                 ),
                 children: <InlineSpan>[
                   TextSpan(
-                    text: ' RESEND OTP',
+                    text: 'RESEND OTP ',
                     style: TextStyle(
                       fontSize: 16.px,
                       fontWeight: FontWeight.w600,
                       color: AppColors.grey_500,
+                    ),
+                  ),
+                  TextSpan(
+                    text: 'in 00:00',
+                    style: TextStyle(
+                      fontSize: 16.px,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.grey_300,
                     ),
                   ),
                 ],

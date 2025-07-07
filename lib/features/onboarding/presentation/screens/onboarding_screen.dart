@@ -30,19 +30,24 @@ class OnboardingScreen extends StatelessWidget {
           ),
           Positioned(
             bottom: 30.h,
-            left: 10.w,
+            left: 30.w,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(
                   'Welcome to the',
-                  style: TextStyle(fontSize: 24.px, color: AppColors.grey_400),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+
+                    fontSize: 24.px,
+                    color: AppColors.grey_500,
+                  ),
                 ),
                 Text(
                   'Driver App',
                   style: TextStyle(
                     fontSize: 24.px,
-                    color: AppColors.grey_400,
+                    color: AppColors.grey_500,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -90,17 +95,20 @@ class OnboardingScreen extends StatelessWidget {
             bottom: 10.h,
             child: SizedBox(
               width: 100.w,
-              child: Divider(color: AppColors.grey_50, thickness: 2.px),
+              child: Divider(
+                color: AppColors.grey_50.withAlpha(50),
+                thickness: 2.px,
+              ),
             ),
           ),
           Positioned(
             bottom: 7.h,
-            left: 10.w,
+            left: 35.w,
             child: Text(
               'or ride with Quicoo',
               style: TextStyle(
                 fontSize: 14.px,
-                color: AppColors.green_600,
+                color: AppColors.purple_500,
                 fontWeight: FontWeight.w500,
               ),
             ),

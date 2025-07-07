@@ -15,22 +15,18 @@ class CustomBackButton extends StatelessWidget {
           onTap: () {
             context.pop();
           },
-          child: Container(
-            decoration: BoxDecoration(color: AppColors.white),
-            child: Container(
-              width: 45.px,
-              height: 45.px,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.white,
-                border: Border.all(color: AppColors.grey_100),
+          child: Row(
+            children: [
+              Icon(
+                Icons.arrow_back_ios_rounded,
+                size: 18.px,
+                color: AppColors.grey_200,
               ),
-              child: Icon(
-                Icons.arrow_back_rounded,
-                size: 30.px,
-                color: AppColors.grey_400,
+              Text(
+                "Back",
+                style: TextStyle(fontSize: 13.px, color: AppColors.grey_200),
               ),
-            ),
+            ],
           ),
         ),
       ],

@@ -22,6 +22,14 @@ class $AssetsImagesGen {
   /// File path: assets/images/banner1.png
   AssetGenImage get banner1 => const AssetGenImage('assets/images/banner1.png');
 
+  /// File path: assets/images/car_icon.png
+  AssetGenImage get carIcon =>
+      const AssetGenImage('assets/images/car_icon.png');
+
+  /// File path: assets/images/car_icon2.png
+  AssetGenImage get carIcon2 =>
+      const AssetGenImage('assets/images/car_icon2.png');
+
   /// File path: assets/images/coin-holding 1.png
   AssetGenImage get coinHolding1 =>
       const AssetGenImage('assets/images/coin-holding 1.png');
@@ -40,6 +48,10 @@ class $AssetsImagesGen {
   /// File path: assets/images/money-wallet 1.png
   AssetGenImage get moneyWallet1 =>
       const AssetGenImage('assets/images/money-wallet 1.png');
+
+  /// File path: assets/images/offline_mode_logo.png
+  AssetGenImage get offlineModeLogo =>
+      const AssetGenImage('assets/images/offline_mode_logo.png');
 
   /// File path: assets/images/police-check.png
   AssetGenImage get policeCheck =>
@@ -64,11 +76,14 @@ class $AssetsImagesGen {
   List<AssetGenImage> get values => [
     applelogo,
     banner1,
+    carIcon,
+    carIcon2,
     coinHolding1,
     driverAcc,
     driverLicense,
     gmail,
     moneyWallet1,
+    offlineModeLogo,
     policeCheck,
     proofIdentity,
     sedanLeftAngle,
@@ -93,6 +108,10 @@ class $AssetsSvgGen {
   SvgGenImage get driverLicense =>
       const SvgGenImage('assets/svg/driver_license.svg');
 
+  /// File path: assets/svg/notification_icon.svg
+  SvgGenImage get notificationIcon =>
+      const SvgGenImage('assets/svg/notification_icon.svg');
+
   /// File path: assets/svg/oneappdoesitall.svg
   SvgGenImage get oneappdoesitall =>
       const SvgGenImage('assets/svg/oneappdoesitall.svg');
@@ -106,6 +125,7 @@ class $AssetsSvgGen {
     calender,
     document1,
     driverLicense,
+    notificationIcon,
     oneappdoesitall,
     uploadFile,
   ];

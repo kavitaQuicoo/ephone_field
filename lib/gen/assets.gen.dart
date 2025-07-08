@@ -45,6 +45,10 @@ class $AssetsImagesGen {
   /// File path: assets/images/gmail.png
   AssetGenImage get gmail => const AssetGenImage('assets/images/gmail.png');
 
+  /// File path: assets/images/location_icon.png
+  AssetGenImage get locationIcon =>
+      const AssetGenImage('assets/images/location_icon.png');
+
   /// File path: assets/images/money-wallet 1.png
   AssetGenImage get moneyWallet1 =>
       const AssetGenImage('assets/images/money-wallet 1.png');
@@ -82,6 +86,7 @@ class $AssetsImagesGen {
     driverAcc,
     driverLicense,
     gmail,
+    locationIcon,
     moneyWallet1,
     offlineModeLogo,
     policeCheck,
@@ -98,6 +103,9 @@ class $AssetsSvgGen {
   /// File path: assets/svg/BG.svg
   SvgGenImage get bg => const SvgGenImage('assets/svg/BG.svg');
 
+  /// File path: assets/svg/badge.svg
+  SvgGenImage get badge => const SvgGenImage('assets/svg/badge.svg');
+
   /// File path: assets/svg/calender.svg
   SvgGenImage get calender => const SvgGenImage('assets/svg/calender.svg');
 
@@ -108,6 +116,9 @@ class $AssetsSvgGen {
   SvgGenImage get driverLicense =>
       const SvgGenImage('assets/svg/driver_license.svg');
 
+  /// File path: assets/svg/location.svg
+  SvgGenImage get location => const SvgGenImage('assets/svg/location.svg');
+
   /// File path: assets/svg/notification_icon.svg
   SvgGenImage get notificationIcon =>
       const SvgGenImage('assets/svg/notification_icon.svg');
@@ -116,17 +127,27 @@ class $AssetsSvgGen {
   SvgGenImage get oneappdoesitall =>
       const SvgGenImage('assets/svg/oneappdoesitall.svg');
 
+  /// File path: assets/svg/receipt.svg
+  SvgGenImage get receipt => const SvgGenImage('assets/svg/receipt.svg');
+
+  /// File path: assets/svg/time.svg
+  SvgGenImage get time => const SvgGenImage('assets/svg/time.svg');
+
   /// File path: assets/svg/upload_file.svg
   SvgGenImage get uploadFile => const SvgGenImage('assets/svg/upload_file.svg');
 
   /// List of all assets
   List<SvgGenImage> get values => [
     bg,
+    badge,
     calender,
     document1,
     driverLicense,
+    location,
     notificationIcon,
     oneappdoesitall,
+    receipt,
+    time,
     uploadFile,
   ];
 }

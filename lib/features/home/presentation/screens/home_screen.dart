@@ -1,9 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:quicoo_driver_app/core/ui/colors.dart';
 import 'package:quicoo_driver_app/core/ui/widgets/bottom_nav_bar.dart';
+import 'package:quicoo_driver_app/features/home/presentation/bloc/cubit/geoloc_cubit.dart';
 import 'package:quicoo_driver_app/gen/assets.gen.dart';
 import 'package:sizer/sizer.dart';
 
@@ -16,12 +18,14 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool isActive = false;
+
   static const CameraPosition _kGooglePlex = CameraPosition(
     target: LatLng(37.42796133580664, -122.085749655962),
     zoom: 14.4746,
   );
   var isDialOpen = ValueNotifier<bool>(false);
-
+  final getLocCubit = GeolocCubit()..getPermissions();
+  late GoogleMapController _controller;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -106,13 +110,36 @@ class _HomeScreenState extends State<HomeScreen> {
 
       body: Stack(
         children: [
-          GoogleMap(
-            mapType: MapType.terrain,
-            initialCameraPosition: _kGooglePlex,
-            compassEnabled: false,
-            mapToolbarEnabled: false,
-            myLocationButtonEnabled: false,
-            myLocationEnabled: true,
+          BlocConsumer<GeolocCubit, GeolocState>(
+            bloc: getLocCubit,
+            listener: (context, state) {
+              state.when(
+                initial: () {},
+                loading: () {},
+                locationLoaded: (position) {
+                  _controller.animateCamera(
+                    CameraUpdate.newCameraPosition(
+                      CameraPosition(
+                        target: LatLng(position.latitude, position.longitude),
+                        zoom: 15,
+                      ),
+                    ),
+                  );
+                },
+                error: () {},
+              );
+            },
+            builder: (context, state) {
+              return GoogleMap(
+                onMapCreated: (controller) => _controller = controller,
+                mapType: MapType.terrain,
+                initialCameraPosition: _kGooglePlex,
+                compassEnabled: false,
+                mapToolbarEnabled: false,
+                myLocationButtonEnabled: false,
+                myLocationEnabled: true,
+              );
+            },
           ),
 
           Container(
@@ -375,39 +402,187 @@ class _HomeScreenState extends State<HomeScreen> {
                         overlayColor: AppColors.black,
                         backgroundColor: AppColors.black,
                         buttonSize: Size(50.px, 50.px),
-                        icon: Icons.add,
+                        activeBackgroundColor: AppColors.white,
+                        activeForegroundColor: AppColors.black,
+                        icon: Icons.add_rounded,
+                        activeIcon: Icons.close_rounded,
                         foregroundColor: AppColors.green_500,
                         children: [
                           SpeedDialChild(
-                            child: Icon(Icons.margin),
-                            backgroundColor: Colors.red,
-                            foregroundColor: Colors.white,
-                            label: 'First',
+                            labelWidget: Container(
+                              padding: EdgeInsets.symmetric(),
+                              decoration: BoxDecoration(
+                                color: AppColors.white,
+                                borderRadius: BorderRadius.circular(50.px),
+                              ),
+                              child: Row(
+                                children: [
+                                  SizedBox(width: 3.w),
+                                  Text(
+                                    "Go to Area",
+                                    style: TextStyle(
+                                      color: AppColors.black,
+                                      fontSize: 12.px,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  SizedBox(width: 2.w),
+                                  Container(
+                                    padding: EdgeInsets.all(2.w),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.white,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(0.15),
+                                          blurRadius: 10,
+                                          spreadRadius: 5,
+                                          offset: const Offset(5, 5),
+                                        ),
+                                      ],
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Assets.svg.location.svg(),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            backgroundColor: AppColors.white,
 
                             onLongPress: () =>
                                 debugPrint('FIRST CHILD LONG PRESS'),
                           ),
                           SpeedDialChild(
-                            child: Icon(Icons.margin),
-                            backgroundColor: Colors.deepOrange,
-                            foregroundColor: Colors.white,
-                            label: 'Second',
-                            onTap: () => debugPrint('SECOND CHILD'),
+                            labelWidget: Container(
+                              padding: EdgeInsets.symmetric(),
+                              decoration: BoxDecoration(
+                                color: AppColors.white,
+                                borderRadius: BorderRadius.circular(50.px),
+                              ),
+                              child: Row(
+                                children: [
+                                  SizedBox(width: 3.w),
+                                  Text(
+                                    "Take a Break",
+                                    style: TextStyle(
+                                      color: AppColors.black,
+                                      fontSize: 12.px,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  SizedBox(width: 2.w),
+                                  Container(
+                                    padding: EdgeInsets.all(2.w),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.white,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(0.15),
+                                          blurRadius: 10,
+                                          spreadRadius: 5,
+                                          offset: const Offset(5, 5),
+                                        ),
+                                      ],
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Assets.svg.time.svg(),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            backgroundColor: AppColors.white,
+
+                            onLongPress: () =>
+                                debugPrint('FIRST CHILD LONG PRESS'),
                           ),
                           SpeedDialChild(
-                            child: Icon(Icons.margin),
-                            backgroundColor: Colors.indigo,
-                            foregroundColor: Colors.white,
-                            label: 'Third',
-                            visible: true,
-                            onTap: () =>
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(("Third Child Pressed")),
+                            labelWidget: Container(
+                              padding: EdgeInsets.symmetric(),
+                              decoration: BoxDecoration(
+                                color: AppColors.white,
+                                borderRadius: BorderRadius.circular(50.px),
+                              ),
+                              child: Row(
+                                children: [
+                                  SizedBox(width: 3.w),
+                                  Text(
+                                    "Achievement",
+                                    style: TextStyle(
+                                      color: AppColors.black,
+                                      fontSize: 12.px,
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
-                                ),
+                                  SizedBox(width: 2.w),
+                                  Container(
+                                    padding: EdgeInsets.all(2.w),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.white,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(0.15),
+                                          blurRadius: 10,
+                                          spreadRadius: 5,
+                                          offset: const Offset(5, 5),
+                                        ),
+                                      ],
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Assets.svg.badge.svg(),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            backgroundColor: AppColors.white,
+
                             onLongPress: () =>
-                                debugPrint('THIRD CHILD LONG PRESS'),
+                                debugPrint('FIRST CHILD LONG PRESS'),
+                          ),
+                          SpeedDialChild(
+                            labelWidget: Container(
+                              padding: EdgeInsets.symmetric(),
+                              decoration: BoxDecoration(
+                                color: AppColors.white,
+                                borderRadius: BorderRadius.circular(50.px),
+                              ),
+                              child: Row(
+                                children: [
+                                  SizedBox(width: 3.w),
+                                  Text(
+                                    "Waybill",
+                                    style: TextStyle(
+                                      color: AppColors.black,
+                                      fontSize: 12.px,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  SizedBox(width: 2.w),
+                                  Container(
+                                    padding: EdgeInsets.all(2.w),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.white,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(0.15),
+                                          blurRadius: 10,
+                                          spreadRadius: 5,
+                                          offset: const Offset(5, 5),
+                                        ),
+                                      ],
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Assets.svg.receipt.svg(),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            backgroundColor: AppColors.white,
+
+                            onLongPress: () =>
+                                debugPrint('FIRST CHILD LONG PRESS'),
                           ),
                         ],
                         openCloseDial: isDialOpen,
@@ -428,16 +603,21 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       SizedBox(height: 2.h),
 
-                      Container(
-                        padding: EdgeInsets.all(10.px),
-                        decoration: BoxDecoration(
-                          color: AppColors.black,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.location_on_outlined,
-                          size: 28.px,
-                          color: AppColors.green_500,
+                      InkWell(
+                        onTap: () {
+                          getLocCubit.getCurrentLocation();
+                        },
+                        child: Container(
+                          padding: EdgeInsets.all(10.px),
+                          decoration: BoxDecoration(
+                            color: AppColors.black,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.location_on_outlined,
+                            size: 28.px,
+                            color: AppColors.green_500,
+                          ),
                         ),
                       ),
                     ],

@@ -1,11 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_polyline_points/flutter_polyline_points.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:quicoo_driver_app/core/ui/colors.dart';
 import 'package:quicoo_driver_app/core/ui/widgets/bottom_nav_bar.dart';
-import 'package:quicoo_driver_app/features/home/presentation/bloc/cubit/geoloc_cubit.dart';
+import 'package:quicoo_driver_app/features/home/presentation/bloc/cubit/geoloc/geoloc_cubit.dart';
+import 'package:quicoo_driver_app/features/home/presentation/bloc/cubit/get_route/get_route_cubit.dart';
 import 'package:quicoo_driver_app/gen/assets.gen.dart';
 import 'package:sizer/sizer.dart';
 
@@ -20,11 +22,65 @@ class _HomeScreenState extends State<HomeScreen> {
   bool isActive = false;
 
   static const CameraPosition _kGooglePlex = CameraPosition(
-    target: LatLng(37.42796133580664, -122.085749655962),
+    target: LatLng(-37.8136, 144.9631),
     zoom: 14.4746,
   );
   var isDialOpen = ValueNotifier<bool>(false);
   final getLocCubit = GeolocCubit()..getPermissions();
+  final getRouteCubit = GetRouteCubit();
+  final List<WeightedLatLng> heatmapPoints = [
+    WeightedLatLng(LatLng(-37.72813, 145.217099), weight: 0.32),
+    WeightedLatLng(LatLng(-38.091018, 145.155375), weight: 0.73),
+    WeightedLatLng(LatLng(-37.646634, 144.959586), weight: 0.35),
+    WeightedLatLng(LatLng(-37.93493, 145.271607), weight: 0.61),
+    WeightedLatLng(LatLng(-37.70041, 145.209174), weight: 0.89),
+    WeightedLatLng(LatLng(-37.877028, 145.170706), weight: 0.45),
+    WeightedLatLng(LatLng(-37.774214, 144.900818), weight: 0.36),
+    WeightedLatLng(LatLng(-38.032372, 144.752083), weight: 0.23),
+    WeightedLatLng(LatLng(-38.019149, 145.106665), weight: 0.86),
+    WeightedLatLng(LatLng(-38.076208, 144.963422), weight: 0.78),
+    WeightedLatLng(LatLng(-38.00482, 145.124406), weight: 0.68),
+    WeightedLatLng(LatLng(-37.78003, 145.174343), weight: 0.44),
+    WeightedLatLng(LatLng(-37.841748, 144.841759), weight: 0.54),
+    WeightedLatLng(LatLng(-37.709211, 144.900503), weight: 0.81),
+    WeightedLatLng(LatLng(-37.851109, 144.640656), weight: 0.6),
+    WeightedLatLng(LatLng(-37.826611, 144.944694), weight: 0.28),
+    WeightedLatLng(LatLng(-37.908191, 145.215491), weight: 0.67),
+    WeightedLatLng(LatLng(-38.059005, 145.271888), weight: 0.4),
+    WeightedLatLng(LatLng(-37.81976, 145.002615), weight: 0.91),
+    WeightedLatLng(LatLng(-38.072747, 145.27117), weight: 0.27),
+    WeightedLatLng(LatLng(-37.735681, 144.800857), weight: 0.74),
+    WeightedLatLng(LatLng(-38.000487, 145.063384), weight: 0.59),
+    WeightedLatLng(LatLng(-37.933979, 144.902216), weight: 0.87),
+    WeightedLatLng(LatLng(-37.910999, 144.895847), weight: 0.66),
+    WeightedLatLng(LatLng(-38.073888, 145.110307), weight: 0.88),
+    WeightedLatLng(LatLng(-37.636353, 144.90635), weight: 0.93),
+    WeightedLatLng(LatLng(-37.644999, 145.136587), weight: 0.71),
+    WeightedLatLng(LatLng(-37.735223, 144.997524), weight: 0.76),
+    WeightedLatLng(LatLng(-38.099774, 144.771282), weight: 0.56),
+    WeightedLatLng(LatLng(-37.906284, 144.916895), weight: 0.89),
+    WeightedLatLng(LatLng(-37.64093, 144.847737), weight: 0.57),
+    WeightedLatLng(LatLng(-38.078565, 145.101439), weight: 0.48),
+    WeightedLatLng(LatLng(-37.760914, 145.070227), weight: 0.47),
+    WeightedLatLng(LatLng(-37.659412, 144.959118), weight: 0.33),
+    WeightedLatLng(LatLng(-37.8012, 144.765123), weight: 0.37),
+    WeightedLatLng(LatLng(-37.90056, 145.263528), weight: 0.62),
+    WeightedLatLng(LatLng(-37.997049, 145.195843), weight: 0.52),
+    WeightedLatLng(LatLng(-37.915385, 144.919616), weight: 0.65),
+    WeightedLatLng(LatLng(-37.962969, 145.270674), weight: 0.83),
+    WeightedLatLng(LatLng(-37.96287, 145.130356), weight: 0.92),
+    WeightedLatLng(LatLng(-37.89994, 144.865897), weight: 0.79),
+    WeightedLatLng(LatLng(-38.085299, 145.062098), weight: 0.55),
+    WeightedLatLng(LatLng(-37.617193, 144.741938), weight: 0.26),
+    WeightedLatLng(LatLng(-38.024346, 144.702865), weight: 0.3),
+    WeightedLatLng(LatLng(-38.010402, 145.203367), weight: 0.35),
+    WeightedLatLng(LatLng(-37.918786, 145.007398), weight: 0.77),
+    WeightedLatLng(LatLng(-37.662661, 144.799601), weight: 0.41),
+    WeightedLatLng(LatLng(-37.849755, 144.861767), weight: 0.34),
+    WeightedLatLng(LatLng(-37.904119, 145.288394), weight: 0.31),
+    WeightedLatLng(LatLng(-37.633501, 144.771929), weight: 0.49),
+    WeightedLatLng(LatLng(-37.733269, 144.695731), weight: 0.29),
+  ];
   late GoogleMapController _controller;
   @override
   Widget build(BuildContext context) {
@@ -64,17 +120,11 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         bottom: isActive
-            ? PreferredSize(
-                preferredSize: Size.fromHeight(0),
-                child: SizedBox.shrink(),
-              )
+            ? PreferredSize(preferredSize: Size.fromHeight(0), child: SizedBox.shrink())
             : PreferredSize(
                 preferredSize: Size.fromHeight(6.0.h),
                 child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 3.w,
-                    vertical: 0.5.h,
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 0.5.h),
                   height: 6.0.h,
                   color: AppColors.grey_100,
                   child: Row(
@@ -116,7 +166,12 @@ class _HomeScreenState extends State<HomeScreen> {
               state.when(
                 initial: () {},
                 loading: () {},
+
                 locationLoaded: (position) {
+                  getRouteCubit.getRoute(
+                    origin: PointLatLng(position.latitude, position.longitude),
+                    destination: PointLatLng(-38.091018, 145.155375),
+                  );
                   _controller.animateCamera(
                     CameraUpdate.newCameraPosition(
                       CameraPosition(
@@ -130,14 +185,49 @@ class _HomeScreenState extends State<HomeScreen> {
               );
             },
             builder: (context, state) {
-              return GoogleMap(
-                onMapCreated: (controller) => _controller = controller,
-                mapType: MapType.terrain,
-                initialCameraPosition: _kGooglePlex,
-                compassEnabled: false,
-                mapToolbarEnabled: false,
-                myLocationButtonEnabled: false,
-                myLocationEnabled: true,
+              return BlocBuilder<GetRouteCubit, GetRouteState>(
+                bloc: getRouteCubit,
+                builder: (context, getRouteState) {
+                  return GoogleMap(
+                    onMapCreated: (controller) => _controller = controller,
+                    mapType: MapType.terrain,
+                    polylines: getRouteState.when(
+                      initial: () => {},
+                      loading: () => {},
+                      route: (route) => {
+                        Polyline(
+                          width: 5,
+                          color: AppColors.black,
+                          consumeTapEvents: true,
+                          onTap: () {},
+                          polylineId: PolylineId("route"),
+                          points: route.points.map((e) => LatLng(e.latitude, e.longitude)).toList(),
+                        ),
+                      },
+                    ),
+                    initialCameraPosition: _kGooglePlex,
+                    heatmaps: {
+                      Heatmap(
+                        heatmapId: HeatmapId("melbourne_heatmap"),
+                        data: heatmapPoints,
+                        opacity: 0.3,
+                        radius: HeatmapRadius.fromPixels(100),
+                        gradient: const HeatmapGradient(<HeatmapGradientColor>[
+                          HeatmapGradientColor(AppColors.orange_500, 0.2),
+                          HeatmapGradientColor(AppColors.orange_500, 0.4),
+                          HeatmapGradientColor(AppColors.orange_500, 0.6),
+                          HeatmapGradientColor(AppColors.orange_500, 0.8),
+                          HeatmapGradientColor(AppColors.orange_500, 1),
+                        ]),
+                      ),
+                    },
+                    compassEnabled: false,
+                    mapToolbarEnabled: false,
+                    myLocationButtonEnabled: false,
+
+                    myLocationEnabled: true,
+                  );
+                },
               );
             },
           ),
@@ -174,12 +264,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                         Row(
-                          children: [
-                            Assets.images.userProfile.image(
-                              width: 50.px,
-                              height: 50.px,
-                            ),
-                          ],
+                          children: [Assets.images.userProfile.image(width: 50.px, height: 50.px)],
                         ),
                       ],
                     ),
@@ -196,10 +281,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         SizedBox(height: 1.h),
                         Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 2.w,
-                            vertical: 0.5.h,
-                          ),
+                          padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 0.5.h),
                           decoration: BoxDecoration(
                             color: AppColors.orange_500,
                             borderRadius: BorderRadius.circular(10.px),
@@ -377,10 +459,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 3.w,
-                      vertical: 1.h,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
                     decoration: BoxDecoration(
                       color: Colors.blue,
                       borderRadius: BorderRadius.circular(50.px),
@@ -388,10 +467,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Row(
                       children: [
                         Icon(Icons.health_and_safety, color: Colors.white),
-                        Text(
-                          "Safety is here",
-                          style: TextStyle(color: Colors.white),
-                        ),
+                        Text("Safety is here", style: TextStyle(color: Colors.white)),
                       ],
                     ),
                   ),
@@ -449,8 +525,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                             backgroundColor: AppColors.white,
 
-                            onLongPress: () =>
-                                debugPrint('FIRST CHILD LONG PRESS'),
+                            onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
                           ),
                           SpeedDialChild(
                             labelWidget: Container(
@@ -493,8 +568,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                             backgroundColor: AppColors.white,
 
-                            onLongPress: () =>
-                                debugPrint('FIRST CHILD LONG PRESS'),
+                            onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
                           ),
                           SpeedDialChild(
                             labelWidget: Container(
@@ -537,8 +611,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                             backgroundColor: AppColors.white,
 
-                            onLongPress: () =>
-                                debugPrint('FIRST CHILD LONG PRESS'),
+                            onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
                           ),
                           SpeedDialChild(
                             labelWidget: Container(
@@ -581,8 +654,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                             backgroundColor: AppColors.white,
 
-                            onLongPress: () =>
-                                debugPrint('FIRST CHILD LONG PRESS'),
+                            onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
                           ),
                         ],
                         openCloseDial: isDialOpen,
@@ -591,15 +663,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       SizedBox(height: 2.h),
                       Container(
                         padding: EdgeInsets.all(10.px),
-                        decoration: BoxDecoration(
-                          color: AppColors.black,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.map_outlined,
-                          size: 28.px,
-                          color: AppColors.green_500,
-                        ),
+                        decoration: BoxDecoration(color: AppColors.black, shape: BoxShape.circle),
+                        child: Icon(Icons.map_outlined, size: 28.px, color: AppColors.green_500),
                       ),
                       SizedBox(height: 2.h),
 
@@ -609,10 +674,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         },
                         child: Container(
                           padding: EdgeInsets.all(10.px),
-                          decoration: BoxDecoration(
-                            color: AppColors.black,
-                            shape: BoxShape.circle,
-                          ),
+                          decoration: BoxDecoration(color: AppColors.black, shape: BoxShape.circle),
                           child: Icon(
                             Icons.location_on_outlined,
                             size: 28.px,

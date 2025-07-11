@@ -49,6 +49,18 @@ class $AssetsImagesGen {
   AssetGenImage get locationIcon =>
       const AssetGenImage('assets/images/location_icon.png');
 
+  /// File path: assets/images/love-location.png
+  AssetGenImage get loveLocation =>
+      const AssetGenImage('assets/images/love-location.png');
+
+  /// File path: assets/images/map-locator1.png
+  AssetGenImage get mapLocator1 =>
+      const AssetGenImage('assets/images/map-locator1.png');
+
+  /// File path: assets/images/map-locator2.png
+  AssetGenImage get mapLocator2 =>
+      const AssetGenImage('assets/images/map-locator2.png');
+
   /// File path: assets/images/money-wallet 1.png
   AssetGenImage get moneyWallet1 =>
       const AssetGenImage('assets/images/money-wallet 1.png');
@@ -65,9 +77,26 @@ class $AssetsImagesGen {
   AssetGenImage get proofIdentity =>
       const AssetGenImage('assets/images/proofIdentity.png');
 
+  /// File path: assets/images/proof_of_trip.png
+  AssetGenImage get proofOfTrip =>
+      const AssetGenImage('assets/images/proof_of_trip.png');
+
   /// File path: assets/images/sedan-left angle.png
   AssetGenImage get sedanLeftAngle =>
       const AssetGenImage('assets/images/sedan-left angle.png');
+
+  /// File path: assets/images/siren.png
+  AssetGenImage get siren => const AssetGenImage('assets/images/siren.png');
+
+  /// File path: assets/images/sos.png
+  AssetGenImage get sos => const AssetGenImage('assets/images/sos.png');
+
+  /// File path: assets/images/support.png
+  AssetGenImage get support => const AssetGenImage('assets/images/support.png');
+
+  /// File path: assets/images/trip_share.png
+  AssetGenImage get tripShare =>
+      const AssetGenImage('assets/images/trip_share.png');
 
   /// File path: assets/images/user_profile.png
   AssetGenImage get userProfile =>
@@ -87,11 +116,19 @@ class $AssetsImagesGen {
     driverLicense,
     gmail,
     locationIcon,
+    loveLocation,
+    mapLocator1,
+    mapLocator2,
     moneyWallet1,
     offlineModeLogo,
     policeCheck,
     proofIdentity,
+    proofOfTrip,
     sedanLeftAngle,
+    siren,
+    sos,
+    support,
+    tripShare,
     userProfile,
     vevo,
   ];
@@ -106,8 +143,18 @@ class $AssetsSvgGen {
   /// File path: assets/svg/badge.svg
   SvgGenImage get badge => const SvgGenImage('assets/svg/badge.svg');
 
+  /// File path: assets/svg/breakdown.svg
+  SvgGenImage get breakdown => const SvgGenImage('assets/svg/breakdown.svg');
+
   /// File path: assets/svg/calender.svg
   SvgGenImage get calender => const SvgGenImage('assets/svg/calender.svg');
+
+  /// File path: assets/svg/car_crash.svg
+  SvgGenImage get carCrash => const SvgGenImage('assets/svg/car_crash.svg');
+
+  /// File path: assets/svg/construction.svg
+  SvgGenImage get construction =>
+      const SvgGenImage('assets/svg/construction.svg');
 
   /// File path: assets/svg/document 1.svg
   SvgGenImage get document1 => const SvgGenImage('assets/svg/document 1.svg');
@@ -115,6 +162,10 @@ class $AssetsSvgGen {
   /// File path: assets/svg/driver_license.svg
   SvgGenImage get driverLicense =>
       const SvgGenImage('assets/svg/driver_license.svg');
+
+  /// File path: assets/svg/lane_closure.svg
+  SvgGenImage get laneClosure =>
+      const SvgGenImage('assets/svg/lane_closure.svg');
 
   /// File path: assets/svg/location.svg
   SvgGenImage get location => const SvgGenImage('assets/svg/location.svg');
@@ -130,6 +181,12 @@ class $AssetsSvgGen {
   /// File path: assets/svg/receipt.svg
   SvgGenImage get receipt => const SvgGenImage('assets/svg/receipt.svg');
 
+  /// File path: assets/svg/slowdown.svg
+  SvgGenImage get slowdown => const SvgGenImage('assets/svg/slowdown.svg');
+
+  /// File path: assets/svg/speed_trap.svg
+  SvgGenImage get speedTrap => const SvgGenImage('assets/svg/speed_trap.svg');
+
   /// File path: assets/svg/time.svg
   SvgGenImage get time => const SvgGenImage('assets/svg/time.svg');
 
@@ -140,13 +197,19 @@ class $AssetsSvgGen {
   List<SvgGenImage> get values => [
     bg,
     badge,
+    breakdown,
     calender,
+    carCrash,
+    construction,
     document1,
     driverLicense,
+    laneClosure,
     location,
     notificationIcon,
     oneappdoesitall,
     receipt,
+    slowdown,
+    speedTrap,
     time,
     uploadFile,
   ];

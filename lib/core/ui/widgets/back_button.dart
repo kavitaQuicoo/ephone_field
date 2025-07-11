@@ -17,11 +17,7 @@ class CustomBackButton extends StatelessWidget {
           },
           child: Row(
             children: [
-              Icon(
-                Icons.arrow_back_ios_rounded,
-                size: 18.px,
-                color: AppColors.grey_200,
-              ),
+              Icon(Icons.arrow_back_ios_rounded, size: 18.px, color: AppColors.grey_200),
               Text(
                 "Back",
                 style: TextStyle(fontSize: 13.px, color: AppColors.grey_200),

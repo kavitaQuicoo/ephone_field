@@ -3,11 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_polyline_points/flutter_polyline_points.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:quicoo_driver_app/core/navigation/routes.dart';
 import 'package:quicoo_driver_app/core/ui/colors.dart';
 import 'package:quicoo_driver_app/core/ui/widgets/bottom_nav_bar.dart';
 import 'package:quicoo_driver_app/features/home/presentation/bloc/cubit/geoloc/geoloc_cubit.dart';
 import 'package:quicoo_driver_app/features/home/presentation/bloc/cubit/get_route/get_route_cubit.dart';
+import 'package:quicoo_driver_app/features/home/presentation/screens/servicepointers/add_a_report_screen.dart';
+import 'package:quicoo_driver_app/features/home/presentation/screens/servicepointers/safety_screen.dart';
 import 'package:quicoo_driver_app/gen/assets.gen.dart';
 import 'package:sizer/sizer.dart';
 
@@ -86,6 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Colors.white,
         leading: Icon(Icons.menu),
         actions: [
           Assets.svg.notificationIcon.svg(),
@@ -122,10 +127,10 @@ class _HomeScreenState extends State<HomeScreen> {
         bottom: isActive
             ? PreferredSize(preferredSize: Size.fromHeight(0), child: SizedBox.shrink())
             : PreferredSize(
-                preferredSize: Size.fromHeight(6.0.h),
+                preferredSize: Size.fromHeight(7.0.h),
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 0.5.h),
-                  height: 6.0.h,
+                  height: 7.0.h,
                   color: AppColors.grey_100,
                   child: Row(
                     children: [
@@ -189,6 +194,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 bloc: getRouteCubit,
                 builder: (context, getRouteState) {
                   return GoogleMap(
+                    trafficEnabled: true,
                     onMapCreated: (controller) => _controller = controller,
                     mapType: MapType.terrain,
                     polylines: getRouteState.when(
@@ -234,7 +240,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
           Container(
             padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
-            height: 20.h,
+            height: 22.h,
             width: 100.w,
             decoration: BoxDecoration(
               color: AppColors.grey_600,
@@ -458,17 +464,30 @@ class _HomeScreenState extends State<HomeScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
-                    decoration: BoxDecoration(
-                      color: Colors.blue,
-                      borderRadius: BorderRadius.circular(50.px),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(Icons.health_and_safety, color: Colors.white),
-                        Text("Safety is here", style: TextStyle(color: Colors.white)),
-                      ],
+                  InkWell(
+                    onTap: () {
+                      showModalBottomSheet(
+                        context: context,
+                        clipBehavior: Clip.hardEdge,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(top: Radius.circular(10.px)),
+                        ),
+                        builder: (context) => SafetyScreen(),
+                      );
+                    },
+
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
+                      decoration: BoxDecoration(
+                        color: Colors.blue,
+                        borderRadius: BorderRadius.circular(50.px),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.health_and_safety, color: Colors.white),
+                          Text("Safety is here", style: TextStyle(color: Colors.white)),
+                        ],
+                      ),
                     ),
                   ),
 
@@ -485,6 +504,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         foregroundColor: AppColors.green_500,
                         children: [
                           SpeedDialChild(
+                            onTap: () {
+                              context.push(AppRoutes.goToArea.withLeadingSlash());
+                            },
                             labelWidget: Container(
                               padding: EdgeInsets.symmetric(),
                               decoration: BoxDecoration(
@@ -661,10 +683,22 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
 
                       SizedBox(height: 2.h),
-                      Container(
-                        padding: EdgeInsets.all(10.px),
-                        decoration: BoxDecoration(color: AppColors.black, shape: BoxShape.circle),
-                        child: Icon(Icons.map_outlined, size: 28.px, color: AppColors.green_500),
+                      InkWell(
+                        onTap: () {
+                          showModalBottomSheet(
+                            context: context,
+                            clipBehavior: Clip.hardEdge,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.vertical(top: Radius.circular(10.px)),
+                            ),
+                            builder: (context) => AddAReportScreen(),
+                          );
+                        },
+                        child: Container(
+                          padding: EdgeInsets.all(10.px),
+                          decoration: BoxDecoration(color: AppColors.black, shape: BoxShape.circle),
+                          child: Icon(Icons.map_outlined, size: 28.px, color: AppColors.green_500),
+                        ),
                       ),
                       SizedBox(height: 2.h),
 

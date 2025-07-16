@@ -11,6 +11,7 @@ class EmergencyScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ValueNotifier<bool> _valueNotifier = ValueNotifier<bool>(false);
     return Scaffold(
       backgroundColor: AppColors.white,
       appBar: PreferredSize(
@@ -91,8 +92,14 @@ class EmergencyScreen extends StatelessWidget {
                     children: [
                       Container(
                         padding: EdgeInsets.all(2.w),
-                        decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.grey_50),
-                        child: Assets.images.mapLocator1.image(width: 16.px, height: 16.px),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.grey_50,
+                        ),
+                        child: Assets.images.mapLocator1.image(
+                          width: 16.px,
+                          height: 16.px,
+                        ),
                       ),
                       SizedBox(width: 2.w),
                       Text(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:quicoo_driver_app/core/navigation/routes.dart';
 import 'package:quicoo_driver_app/core/ui/colors.dart';
+import 'package:quicoo_driver_app/features/home/presentation/screens/servicepointers/emergency_contact_screen.dart';
 import 'package:quicoo_driver_app/gen/assets.gen.dart';
 import 'package:sizer/sizer.dart';
 
@@ -23,7 +24,11 @@ class SafetyScreen extends StatelessWidget {
             child: Center(
               child: Text(
                 "Welcome to the safety center.\nWe are here for your safety.",
-                style: TextStyle(fontSize: 18.px, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  fontSize: 18.px,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.white,
+                ),
               ),
             ),
           ),
@@ -44,6 +49,18 @@ class SafetyScreen extends StatelessWidget {
             trailing: Icon(Icons.chevron_right),
           ),
           ListTile(
+            onTap: () {
+              showModalBottomSheet(
+                context: context,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(10.px),
+                  ),
+                ),
+                backgroundColor: Colors.white,
+                builder: (context) => EmergencyContactScreen(),
+              );
+            },
             leading: Assets.images.tripShare.image(width: 28.px, height: 28.px),
             title: Text(
               "Trip Sharing",
@@ -68,13 +85,18 @@ class SafetyScreen extends StatelessWidget {
             trailing: Icon(Icons.chevron_right),
           ),
           ListTile(
-            leading: Assets.images.proofOfTrip.image(width: 28.px, height: 28.px),
+            onTap: () =>
+                context.push(AppRoutes.proofOfTripScreen.withLeadingSlash()),
+            leading: Assets.images.proofOfTrip.image(
+              width: 28.px,
+              height: 28.px,
+            ),
             title: Text(
               "Proof of Trip Status",
               style: TextStyle(fontSize: 18.px, fontWeight: FontWeight.w600),
             ),
             subtitle: Text(
-              "Show law enforcement your current status.",
+              "Show law enforcement your currentstatus.",
               style: TextStyle(fontSize: 14.px),
             ),
             trailing: Icon(Icons.chevron_right),

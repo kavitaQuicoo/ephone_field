@@ -25,6 +25,8 @@ import 'package:quicoo_driver_app/features/auth/presentation/screens/terms_and_c
 import 'package:quicoo_driver_app/features/home/presentation/screens/home_screen.dart';
 import 'package:quicoo_driver_app/features/home/presentation/screens/servicepointers/emergency_screen.dart';
 import 'package:quicoo_driver_app/features/home/presentation/screens/servicepointers/go_to_area_screen.dart';
+import 'package:quicoo_driver_app/features/home/presentation/screens/servicepointers/proof_of_trip_screen.dart';
+import 'package:quicoo_driver_app/features/home/presentation/screens/servicepointers/waybill_screen.dart';
 import 'package:quicoo_driver_app/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:quicoo_driver_app/features/onboarding/presentation/screens/welcome_screen.dart';
 
@@ -172,6 +174,16 @@ class AppRouter {
         path: AppRoutes.emergencyScreen.withLeadingSlash(),
         builder: (context, state) => EmergencyScreen(),
       ),
+      GoRoute(
+        name: AppRoutes.proofOfTripScreen,
+        path: AppRoutes.proofOfTripScreen.withLeadingSlash(),
+        builder: (context, state) => ProofOfTripScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.waybillScreen,
+        path: AppRoutes.waybillScreen.withLeadingSlash(),
+        builder: (context, state) => WaybillScreen(),
+      ),
     ],
   );
 }
@@ -196,15 +208,19 @@ class AppRoutes {
   static const String uploadVevoCheck = 'uploadVevoCheck';
   static const String uploadDriverAccreditation = 'uploadDriverAccreditation';
   static const String uploadCPVR = 'uploadCPVR';
-  static const String uploadVehicleInspectionReport = 'uploadVehicleInspectionReport';
+  static const String uploadVehicleInspectionReport =
+      'uploadVehicleInspectionReport';
   static const String uploadVehicleInsurance = 'uploadVehicleInsurance';
   static const String uploadPoliceCheck = 'uploadPoliceCheck';
   static const String uploadABN = 'uploadABN';
   static const String uploadBankingDetails = 'uploadBankingDetails';
   static const String uploadVehicleDetails = 'uploadVehicleDetails';
-  static const String uploadDriverSafetyEducation = 'uploadDriverSafetyEducation';
+  static const String uploadDriverSafetyEducation =
+      'uploadDriverSafetyEducation';
 
   static const String emergencyScreen = 'emergencyScreen';
+  static const String proofOfTripScreen = 'proofOfTripScreen';
+  static const String waybillScreen = 'waybillScreen';
 }
 
 extension AddLeadingSlash on String {

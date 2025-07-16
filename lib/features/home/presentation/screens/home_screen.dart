@@ -125,11 +125,17 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         bottom: isActive
-            ? PreferredSize(preferredSize: Size.fromHeight(0), child: SizedBox.shrink())
+            ? PreferredSize(
+                preferredSize: Size.fromHeight(0),
+                child: SizedBox.shrink(),
+              )
             : PreferredSize(
                 preferredSize: Size.fromHeight(7.0.h),
                 child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 0.5.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 3.w,
+                    vertical: 0.5.h,
+                  ),
                   height: 7.0.h,
                   color: AppColors.grey_100,
                   child: Row(
@@ -207,7 +213,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           consumeTapEvents: true,
                           onTap: () {},
                           polylineId: PolylineId("route"),
-                          points: route.points.map((e) => LatLng(e.latitude, e.longitude)).toList(),
+                          points: route.points
+                              .map((e) => LatLng(e.latitude, e.longitude))
+                              .toList(),
                         ),
                       },
                     ),
@@ -270,7 +278,12 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                         Row(
-                          children: [Assets.images.userProfile.image(width: 50.px, height: 50.px)],
+                          children: [
+                            Assets.images.userProfile.image(
+                              width: 50.px,
+                              height: 50.px,
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -287,7 +300,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         SizedBox(height: 1.h),
                         Container(
-                          padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 0.5.h),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 2.w,
+                            vertical: 0.5.h,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.orange_500,
                             borderRadius: BorderRadius.circular(10.px),
@@ -470,14 +486,19 @@ class _HomeScreenState extends State<HomeScreen> {
                         context: context,
                         clipBehavior: Clip.hardEdge,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.vertical(top: Radius.circular(10.px)),
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(10.px),
+                          ),
                         ),
                         builder: (context) => SafetyScreen(),
                       );
                     },
 
                     child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 3.w,
+                        vertical: 1.h,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.blue,
                         borderRadius: BorderRadius.circular(50.px),
@@ -485,7 +506,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Row(
                         children: [
                           Icon(Icons.health_and_safety, color: Colors.white),
-                          Text("Safety is here", style: TextStyle(color: Colors.white)),
+                          Text(
+                            "Safety is here",
+                            style: TextStyle(color: Colors.white),
+                          ),
                         ],
                       ),
                     ),
@@ -505,7 +529,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           SpeedDialChild(
                             onTap: () {
-                              context.push(AppRoutes.goToArea.withLeadingSlash());
+                              context.push(
+                                AppRoutes.goToArea.withLeadingSlash(),
+                              );
                             },
                             labelWidget: Container(
                               padding: EdgeInsets.symmetric(),
@@ -547,7 +573,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
                             backgroundColor: AppColors.white,
 
-                            onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
+                            onLongPress: () =>
+                                debugPrint('FIRST CHILD LONG PRESS'),
                           ),
                           SpeedDialChild(
                             labelWidget: Container(
@@ -590,7 +617,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
                             backgroundColor: AppColors.white,
 
-                            onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
+                            onLongPress: () =>
+                                debugPrint('FIRST CHILD LONG PRESS'),
                           ),
                           SpeedDialChild(
                             labelWidget: Container(
@@ -633,9 +661,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
                             backgroundColor: AppColors.white,
 
-                            onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
+                            onLongPress: () =>
+                                debugPrint('FIRST CHILD LONG PRESS'),
                           ),
                           SpeedDialChild(
+                            onTap: () => context.push(
+                              AppRoutes.waybillScreen.withLeadingSlash(),
+                            ),
                             labelWidget: Container(
                               padding: EdgeInsets.symmetric(),
                               decoration: BoxDecoration(
@@ -676,7 +708,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
                             backgroundColor: AppColors.white,
 
-                            onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
+                            onLongPress: () =>
+                                debugPrint('FIRST CHILD LONG PRESS'),
                           ),
                         ],
                         openCloseDial: isDialOpen,
@@ -689,15 +722,24 @@ class _HomeScreenState extends State<HomeScreen> {
                             context: context,
                             clipBehavior: Clip.hardEdge,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.vertical(top: Radius.circular(10.px)),
+                              borderRadius: BorderRadius.vertical(
+                                top: Radius.circular(10.px),
+                              ),
                             ),
                             builder: (context) => AddAReportScreen(),
                           );
                         },
                         child: Container(
                           padding: EdgeInsets.all(10.px),
-                          decoration: BoxDecoration(color: AppColors.black, shape: BoxShape.circle),
-                          child: Icon(Icons.map_outlined, size: 28.px, color: AppColors.green_500),
+                          decoration: BoxDecoration(
+                            color: AppColors.black,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.map_outlined,
+                            size: 28.px,
+                            color: AppColors.green_500,
+                          ),
                         ),
                       ),
                       SizedBox(height: 2.h),
@@ -708,7 +750,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         },
                         child: Container(
                           padding: EdgeInsets.all(10.px),
-                          decoration: BoxDecoration(color: AppColors.black, shape: BoxShape.circle),
+                          decoration: BoxDecoration(
+                            color: AppColors.black,
+                            shape: BoxShape.circle,
+                          ),
                           child: Icon(
                             Icons.location_on_outlined,
                             size: 28.px,

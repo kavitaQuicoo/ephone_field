@@ -572,11 +572,11 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
 
                             backgroundColor: AppColors.white,
-
-                            onLongPress: () =>
-                                debugPrint('FIRST CHILD LONG PRESS'),
                           ),
                           SpeedDialChild(
+                            onTap: () => context.push(
+                              AppRoutes.takeABreakScreen.withLeadingSlash(),
+                            ),
                             labelWidget: Container(
                               padding: EdgeInsets.symmetric(),
                               decoration: BoxDecoration(

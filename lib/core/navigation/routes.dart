@@ -26,6 +26,7 @@ import 'package:quicoo_driver_app/features/home/presentation/screens/home_screen
 import 'package:quicoo_driver_app/features/home/presentation/screens/servicepointers/emergency_screen.dart';
 import 'package:quicoo_driver_app/features/home/presentation/screens/servicepointers/go_to_area_screen.dart';
 import 'package:quicoo_driver_app/features/home/presentation/screens/servicepointers/proof_of_trip_screen.dart';
+import 'package:quicoo_driver_app/features/home/presentation/screens/servicepointers/take_a_break_screen.dart';
 import 'package:quicoo_driver_app/features/home/presentation/screens/servicepointers/waybill_screen.dart';
 import 'package:quicoo_driver_app/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:quicoo_driver_app/features/onboarding/presentation/screens/welcome_screen.dart';
@@ -184,6 +185,11 @@ class AppRouter {
         path: AppRoutes.waybillScreen.withLeadingSlash(),
         builder: (context, state) => WaybillScreen(),
       ),
+      GoRoute(
+        name: AppRoutes.takeABreakScreen,
+        path: AppRoutes.takeABreakScreen.withLeadingSlash(),
+        builder: (context, state) => TakeABreakScreen(),
+      ),
     ],
   );
 }
@@ -221,6 +227,8 @@ class AppRoutes {
   static const String emergencyScreen = 'emergencyScreen';
   static const String proofOfTripScreen = 'proofOfTripScreen';
   static const String waybillScreen = 'waybillScreen';
+
+  static const String takeABreakScreen = 'takeABreakScreen';
 }
 
 extension AddLeadingSlash on String {

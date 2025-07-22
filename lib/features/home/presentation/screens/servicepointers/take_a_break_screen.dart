@@ -180,7 +180,20 @@ class TakeABreakScreen extends StatelessWidget {
                   CustomButton(
                     title: "Take a  Break Now",
                     onTap: () {
-                      const breakHours = ['05 Mins', '10 Mins', '15 Mins'];
+                      const breakHours = [
+                        '05  Mins',
+                        '10  Mins',
+                        '15  Mins',
+                        '20  Mins',
+                        '25  Mins',
+                        '30  Mins',
+                        '35  Mins',
+                        '40  Mins',
+                        '45  Mins',
+                        '50  Mins',
+                        '55  Mins',
+                        '60  Mins',
+                      ];
                       ValueNotifier<String> selectedValue = ValueNotifier(
                         breakHours[1],
                       );
@@ -208,16 +221,40 @@ class TakeABreakScreen extends StatelessWidget {
                             vertical: 2.h,
                             horizontal: 3.w,
                           ),
-                          height: 50.h,
+                          height: 45.h,
                           width: 100.w,
                           child: Column(
                             children: [
-                              Text(
-                                "What will be your duration?",
-                                style: TextStyle(
-                                  fontSize: 19.px,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  SizedBox(width: 17.0.w),
+                                  Text(
+                                    "What will be your duration?",
+                                    style: TextStyle(
+                                      fontSize: 19.px,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  SizedBox(width: 10.0.w),
+                                  InkWell(
+                                    onTap: () {
+                                      Navigator.pop(context);
+                                    },
+                                    child: Container(
+                                      padding: EdgeInsets.all(1.w),
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: AppColors.grey_50,
+                                      ),
+                                      child: Icon(
+                                        Icons.close_rounded,
+                                        color: AppColors.black,
+                                        size: 20.px,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                               SizedBox(height: 5.h),
                               Row(
@@ -365,17 +402,8 @@ class TakeABreakScreen extends StatelessWidget {
                                           ),
                                           child: CustomButton(
                                             title: "Yes, take a break",
-                                            textStyle: TextStyle(
-                                              fontSize: 22.px,
-                                              fontWeight: FontWeight.w500,
-                                              color: AppColors.white,
-                                            ),
-                                            buttonDecoration: BoxDecoration(
-                                              color: Colors.red,
+                                            inverted: true,
 
-                                              borderRadius:
-                                                  BorderRadius.circular(44.px),
-                                            ),
                                             onTap: () {
                                               int count = 0;
                                               Navigator.of(

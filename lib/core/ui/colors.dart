@@ -53,4 +53,13 @@ class AppColors {
   static const black = Colors.black;
 
   static const redOrange = Color(0xFFFF8341);
+
+  static const lightBlue = Color.fromRGBO(0, 68, 187, 0.05);
+  static const blueIcon = Color.fromRGBO(0, 68, 187, 1);
+
+  static const lightYellow = Color.fromRGBO(255, 207, 0, 0.05);
+  static const yellowIcon = Color.fromRGBO(255, 207, 0, 1);
+
+  static const redIcon = Color.fromRGBO(253, 128, 106, 1);
+  static const lightRed = Color.fromRGBO(252, 65, 33, 0.05);
 }

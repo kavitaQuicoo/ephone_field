@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:quicoo_driver_app/core/navigation/routes.dart';
 import 'package:sizer/sizer.dart';
+import 'injection_container.dart' as ij;
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await ij.init();
   runApp(const MyApp());
 }
 

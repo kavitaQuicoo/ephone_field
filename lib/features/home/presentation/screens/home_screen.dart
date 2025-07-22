@@ -32,6 +32,7 @@ class _HomeScreenState extends State<HomeScreen> {
   var isDialOpen = ValueNotifier<bool>(false);
   final getLocCubit = GeolocCubit()..getPermissions();
   final getRouteCubit = GetRouteCubit();
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
   final List<WeightedLatLng> heatmapPoints = [
     WeightedLatLng(LatLng(-37.72813, 145.217099), weight: 0.32),
     WeightedLatLng(LatLng(-38.091018, 145.155375), weight: 0.73),
@@ -89,9 +90,16 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: _scaffoldKey,
+      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
-        leading: Icon(Icons.menu),
+        leading: IconButton(
+          icon: Icon(Icons.menu),
+          onPressed: () {
+            _scaffoldKey.currentState!.openDrawer();
+          },
+        ),
         actions: [
           Assets.svg.notificationIcon.svg(),
           SizedBox(width: 2.w),
@@ -168,7 +176,576 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
       ),
+      drawer: Drawer(
+        backgroundColor: AppColors.white,
+        child: SizedBox(
+          height: 100.h,
+          width: 60.w,
+          child: ListView(
+            physics: ClampingScrollPhysics(),
+            padding: EdgeInsets.zero,
+            children: [
+              Container(
+                height: 20.h,
+                width: 60.w,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [AppColors.green_500, AppColors.green_200],
+                  ),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 3.h),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      SizedBox(width: 4.0.w),
+                      Container(
+                        width: 56.px,
+                        height: 56.px,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.white,
+                        ),
+                        child: Icon(Icons.person, color: AppColors.black),
+                      ),
+                      SizedBox(width: 2.0.w),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Nicky Jonas ",
+                            style: TextStyle(
+                              color: AppColors.black,
+                              fontSize: 16.px,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          Row(
+                            children: [
+                              Icon(Icons.star_rounded, size: 16.px),
+                              Text(
+                                "4.7 Stars",
+                                style: TextStyle(
+                                  color: AppColors.black,
+                                  fontSize: 14.px,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 1.h),
+                        ],
+                      ),
+                      Spacer(),
+                    ],
+                  ),
+                ),
+              ),
+              ExpansionTile(
+                onExpansionChanged: (value) {},
+                backgroundColor: AppColors.purple_50,
 
+                title: Text(
+                  "General",
+                  style: TextStyle(
+                    color: AppColors.grey_900,
+                    fontSize: 16.px,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                children: [
+                  ListTile(
+                    leading: Container(
+                      width: 35.px,
+                      decoration: BoxDecoration(
+                        color: AppColors.purple_100,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.person,
+                          color: AppColors.purple_500,
+                          size: 25.px,
+                        ),
+                      ),
+                    ),
+                    title: Text(
+                      "Account",
+                      style: TextStyle(
+                        color: AppColors.black,
+                        fontSize: 16.px,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Container(
+                      width: 35.px,
+                      decoration: BoxDecoration(
+                        color: AppColors.purple_100,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.route,
+                          color: AppColors.purple_500,
+                          size: 25.px,
+                        ),
+                      ),
+                    ),
+                    title: Text(
+                      "Evaluation",
+                      style: TextStyle(
+                        color: AppColors.black,
+                        fontSize: 16.px,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Container(
+                      width: 35.px,
+                      decoration: BoxDecoration(
+                        color: AppColors.purple_100,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.route,
+                          color: AppColors.purple_500,
+                          size: 25.px,
+                        ),
+                      ),
+                    ),
+                    title: Text(
+                      "My Activity",
+                      style: TextStyle(
+                        color: AppColors.black,
+                        fontSize: 16.px,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Container(
+                      width: 35.px,
+                      decoration: BoxDecoration(
+                        color: AppColors.purple_100,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.message_rounded,
+                          color: AppColors.purple_500,
+                          size: 25.px,
+                        ),
+                      ),
+                    ),
+                    title: Text(
+                      "Notifications",
+                      style: TextStyle(
+                        color: AppColors.black,
+                        fontSize: 16.px,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Container(
+                      width: 35.px,
+                      decoration: BoxDecoration(
+                        color: AppColors.purple_100,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.timer,
+                          color: AppColors.purple_500,
+                          size: 25.px,
+                        ),
+                      ),
+                    ),
+                    title: Text(
+                      "Driving Hours",
+                      style: TextStyle(
+                        color: AppColors.black,
+                        fontSize: 16.px,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Container(
+                      width: 35.px,
+                      decoration: BoxDecoration(
+                        color: AppColors.purple_100,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.receipt_rounded,
+                          color: AppColors.purple_500,
+                          size: 25.px,
+                        ),
+                      ),
+                    ),
+                    title: Text(
+                      "Waybill",
+                      style: TextStyle(
+                        color: AppColors.black,
+                        fontSize: 16.px,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Container(
+                      width: 35.px,
+                      decoration: BoxDecoration(
+                        color: AppColors.purple_100,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.handshake_rounded,
+                          color: AppColors.purple_500,
+                          size: 25.px,
+                        ),
+                      ),
+                    ),
+                    title: Text(
+                      "Trusted Contacts",
+                      style: TextStyle(
+                        color: AppColors.black,
+                        fontSize: 16.px,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              ExpansionTile(
+                backgroundColor: AppColors.lightBlue,
+                title: Text(
+                  "Payment",
+
+                  style: TextStyle(
+                    color: AppColors.grey_900,
+                    fontSize: 16.px,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                children: [
+                  ListTile(
+                    leading: Container(
+                      width: 35.px,
+                      decoration: BoxDecoration(
+                        color: AppColors.blueIcon.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.person,
+                          color: AppColors.blueIcon,
+                          size: 25.px,
+                        ),
+                      ),
+                    ),
+                    title: Text(
+                      "Wallet",
+                      style: TextStyle(
+                        color: AppColors.black,
+                        fontSize: 16.px,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Container(
+                      width: 35.px,
+                      decoration: BoxDecoration(
+                        color: AppColors.blueIcon.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.monetization_on,
+                          color: AppColors.blueIcon,
+                          size: 25.px,
+                        ),
+                      ),
+                    ),
+                    title: Text(
+                      "My Earnings",
+                      style: TextStyle(
+                        color: AppColors.black,
+                        fontSize: 16.px,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Container(
+                      width: 35.px,
+                      decoration: BoxDecoration(
+                        color: AppColors.blueIcon.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.calculate_rounded,
+                          color: AppColors.blueIcon,
+                          size: 25.px,
+                        ),
+                      ),
+                    ),
+                    title: Text(
+                      "Tax & Invoices",
+                      style: TextStyle(
+                        color: AppColors.black,
+                        fontSize: 16.px,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Container(
+                      width: 35.px,
+                      decoration: BoxDecoration(
+                        color: AppColors.blueIcon.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.card_membership,
+                          color: AppColors.blueIcon,
+                          size: 25.px,
+                        ),
+                      ),
+                    ),
+                    title: Text(
+                      "Earning Style",
+                      style: TextStyle(
+                        color: AppColors.black,
+                        fontSize: 16.px,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Container(
+                      width: 35.px,
+                      decoration: BoxDecoration(
+                        color: AppColors.blueIcon.withOpacity(0.1),
+
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Assets.svg.badge.svg(
+                          color: AppColors.blueIcon,
+                          width: 25.px,
+                        ),
+                      ),
+                    ),
+                    title: Text(
+                      "Reward Progress",
+                      style: TextStyle(
+                        color: AppColors.black,
+                        fontSize: 16.px,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              ExpansionTile(
+                backgroundColor: AppColors.lightYellow,
+                title: Text(
+                  "Account Settings",
+                  style: TextStyle(
+                    color: AppColors.grey_900,
+                    fontSize: 16.px,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                children: [
+                  ListTile(
+                    leading: Container(
+                      width: 35.px,
+                      decoration: BoxDecoration(
+                        color: AppColors.yellowIcon.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Assets.svg.steering.svg(width: 25.px),
+                      ),
+                    ),
+                    title: Text(
+                      "Manage Service",
+                      style: TextStyle(
+                        color: AppColors.black,
+                        fontSize: 16.px,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Container(
+                      width: 35.px,
+                      decoration: BoxDecoration(
+                        color: AppColors.yellowIcon.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Assets.svg.documents.svg(width: 25.px),
+                      ),
+                    ),
+                    title: Text(
+                      "Documents",
+                      style: TextStyle(
+                        color: AppColors.black,
+                        fontSize: 16.px,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Container(
+                      width: 35.px,
+                      decoration: BoxDecoration(
+                        color: AppColors.yellowIcon.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Assets.svg.bankDetails.svg(width: 25.px),
+                      ),
+                    ),
+                    title: Text(
+                      "Bank Details",
+                      style: TextStyle(
+                        color: AppColors.black,
+                        fontSize: 16.px,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              ExpansionTile(
+                backgroundColor: AppColors.lightRed,
+                title: Text(
+                  "Help",
+                  style: TextStyle(
+                    color: AppColors.grey_900,
+                    fontSize: 16.px,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                children: [
+                  ListTile(
+                    leading: Container(
+                      width: 35.px,
+                      decoration: BoxDecoration(
+                        color: AppColors.redIcon.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.support_agent_rounded,
+                          color: AppColors.redIcon,
+                          size: 25.px,
+                        ),
+                      ),
+                    ),
+                    title: Text(
+                      "Help Center",
+                      style: TextStyle(
+                        color: AppColors.black,
+                        fontSize: 16.px,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Container(
+                      width: 35.px,
+                      decoration: BoxDecoration(
+                        color: AppColors.redIcon.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.policy_rounded,
+                          color: AppColors.redIcon,
+                          size: 25.px,
+                        ),
+                      ),
+                    ),
+                    title: Text(
+                      "Legal & Policy",
+                      style: TextStyle(
+                        color: AppColors.black,
+                        fontSize: 16.px,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Container(
+                      width: 35.px,
+                      decoration: BoxDecoration(
+                        color: AppColors.redIcon.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.chat_rounded,
+                          color: AppColors.redIcon,
+                          size: 25.px,
+                        ),
+                      ),
+                    ),
+                    title: Text(
+                      "Live Chat",
+                      style: TextStyle(
+                        color: AppColors.black,
+                        fontSize: 16.px,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Container(
+                      width: 35.px,
+                      decoration: BoxDecoration(
+                        color: AppColors.redIcon.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.drive_eta,
+                          color: AppColors.redIcon,
+                          size: 25.px,
+                        ),
+                      ),
+                    ),
+                    title: Text(
+                      "Earn by driving or delivering",
+                      style: TextStyle(
+                        color: AppColors.black,
+                        fontSize: 16.px,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 10.h),
+            ],
+          ),
+        ),
+      ),
       body: Stack(
         children: [
           BlocConsumer<GeolocCubit, GeolocState>(
@@ -200,7 +777,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 bloc: getRouteCubit,
                 builder: (context, getRouteState) {
                   return GoogleMap(
-                    trafficEnabled: true,
+                    trafficEnabled: false,
                     onMapCreated: (controller) => _controller = controller,
                     mapType: MapType.terrain,
                     polylines: getRouteState.when(
@@ -208,8 +785,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       loading: () => {},
                       route: (route) => {
                         Polyline(
-                          width: 5,
-                          color: AppColors.black,
+                          width: 10,
+                          color: Colors.blue,
                           consumeTapEvents: true,
                           onTap: () {},
                           polylineId: PolylineId("route"),

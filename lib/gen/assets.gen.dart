@@ -1,3 +1,5 @@
+// dart format width=80
+
 /// GENERATED CODE - DO NOT MODIFY BY HAND
 /// *****************************************************
 ///  FlutterGen
@@ -5,7 +7,7 @@
 
 // coverage:ignore-file
 // ignore_for_file: type=lint
-// ignore_for_file: directives_ordering,unnecessary_import,implicit_dynamic_list_literal,deprecated_member_use
+// ignore_for_file: deprecated_member_use,directives_ordering,implicit_dynamic_list_literal,unnecessary_import
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -140,8 +142,16 @@ class $AssetsSvgGen {
   /// File path: assets/svg/BG.svg
   SvgGenImage get bg => const SvgGenImage('assets/svg/BG.svg');
 
+  /// File path: assets/svg/app_settings.svg
+  SvgGenImage get appSettings =>
+      const SvgGenImage('assets/svg/app_settings.svg');
+
   /// File path: assets/svg/badge.svg
   SvgGenImage get badge => const SvgGenImage('assets/svg/badge.svg');
+
+  /// File path: assets/svg/bank_details.svg
+  SvgGenImage get bankDetails =>
+      const SvgGenImage('assets/svg/bank_details.svg');
 
   /// File path: assets/svg/breakdown.svg
   SvgGenImage get breakdown => const SvgGenImage('assets/svg/breakdown.svg');
@@ -158,6 +168,9 @@ class $AssetsSvgGen {
 
   /// File path: assets/svg/document 1.svg
   SvgGenImage get document1 => const SvgGenImage('assets/svg/document 1.svg');
+
+  /// File path: assets/svg/documents.svg
+  SvgGenImage get documents => const SvgGenImage('assets/svg/documents.svg');
 
   /// File path: assets/svg/driver_license.svg
   SvgGenImage get driverLicense =>
@@ -187,6 +200,9 @@ class $AssetsSvgGen {
   /// File path: assets/svg/speed_trap.svg
   SvgGenImage get speedTrap => const SvgGenImage('assets/svg/speed_trap.svg');
 
+  /// File path: assets/svg/steering.svg
+  SvgGenImage get steering => const SvgGenImage('assets/svg/steering.svg');
+
   /// File path: assets/svg/time.svg
   SvgGenImage get time => const SvgGenImage('assets/svg/time.svg');
 
@@ -196,12 +212,15 @@ class $AssetsSvgGen {
   /// List of all assets
   List<SvgGenImage> get values => [
     bg,
+    appSettings,
     badge,
+    bankDetails,
     breakdown,
     calender,
     carCrash,
     construction,
     document1,
+    documents,
     driverLicense,
     laneClosure,
     location,
@@ -210,6 +229,7 @@ class $AssetsSvgGen {
     receipt,
     slowdown,
     speedTrap,
+    steering,
     time,
     uploadFile,
   ];
@@ -223,12 +243,18 @@ class Assets {
 }
 
 class AssetGenImage {
-  const AssetGenImage(this._assetName, {this.size, this.flavors = const {}});
+  const AssetGenImage(
+    this._assetName, {
+    this.size,
+    this.flavors = const {},
+    this.animation,
+  });
 
   final String _assetName;
 
   final Size? size;
   final Set<String> flavors;
+  final AssetGenImageAnimation? animation;
 
   Image image({
     Key? key,
@@ -292,6 +318,18 @@ class AssetGenImage {
   String get keyName => _assetName;
 }
 
+class AssetGenImageAnimation {
+  const AssetGenImageAnimation({
+    required this.isAnimation,
+    required this.duration,
+    required this.frames,
+  });
+
+  final bool isAnimation;
+  final Duration duration;
+  final int frames;
+}
+
 class SvgGenImage {
   const SvgGenImage(this._assetName, {this.size, this.flavors = const {}})
     : _isVecFormat = false;
@@ -318,6 +356,7 @@ class SvgGenImage {
     String? semanticsLabel,
     bool excludeFromSemantics = false,
     _svg.SvgTheme? theme,
+    _svg.ColorMapper? colorMapper,
     ColorFilter? colorFilter,
     Clip clipBehavior = Clip.hardEdge,
     @deprecated Color? color,
@@ -337,6 +376,7 @@ class SvgGenImage {
         assetBundle: bundle,
         packageName: package,
         theme: theme,
+        colorMapper: colorMapper,
       );
     }
     return _svg.SvgPicture(

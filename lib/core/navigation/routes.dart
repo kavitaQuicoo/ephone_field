@@ -33,7 +33,7 @@ import 'package:quicoo_driver_app/features/onboarding/presentation/screens/welco
 
 class AppRouter {
   static final router = GoRouter(
-    initialLocation: "/home",
+    initialLocation: "/welcome",
     routes: [
       GoRoute(
         name: AppRoutes.home,

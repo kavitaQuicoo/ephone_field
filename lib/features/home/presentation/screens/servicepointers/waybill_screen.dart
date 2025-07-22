@@ -49,7 +49,7 @@ class WaybillScreen extends StatelessWidget {
             Container(
               padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 4.h),
               decoration: BoxDecoration(
-                border: Border.all(color: AppColors.grey_200, width: 1),
+                border: Border.all(color: AppColors.grey_100, width: 1),
                 borderRadius: BorderRadius.circular(10.px),
                 color: AppColors.grey_50,
               ),
@@ -69,7 +69,7 @@ class WaybillScreen extends StatelessWidget {
                         ),
                         Spacer(),
                         SizedBox(
-                          width: 50.w,
+                          width: 60.w,
 
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,7 +84,7 @@ class WaybillScreen extends StatelessWidget {
                                 ),
                               ),
                               SizedBox(height: 1.h),
-                              Divider(thickness: 1, color: AppColors.grey_200),
+                              Divider(thickness: 1, color: AppColors.grey_100),
                             ],
                           ),
                         ),
@@ -103,14 +103,14 @@ class WaybillScreen extends StatelessWidget {
                         ),
                         Spacer(),
                         SizedBox(
-                          width: 50.w,
+                          width: 60.w,
 
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisAlignment: MainAxisAlignment.start,
                             children: [
                               Text(
-                                "A\$ 10.58 Base Fare + A\$ 3.78\nper minute + A\$ 3.78 Kms",
+                                "A\$ 10.58 Base Fare + A\$ 3.78 per minute + A\$ 3.78 Kms",
                                 style: TextStyle(
                                   fontSize: 12.px,
                                   fontWeight: FontWeight.w600,
@@ -118,7 +118,7 @@ class WaybillScreen extends StatelessWidget {
                                 ),
                               ),
                               SizedBox(height: 1.h),
-                              Divider(thickness: 1, color: AppColors.grey_200),
+                              Divider(thickness: 1, color: AppColors.grey_100),
                             ],
                           ),
                         ),
@@ -128,7 +128,7 @@ class WaybillScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "Passenger Name:",
+                          "Name:",
                           style: TextStyle(
                             fontSize: 13.px,
                             fontWeight: FontWeight.w600,
@@ -137,7 +137,7 @@ class WaybillScreen extends StatelessWidget {
                         ),
                         Spacer(),
                         SizedBox(
-                          width: 50.w,
+                          width: 60.w,
 
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,7 +152,7 @@ class WaybillScreen extends StatelessWidget {
                                 ),
                               ),
                               SizedBox(height: 1.h),
-                              Divider(thickness: 1, color: AppColors.grey_200),
+                              Divider(thickness: 1, color: AppColors.grey_100),
                             ],
                           ),
                         ),
@@ -171,7 +171,7 @@ class WaybillScreen extends StatelessWidget {
                         ),
                         Spacer(),
                         SizedBox(
-                          width: 50.w,
+                          width: 60.w,
 
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,7 +186,7 @@ class WaybillScreen extends StatelessWidget {
                                 ),
                               ),
                               SizedBox(height: 1.h),
-                              Divider(thickness: 1, color: AppColors.grey_200),
+                              Divider(thickness: 1, color: AppColors.grey_100),
                             ],
                           ),
                         ),
@@ -205,14 +205,14 @@ class WaybillScreen extends StatelessWidget {
                         ),
                         Spacer(),
                         SizedBox(
-                          width: 50.w,
+                          width: 60.w,
 
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisAlignment: MainAxisAlignment.start,
                             children: [
                               Text(
-                                "Jadavpur, Kolkata, West\nBengal, 7000032, India ",
+                                "Jadavpur, Kolkata, West Bengal, 7000032, India ",
                                 style: TextStyle(
                                   fontSize: 12.px,
                                   fontWeight: FontWeight.w600,
@@ -220,7 +220,7 @@ class WaybillScreen extends StatelessWidget {
                                 ),
                               ),
                               SizedBox(height: 1.h),
-                              Divider(thickness: 1, color: AppColors.grey_200),
+                              Divider(thickness: 1, color: AppColors.grey_100),
                             ],
                           ),
                         ),
@@ -239,14 +239,14 @@ class WaybillScreen extends StatelessWidget {
                         ),
                         Spacer(),
                         SizedBox(
-                          width: 50.w,
+                          width: 60.w,
 
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisAlignment: MainAxisAlignment.start,
                             children: [
                               Text(
-                                "8B Bus Terminus Road\nJadavpur, Kolkata,\nWest Bengal",
+                                "8B Bus Terminus Road Jadavpur, Kolkata, West Bengal",
                                 style: TextStyle(
                                   fontSize: 12.px,
                                   fontWeight: FontWeight.w600,
@@ -291,7 +291,7 @@ class WaybillScreen extends StatelessWidget {
                         ),
                         Spacer(),
                         SizedBox(
-                          width: 50.w,
+                          width: 60.w,
 
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -306,7 +306,7 @@ class WaybillScreen extends StatelessWidget {
                                 ),
                               ),
                               SizedBox(height: 1.h),
-                              Divider(thickness: 1, color: AppColors.grey_200),
+                              Divider(thickness: 1, color: AppColors.grey_100),
                             ],
                           ),
                         ),
@@ -316,7 +316,7 @@ class WaybillScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "License\nPlate:",
+                          "License Plate:",
                           style: TextStyle(
                             fontSize: 13.px,
                             fontWeight: FontWeight.w600,
@@ -325,7 +325,7 @@ class WaybillScreen extends StatelessWidget {
                         ),
                         Spacer(),
                         SizedBox(
-                          width: 50.w,
+                          width: 60.w,
 
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -340,7 +340,7 @@ class WaybillScreen extends StatelessWidget {
                                 ),
                               ),
                               SizedBox(height: 1.h),
-                              Divider(thickness: 1, color: AppColors.grey_200),
+                              Divider(thickness: 1, color: AppColors.grey_100),
                             ],
                           ),
                         ),
@@ -350,7 +350,7 @@ class WaybillScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "Passenger Capacity:",
+                          "Capacity:",
                           style: TextStyle(
                             fontSize: 13.px,
                             fontWeight: FontWeight.w600,
@@ -359,7 +359,7 @@ class WaybillScreen extends StatelessWidget {
                         ),
                         Spacer(),
                         SizedBox(
-                          width: 50.w,
+                          width: 60.w,
 
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,

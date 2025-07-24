@@ -1,16 +1,33 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:otp_pin_field/otp_pin_field.dart';
+import 'package:quicoo_driver_app/core/constants/app_constants.dart';
 import 'package:quicoo_driver_app/core/navigation/routes.dart';
 import 'package:quicoo_driver_app/core/ui/colors.dart';
 import 'package:quicoo_driver_app/core/ui/widgets/back_button.dart';
+import 'package:quicoo_driver_app/features/auth/domain/entity/send_otp_entity.dart';
+import 'package:quicoo_driver_app/features/auth/presentation/cubit/otp_cubit/otp_cubit.dart';
+import 'package:quicoo_driver_app/injection_container.dart';
 import 'package:sizer/sizer.dart';
+import 'package:timer_count_down/timer_controller.dart';
+import 'package:timer_count_down/timer_count_down.dart';
 
 class OtpVerificationScreen extends StatelessWidget {
-  const OtpVerificationScreen({super.key});
+  final OtpVerificationScreenParams otpVerificationScreenParams;
+
+  const OtpVerificationScreen({
+    super.key,
+    required this.otpVerificationScreenParams,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final ValueNotifier<bool> canResend = ValueNotifier<bool>(false);
+    final CountdownController countdownController = CountdownController(
+      autoStart: true,
+    );
     return Scaffold(
       backgroundColor: AppColors.white,
       appBar: PreferredSize(
@@ -40,7 +57,7 @@ class OtpVerificationScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  "Enter the 4 digit code sent to your\nnumber +61 455-560....",
+                  "Enter the 6 digit ${otpVerificationScreenParams.sendOtpEntity.message}  ",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 16.px,
@@ -61,53 +78,121 @@ class OtpVerificationScreen extends StatelessWidget {
               ],
             ),
             SizedBox(height: 5.h),
-            OtpPinField(
-              autoFillEnable: true,
-              autoFocus: true,
-              otpPinFieldDecoration:
-                  OtpPinFieldDecoration.roundedPinBoxDecoration,
-              otpPinFieldStyle: OtpPinFieldStyle(
-                defaultFieldBorderColor: AppColors.grey_200,
-              ),
-              showDefaultKeyboard: true,
-              maxLength: 5,
-              onSubmit: (value) {
-                context.push(AppRoutes.setPassword.withLeadingSlash());
+            BlocConsumer<OtpCubit, OtpState>(
+              listener: (context, state) {
+                state.maybeWhen(
+                  orElse: () {},
+                  otpVerified: (data) {
+                    context.push(AppRoutes.home.withLeadingSlash());
+                  },
+                  error: (message) {},
+                );
               },
-              onChange: (value) {},
+              builder: (context, state) {
+                return OtpPinField(
+                  autoFillEnable: true,
+                  autoFocus: true,
+
+                  otpPinFieldDecoration:
+                      OtpPinFieldDecoration.roundedPinBoxDecoration,
+                  otpPinFieldStyle: OtpPinFieldStyle(
+                    defaultFieldBorderColor: AppColors.grey_200,
+                  ),
+                  showDefaultKeyboard: true,
+                  maxLength: 6,
+                  onSubmit: (value) {
+                    sl<OtpCubit>().verifyOTP(
+                      otp: value,
+                      appCode: AppConstants.appCode,
+                      identifier: otpVerificationScreenParams.identifier,
+                      roleID: AppConstants.roleID,
+                      countryID: otpVerificationScreenParams.countryID,
+                    );
+                  },
+                  onChange: (value) {},
+                );
+              },
             ),
             SizedBox(height: 3.h),
-            Text.rich(
-              TextSpan(
-                text: 'Didn’t receive code?\n',
-                style: TextStyle(
-                  fontSize: 16.px,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.grey_300,
-                ),
-                children: <InlineSpan>[
-                  TextSpan(
-                    text: 'RESEND OTP ',
-                    style: TextStyle(
-                      fontSize: 16.px,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.grey_500,
+            ValueListenableBuilder(
+              valueListenable: canResend,
+              builder: (context, value, child) {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Didn’t receive code?',
+                      style: TextStyle(
+                        fontSize: 16.px,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.grey_300,
+                      ),
                     ),
-                  ),
-                  TextSpan(
-                    text: 'in 00:00',
-                    style: TextStyle(
-                      fontSize: 16.px,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.grey_300,
+                    const SizedBox(width: 8), // spacing between text and button
+                    GestureDetector(
+                      onTap: value
+                          ? () {
+                              canResend.value = false;
+                              countdownController.restart();
+                              sl<OtpCubit>().resendOTP(
+                                identifier:
+                                    otpVerificationScreenParams.identifier,
+                                roleID: AppConstants.roleID,
+                                countryID:
+                                    otpVerificationScreenParams.countryID,
+                              );
+                            }
+                          : null,
+                      child: Text(
+                        'RESEND OTP ',
+                        style: TextStyle(
+                          fontSize: 16.px,
+                          fontWeight: FontWeight.w600,
+                          color: value
+                              ? AppColors.grey_500
+                              : AppColors.grey_200,
+                          decoration: value ? TextDecoration.underline : null,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                    Countdown(
+                      seconds: 15,
+                      controller: countdownController,
+
+                      onFinished: () {
+                        canResend.value = true;
+                      },
+                      build: (_, double time) {
+                        return time <= 0.0
+                            ? Text('')
+                            : Text(
+                                'in ${time.toInt()}',
+                                style: TextStyle(
+                                  fontSize: 16.px,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.grey_300,
+                                ),
+                              );
+                      },
+                    ),
+                  ],
+                );
+              },
             ),
           ],
         ),
       ),
     );
   }
+}
+
+class OtpVerificationScreenParams {
+  final SendOtpEntity sendOtpEntity;
+  final String identifier;
+  final String countryID;
+  const OtpVerificationScreenParams({
+    required this.sendOtpEntity,
+    required this.identifier,
+    required this.countryID,
+  });
 }

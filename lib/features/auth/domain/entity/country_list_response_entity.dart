@@ -3,7 +3,7 @@ import 'package:quicoo_driver_app/features/auth/data/models/country_list_model.d
 
 class CountryListResponseEntity extends Equatable {
   final bool status;
-  final List<Country>? data;
+  final List<CountryAPI>? data;
   final String? message;
   final Errors? errors;
   final String? ecode;

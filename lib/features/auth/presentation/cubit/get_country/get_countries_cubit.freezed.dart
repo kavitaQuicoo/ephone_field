@@ -128,7 +128,7 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( List<Country> countries)?  countriesLoaded,TResult Function()?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( List<CountryAPI> countries)?  countriesLoaded,TResult Function()?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Initial() when initial != null:
 return initial();case _Loading() when loading != null:
@@ -152,7 +152,7 @@ return error();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( List<Country> countries)  countriesLoaded,required TResult Function()  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( List<CountryAPI> countries)  countriesLoaded,required TResult Function()  error,}) {final _that = this;
 switch (_that) {
 case _Initial():
 return initial();case _Loading():
@@ -175,7 +175,7 @@ return error();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( List<Country> countries)?  countriesLoaded,TResult? Function()?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( List<CountryAPI> countries)?  countriesLoaded,TResult? Function()?  error,}) {final _that = this;
 switch (_that) {
 case _Initial() when initial != null:
 return initial();case _Loading() when loading != null:
@@ -257,11 +257,11 @@ String toString() {
 
 
 class _CountriesLoaded implements GetCountriesState {
-  const _CountriesLoaded({required final  List<Country> countries}): _countries = countries;
+  const _CountriesLoaded({required final  List<CountryAPI> countries}): _countries = countries;
   
 
- final  List<Country> _countries;
- List<Country> get countries {
+ final  List<CountryAPI> _countries;
+ List<CountryAPI> get countries {
   if (_countries is EqualUnmodifiableListView) return _countries;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_countries);
@@ -298,7 +298,7 @@ abstract mixin class _$CountriesLoadedCopyWith<$Res> implements $GetCountriesSta
   factory _$CountriesLoadedCopyWith(_CountriesLoaded value, $Res Function(_CountriesLoaded) _then) = __$CountriesLoadedCopyWithImpl;
 @useResult
 $Res call({
- List<Country> countries
+ List<CountryAPI> countries
 });
 
 
@@ -318,7 +318,7 @@ class __$CountriesLoadedCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') $Res call({Object? countries = null,}) {
   return _then(_CountriesLoaded(
 countries: null == countries ? _self._countries : countries // ignore: cast_nullable_to_non_nullable
-as List<Country>,
+as List<CountryAPI>,
   ));
 }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:quicoo_driver_app/features/auth/domain/entity/send_otp_entity.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/choose_earning_style.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/choose_your_city.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/complete_your_profile_screen.dart';
@@ -59,7 +60,13 @@ class AppRouter {
       GoRoute(
         name: AppRoutes.otpVerification,
         path: AppRoutes.otpVerification.withLeadingSlash(),
-        builder: (context, state) => OtpVerificationScreen(),
+        builder: (context, state) {
+          final otpVerificationScreenParam =
+              state.extra as OtpVerificationScreenParams;
+          return OtpVerificationScreen(
+            otpVerificationScreenParams: otpVerificationScreenParam,
+          );
+        },
       ),
       GoRoute(
         name: AppRoutes.setPassword,
@@ -235,4 +242,9 @@ extension AddLeadingSlash on String {
   String withLeadingSlash() {
     return startsWith('/') ? this : '/$this';
   }
+}
+
+extension GoRouterExtension on GoRouter {
+  String? get currentRouteName =>
+      routerDelegate.currentConfiguration.last.route.name;
 }

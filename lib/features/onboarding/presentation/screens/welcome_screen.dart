@@ -2,22 +2,38 @@ import 'package:ephone_field/ephone_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:quicoo_driver_app/core/constants/app_constants.dart';
+import 'package:quicoo_driver_app/core/logging/custom_logger.dart';
 import 'package:quicoo_driver_app/core/navigation/routes.dart';
 import 'package:quicoo_driver_app/core/ui/colors.dart';
 import 'package:quicoo_driver_app/core/ui/widgets/custom_button.dart';
+import 'package:quicoo_driver_app/features/auth/data/models/country_list_model.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/cubit/get_country/get_countries_cubit.dart';
+import 'package:quicoo_driver_app/features/auth/presentation/cubit/otp_cubit/otp_cubit.dart';
+import 'package:quicoo_driver_app/features/auth/presentation/screens/otp_verification_screen.dart';
 import 'package:quicoo_driver_app/gen/assets.gen.dart';
 import 'package:quicoo_driver_app/injection_container.dart';
 import 'package:sizer/sizer.dart';
 
-class WelcomeScreen extends StatelessWidget {
+class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final getCountiresCubit = sl<GetCountriesCubit>()..getCountries();
+  State<WelcomeScreen> createState() => _WelcomeScreenState();
+}
 
-    final ValueNotifier<bool> isPhoneEmailAdded = ValueNotifier<bool>(false);
+class _WelcomeScreenState extends State<WelcomeScreen> {
+  late ValueNotifier<bool> isPhoneEmailAdded;
+  late ValueNotifier<CountryAPI> country;
+  final TextEditingController loginController = TextEditingController();
+  @override
+  void initState() {
+    super.initState();
+    isPhoneEmailAdded = ValueNotifier<bool>(false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.white,
       body: SafeArea(
@@ -107,8 +123,14 @@ class WelcomeScreen extends StatelessWidget {
               SizedBox(
                 height: 4.h,
                 child: BlocConsumer<GetCountriesCubit, GetCountriesState>(
-                  bloc: getCountiresCubit,
-                  listener: (context, state) {},
+                  listener: (context, state) {
+                    state.maybeWhen(
+                      orElse: () {},
+                      countriesLoaded: (data) {
+                        country = ValueNotifier(data.first);
+                      },
+                    );
+                  },
                   builder: (context, state) {
                     return state.when(
                       initial: () => const Center(
@@ -123,8 +145,9 @@ class WelcomeScreen extends StatelessWidget {
                         ),
                       ),
                       countriesLoaded: (data) => EPhoneField(
-                        onFieldSubmitted: (p0) =>
-                            isPhoneEmailAdded.value = true,
+                        controller: loginController,
+                        onChanged: (p0) =>
+                            isPhoneEmailAdded.value = p0.isNotEmpty && p0 != "",
                         initialCountry: data
                             .map(
                               (e) => Country.values
@@ -150,7 +173,11 @@ class WelcomeScreen extends StatelessWidget {
                           horizontal: 2.w,
                           vertical: 1.h,
                         ),
-
+                        onCountryChanged: (value) {
+                          country.value = data
+                              .where((e) => e.name == value.name)
+                              .first;
+                        },
                         countryPickerButtonWidth: 20.w,
                         emptyLabelText: "",
                         cursorColor: AppColors.green_500,
@@ -183,12 +210,51 @@ class WelcomeScreen extends StatelessWidget {
               ValueListenableBuilder(
                 valueListenable: isPhoneEmailAdded,
                 builder: (context, value, child) {
-                  return CustomButton(
-                    title: "Sign In",
-                    enabled: value,
-                    onTap: () => context.push(
-                      AppRoutes.otpVerification.withLeadingSlash(),
-                    ),
+                  return BlocConsumer<OtpCubit, OtpState>(
+                    listener: (context, state) {
+                      state.when(
+                        initial: () {},
+                        loading: () {},
+                        success: (data) {
+                          final location = GoRouter.of(
+                            context,
+                          ).currentRouteName;
+                          if (location != "otpVerification") {
+                            context.push(
+                              AppRoutes.otpVerification.withLeadingSlash(),
+                              extra: OtpVerificationScreenParams(
+                                sendOtpEntity: data,
+                                identifier: loginController.text,
+                                countryID: country.value.id.toString(),
+                              ),
+                            );
+                          }
+                        },
+                        otpVerified: (verified) {},
+                        error: (e) {},
+                      );
+                    },
+                    builder: (context, state) {
+                      return state.maybeWhen(
+                        orElse: () => CustomButton(
+                          title: "Sign In",
+
+                          enabled: value,
+                          onTap: () {
+                            sl<OtpCubit>().sendOTP(
+                              countryID: country.value.id.toString(),
+                              roleID: AppConstants.roleID,
+                              identifier: loginController.text,
+                            );
+                          },
+                        ),
+                        loading: () => const Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.black,
+                          ),
+                        ),
+                      );
+                    },
                   );
                 },
               ),

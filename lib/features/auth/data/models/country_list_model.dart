@@ -6,7 +6,7 @@ class CountryListResponse extends CountryListResponseEntity {
   @override
   final bool status;
   @override
-  final List<Country>? data;
+  final List<CountryAPI>? data;
   @override
   final String? message;
   @override
@@ -34,7 +34,9 @@ class CountryListResponse extends CountryListResponseEntity {
           ? json["status"]
           : json["status"].toString().toLowerCase() == "true",
       data: json["data"] != null
-          ? List<Country>.from(json["data"].map((x) => Country.fromJson(x)))
+          ? List<CountryAPI>.from(
+              json["data"].map((x) => CountryAPI.fromJson(x)),
+            )
           : null,
       message: json["message"],
       errors: json["errors"] != null ? Errors.fromJson(json["errors"]) : null,
@@ -53,14 +55,14 @@ class CountryListResponse extends CountryListResponseEntity {
   }
 }
 
-class Country {
+class CountryAPI {
   final int id;
   final String name;
   final String phonecode;
   final String emoji;
   final String active;
 
-  Country({
+  CountryAPI({
     required this.id,
     required this.name,
     required this.phonecode,
@@ -68,8 +70,8 @@ class Country {
     required this.active,
   });
 
-  factory Country.fromJson(Map<String, dynamic> json) {
-    return Country(
+  factory CountryAPI.fromJson(Map<String, dynamic> json) {
+    return CountryAPI(
       id: json["id"],
       name: json["name"],
       phonecode: json["phonecode"],

@@ -4,6 +4,8 @@ part of 'otp_cubit.dart';
 class OtpState with _$OtpState {
   const factory OtpState.initial() = _Initial;
   const factory OtpState.loading() = _Loading;
-  const factory OtpState.success() = _Success;
+  const factory OtpState.success({required SendOtpEntity data}) = _Success;
+  const factory OtpState.otpVerified({required VerifyOtpEntity data}) =
+      _OtpVerified;
   const factory OtpState.error(String message) = _Error;
 }

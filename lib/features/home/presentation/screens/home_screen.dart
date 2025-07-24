@@ -780,42 +780,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     trafficEnabled: false,
                     onMapCreated: (controller) => _controller = controller,
                     mapType: MapType.terrain,
-                    polylines: getRouteState.when(
-                      initial: () => {},
-                      loading: () => {},
-                      route: (route) => {
-                        Polyline(
-                          width: 10,
-                          color: Colors.blue,
-                          consumeTapEvents: true,
-                          onTap: () {},
-                          polylineId: PolylineId("route"),
-                          points: route.points
-                              .map((e) => LatLng(e.latitude, e.longitude))
-                              .toList(),
-                        ),
-                      },
-                    ),
                     initialCameraPosition: _kGooglePlex,
-                    heatmaps: {
-                      Heatmap(
-                        heatmapId: HeatmapId("melbourne_heatmap"),
-                        data: heatmapPoints,
-                        opacity: 0.3,
-                        radius: HeatmapRadius.fromPixels(100),
-                        gradient: const HeatmapGradient(<HeatmapGradientColor>[
-                          HeatmapGradientColor(AppColors.orange_500, 0.2),
-                          HeatmapGradientColor(AppColors.orange_500, 0.4),
-                          HeatmapGradientColor(AppColors.orange_500, 0.6),
-                          HeatmapGradientColor(AppColors.orange_500, 0.8),
-                          HeatmapGradientColor(AppColors.orange_500, 1),
-                        ]),
-                      ),
-                    },
                     compassEnabled: false,
                     mapToolbarEnabled: false,
                     myLocationButtonEnabled: false,
-
                     myLocationEnabled: true,
                   );
                 },

@@ -25,6 +25,8 @@ class OtpVerificationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ValueNotifier<bool> canResend = ValueNotifier<bool>(false);
+    final ValueNotifier<bool> isInCorrect = ValueNotifier<bool>(false);
+
     final CountdownController countdownController = CountdownController(
       autoStart: true,
     );
@@ -83,34 +85,68 @@ class OtpVerificationScreen extends StatelessWidget {
                 state.maybeWhen(
                   orElse: () {},
                   otpVerified: (data) {
-                    context.push(AppRoutes.home.withLeadingSlash());
+                    context.pushNamed(AppRoutes.home);
                   },
-                  error: (message) {},
+                  error: (message) {
+                    isInCorrect.value = true;
+                  },
                 );
               },
               builder: (context, state) {
-                return OtpPinField(
-                  autoFillEnable: true,
-                  autoFocus: true,
+                return ValueListenableBuilder(
+                  valueListenable: isInCorrect,
+                  builder: (context, value, child) {
+                    return OtpPinField(
+                      autoFillEnable: true,
+                      autoFocus: true,
 
-                  otpPinFieldDecoration:
-                      OtpPinFieldDecoration.roundedPinBoxDecoration,
-                  otpPinFieldStyle: OtpPinFieldStyle(
-                    defaultFieldBorderColor: AppColors.grey_200,
-                  ),
-                  showDefaultKeyboard: true,
-                  maxLength: 6,
-                  onSubmit: (value) {
-                    sl<OtpCubit>().verifyOTP(
-                      otp: value,
-                      appCode: AppConstants.appCode,
-                      identifier: otpVerificationScreenParams.identifier,
-                      roleID: AppConstants.roleID,
-                      countryID: otpVerificationScreenParams.countryID,
+                      otpPinFieldDecoration:
+                          OtpPinFieldDecoration.roundedPinBoxDecoration,
+                      otpPinFieldStyle: OtpPinFieldStyle(
+                        activeFieldBorderColor: value
+                            ? Colors.red
+                            : AppColors.grey_200,
+                        defaultFieldBorderColor: value
+                            ? Colors.red
+                            : AppColors.grey_200,
+                      ),
+                      showDefaultKeyboard: true,
+                      maxLength: 6,
+                      onSubmit: (value) {
+                        sl<OtpCubit>().verifyOTP(
+                          otp: value,
+                          appCode: AppConstants.appCode,
+                          identifier: otpVerificationScreenParams.identifier,
+                          roleID: AppConstants.roleID,
+                          countryID: otpVerificationScreenParams.countryID,
+                        );
+                      },
+                      onChange: (value) {
+                        isInCorrect.value = false;
+                      },
                     );
                   },
-                  onChange: (value) {},
                 );
+              },
+            ),
+            ValueListenableBuilder(
+              valueListenable: isInCorrect,
+              builder: (context, value, child) {
+                if (value) {
+                  return Padding(
+                    padding: EdgeInsets.only(top: 2.h),
+                    child: Text(
+                      'Invalid OTP',
+                      style: TextStyle(
+                        fontSize: 16.px,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.red,
+                      ),
+                    ),
+                  );
+                } else {
+                  return SizedBox.shrink();
+                }
               },
             ),
             SizedBox(height: 3.h),

@@ -73,7 +73,7 @@ class QuicooRemoteAuthDataSourceImpl implements QuicooRemoteAuthDataSource {
           'identifier': params.identifier,
         },
       );
-      if (response.statusCode == 201) {
+      if (response.statusCode == 200) {
         final resendOtpModel = SendOtpResponse.fromJson(response.data);
         sl<AppLogger>().logger.i(resendOtpModel.otp);
         return resendOtpModel;
@@ -101,7 +101,7 @@ class QuicooRemoteAuthDataSourceImpl implements QuicooRemoteAuthDataSource {
           'appCode': params.appCode,
         },
       );
-      if (response.statusCode == 201) {
+      if (response.statusCode == 200) {
         final verifyOtpModel = VerifyOtpResponse.fromJson(response.data);
 
         return verifyOtpModel;

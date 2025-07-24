@@ -4,7 +4,8 @@ import 'package:quicoo_driver_app/core/ui/colors.dart';
 import 'package:sizer/sizer.dart';
 
 class CustomBackButton extends StatelessWidget {
-  const CustomBackButton({super.key});
+  final Color? fontColor;
+  const CustomBackButton({super.key, this.fontColor});
 
   @override
   Widget build(BuildContext context) {
@@ -17,10 +18,17 @@ class CustomBackButton extends StatelessWidget {
           },
           child: Row(
             children: [
-              Icon(Icons.arrow_back_ios_rounded, size: 18.px, color: AppColors.grey_200),
+              Icon(
+                Icons.arrow_back_ios_rounded,
+                size: 18.px,
+                color: fontColor ?? AppColors.grey_200,
+              ),
               Text(
                 "Back",
-                style: TextStyle(fontSize: 13.px, color: AppColors.grey_200),
+                style: TextStyle(
+                  fontSize: 13.px,
+                  color: fontColor ?? AppColors.grey_200,
+                ),
               ),
             ],
           ),

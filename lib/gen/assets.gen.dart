@@ -63,6 +63,10 @@ class $AssetsImagesGen {
   AssetGenImage get mapLocator2 =>
       const AssetGenImage('assets/images/map-locator2.png');
 
+  /// File path: assets/images/map-locator3.png
+  AssetGenImage get mapLocator3 =>
+      const AssetGenImage('assets/images/map-locator3.png');
+
   /// File path: assets/images/money-wallet 1.png
   AssetGenImage get moneyWallet1 =>
       const AssetGenImage('assets/images/money-wallet 1.png');
@@ -93,6 +97,9 @@ class $AssetsImagesGen {
   /// File path: assets/images/sos.png
   AssetGenImage get sos => const AssetGenImage('assets/images/sos.png');
 
+  /// File path: assets/images/sos2.png
+  AssetGenImage get sos2 => const AssetGenImage('assets/images/sos2.png');
+
   /// File path: assets/images/support.png
   AssetGenImage get support => const AssetGenImage('assets/images/support.png');
 
@@ -121,6 +128,7 @@ class $AssetsImagesGen {
     loveLocation,
     mapLocator1,
     mapLocator2,
+    mapLocator3,
     moneyWallet1,
     offlineModeLogo,
     policeCheck,
@@ -129,6 +137,7 @@ class $AssetsImagesGen {
     sedanLeftAngle,
     siren,
     sos,
+    sos2,
     support,
     tripShare,
     userProfile,

@@ -61,6 +61,7 @@ dependencies:
   internet_connection_checker: ^3.0.1
   logger: ^2.6.1
   timer_count_down: ^2.2.2
+  url_launcher: ^6.3.2
 
 
 

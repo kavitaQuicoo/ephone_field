@@ -1,6 +1,4 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:quicoo_driver_app/features/auth/domain/entity/send_otp_entity.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/choose_earning_style.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/choose_your_city.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/complete_your_profile_screen.dart';
@@ -23,6 +21,13 @@ import 'package:quicoo_driver_app/features/auth/presentation/screens/set_passwor
 import 'package:quicoo_driver_app/features/auth/presentation/screens/set_profile_screen.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/sign_up_screen.dart';
 import 'package:quicoo_driver_app/features/auth/presentation/screens/terms_and_condition_screen.dart';
+import 'package:quicoo_driver_app/features/dashboard/presentation/screens/add_stop_screen.dart';
+import 'package:quicoo_driver_app/features/dashboard/presentation/screens/choose_ride_screen.dart';
+import 'package:quicoo_driver_app/features/dashboard/presentation/screens/fare_breakup_screen.dart';
+import 'package:quicoo_driver_app/features/dashboard/presentation/screens/more_fare_information_screen.dart';
+import 'package:quicoo_driver_app/features/dashboard/presentation/screens/payment_opsions_screen.dart';
+import 'package:quicoo_driver_app/features/dashboard/presentation/screens/ride_booking_screen.dart';
+import 'package:quicoo_driver_app/features/dashboard/presentation/screens/ride_location_screen.dart';
 import 'package:quicoo_driver_app/features/home/presentation/screens/home_screen.dart';
 import 'package:quicoo_driver_app/features/home/presentation/screens/servicepointers/emergency_screen.dart';
 import 'package:quicoo_driver_app/features/home/presentation/screens/servicepointers/go_to_area_screen.dart';
@@ -34,7 +39,7 @@ import 'package:quicoo_driver_app/features/onboarding/presentation/screens/welco
 
 class AppRouter {
   static final router = GoRouter(
-    initialLocation: AppRoutes.setPassword.withLeadingSlash(),
+    initialLocation: AppRoutes.rideLocationScreen.withLeadingSlash(),
     routes: [
       GoRoute(
         name: AppRoutes.home,
@@ -197,6 +202,41 @@ class AppRouter {
         path: AppRoutes.takeABreakScreen.withLeadingSlash(),
         builder: (context, state) => TakeABreakScreen(),
       ),
+      GoRoute(
+        name: AppRoutes.rideLocationScreen,
+        path: AppRoutes.rideLocationScreen.withLeadingSlash(),
+        builder: (context, state) => RideLocationScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.rideBookScreen,
+        path: AppRoutes.rideBookScreen.withLeadingSlash(),
+        builder: (context, state) => RideBookingScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.addStopScreen,
+        path: AppRoutes.addStopScreen.withLeadingSlash(),
+        builder: (context, state) => AddStopsScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.chooseRideScreen,
+        path: AppRoutes.chooseRideScreen.withLeadingSlash(),
+        builder: (context, state) => ChooseRideScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.fareInfoScreen,
+        path: AppRoutes.fareInfoScreen.withLeadingSlash(),
+        builder: (context, state) => FareInfoScreen(),
+      ),
+       GoRoute(
+        name: AppRoutes.fareBreakUpScreen,
+        path: AppRoutes.fareBreakUpScreen.withLeadingSlash(),
+        builder: (context, state) => FareBreakupScreen(),
+      ),
+       GoRoute(
+        name: AppRoutes.paymentOptionsScreen,
+        path: AppRoutes.paymentOptionsScreen.withLeadingSlash(),
+        builder: (context, state) => PaymentOptionsScreen(),
+      ),
     ],
   );
 }
@@ -236,6 +276,15 @@ class AppRoutes {
   static const String waybillScreen = 'waybillScreen';
 
   static const String takeABreakScreen = 'takeABreakScreen';
+
+  static const String rideLocationScreen = 'rideLocationScreen';
+  static const String rideBookScreen = 'rideBookScreen';
+  static const String addStopScreen = 'addStopScreen';
+  static const String chooseRideScreen = 'chooseRideScreen';
+  static const String fareInfoScreen = 'fareInfoScreen';
+  static const String fareBreakUpScreen = 'fareBreakUpScreen';
+    static const String paymentOptionsScreen = 'paymentOptionsScreen';
+
 }
 
 extension AddLeadingSlash on String {

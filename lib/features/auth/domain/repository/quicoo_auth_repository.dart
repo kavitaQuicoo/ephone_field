@@ -3,7 +3,6 @@ import 'package:quicoo_driver_app/core/error/failures.dart';
 import 'package:quicoo_driver_app/features/auth/domain/entity/country_list_response_entity.dart';
 import 'package:quicoo_driver_app/features/auth/domain/entity/send_otp_entity.dart';
 import 'package:quicoo_driver_app/features/auth/domain/entity/verify_otp_entity.dart';
-import 'package:quicoo_driver_app/features/auth/domain/usecases/resend_otp.dart';
 import 'package:quicoo_driver_app/features/auth/domain/usecases/send_otp.dart';
 import 'package:quicoo_driver_app/features/auth/domain/usecases/verify_otp.dart';
 

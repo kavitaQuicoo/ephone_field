@@ -1,51 +1,49 @@
 import 'package:go_router/go_router.dart';
-import 'package:quicoo_driver_app/features/auth/presentation/screens/choose_earning_style.dart';
-import 'package:quicoo_driver_app/features/auth/presentation/screens/choose_your_city.dart';
-import 'package:quicoo_driver_app/features/auth/presentation/screens/complete_your_profile_screen.dart';
-import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_abn.dart';
-import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_banking_details.dart';
-import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_cpvr.dart';
-import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_driver_acc_screen.dart';
-import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_driver_license.dart';
-import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_driver_safety_education.dart';
-import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_police_check.dart';
-import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_profile_photo_screen.dart';
-import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_proof_identity.dart';
-import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_vehicle_detail.dart';
-import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_vehicle_inspection_report.dart';
-import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_vehicle_insurance.dart';
-import 'package:quicoo_driver_app/features/auth/presentation/screens/document_flow/upload_vevo_check.dart';
-import 'package:quicoo_driver_app/features/auth/presentation/screens/ongoing_contribution.dart';
-import 'package:quicoo_driver_app/features/auth/presentation/screens/otp_verification_screen.dart';
-import 'package:quicoo_driver_app/features/auth/presentation/screens/set_password_screen.dart';
-import 'package:quicoo_driver_app/features/auth/presentation/screens/set_profile_screen.dart';
-import 'package:quicoo_driver_app/features/auth/presentation/screens/sign_up_screen.dart';
-import 'package:quicoo_driver_app/features/auth/presentation/screens/terms_and_condition_screen.dart';
-import 'package:quicoo_driver_app/features/dashboard/presentation/screens/add_stop_screen.dart';
-import 'package:quicoo_driver_app/features/dashboard/presentation/screens/choose_ride_screen.dart';
-import 'package:quicoo_driver_app/features/dashboard/presentation/screens/fare_breakup_screen.dart';
-import 'package:quicoo_driver_app/features/dashboard/presentation/screens/more_fare_information_screen.dart';
-import 'package:quicoo_driver_app/features/dashboard/presentation/screens/payment_opsions_screen.dart';
-import 'package:quicoo_driver_app/features/dashboard/presentation/screens/ride_booking_screen.dart';
-import 'package:quicoo_driver_app/features/dashboard/presentation/screens/ride_location_screen.dart';
-import 'package:quicoo_driver_app/features/home/presentation/screens/home_screen.dart';
-import 'package:quicoo_driver_app/features/home/presentation/screens/servicepointers/emergency_screen.dart';
-import 'package:quicoo_driver_app/features/home/presentation/screens/servicepointers/go_to_area_screen.dart';
-import 'package:quicoo_driver_app/features/home/presentation/screens/servicepointers/proof_of_trip_screen.dart';
-import 'package:quicoo_driver_app/features/home/presentation/screens/servicepointers/take_a_break_screen.dart';
-import 'package:quicoo_driver_app/features/home/presentation/screens/servicepointers/waybill_screen.dart';
+import 'package:quicoo_driver_app/features/auth/models/tern_and_condition_documents.dart';
+import 'package:quicoo_driver_app/features/bookRide/models/booking_respones_modal.dart';
+import 'package:quicoo_driver_app/features/bookRide/models/vehicle_request.dart';
+import 'package:sizer/sizer.dart';
+
+
+import 'package:quicoo_driver_app/features/auth/screens/otp_verification_screen.dart';
+import 'package:quicoo_driver_app/features/auth/screens/set_password_screen.dart';
+import 'package:quicoo_driver_app/features/auth/screens/set_profile_screen.dart';
+import 'package:quicoo_driver_app/features/auth/screens/sign_up_screen.dart';
+import 'package:quicoo_driver_app/features/auth/screens/term_and_condition_view_screen.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/screens/add_stop_screen.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/screens/choose_ride_screen.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/screens/fare_breakup_screen.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/screens/manage_ride_screen.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/screens/more_fare_information_screen.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/screens/payment_screen.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/screens/ride_assigned_screen.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/screens/ride_booking_screen.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/screens/ride_confimation.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/screens/ride_finding_screen.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/screens/ride_location_screen.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/screens/ride_reserved_screen.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/screens/ride_ongoing_screen.dart';
+
+
 import 'package:quicoo_driver_app/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:quicoo_driver_app/features/onboarding/presentation/screens/welcome_screen.dart';
 
+import 'package:quicoo_driver_app/features/profile/screen/set_update_profile_screen.dart';
+import 'package:quicoo_driver_app/features/splash_screen.dart';
+
+import 'package:quicoo_driver_app/features/bookRide/presentation/screens/ride_completed_screen.dart';
+
 class AppRouter {
-  static final router = GoRouter(
-    initialLocation: AppRoutes.rideLocationScreen.withLeadingSlash(),
+  static router(String initialLocation) => GoRouter(
+    initialLocation: initialLocation.withLeadingSlash(),
     routes: [
       GoRoute(
-        name: AppRoutes.home,
-        path: AppRoutes.home.withLeadingSlash(),
-        builder: (context, state) => HomeScreen(),
+        name: AppRoutes.splash,
+        path: AppRoutes.splash.withLeadingSlash(),
+        builder: (context, state) => SplashScreen(),
       ),
+
+
 
       GoRoute(
         name: AppRoutes.onboarding,
@@ -83,124 +81,73 @@ class AppRouter {
         path: AppRoutes.setProfile.withLeadingSlash(),
         builder: (context, state) => SetProfileScreen(),
       ),
+
+     
       GoRoute(
-        name: AppRoutes.chooseYourCity,
-        path: AppRoutes.chooseYourCity.withLeadingSlash(),
-        builder: (context, state) => ChooseYourCityScreen(),
-      ),
-      GoRoute(
-        name: AppRoutes.termsandConditions,
-        path: AppRoutes.termsandConditions.withLeadingSlash(),
+        name: AppRoutes.termsandConditionView,
+        path: AppRoutes.termsandConditionView.withLeadingSlash(),
 
         builder: (context, state) {
-          final onBack = (state.extra as Map<String, String>)["onBack"];
-          return TermsAndConditionScreen(onBackPath: onBack ?? "");
+          // final onBack = (state.extra as Map<String, String>)["onBack"];
+          return TermAndConditionViewScreen(doc: state.extra as DriverDocument);
+        },
+      ),
+
+   
+     
+     
+      GoRoute(
+        name: AppRoutes.setUpdateProfileScreen,
+        path: AppRoutes.setUpdateProfileScreen.withLeadingSlash(),
+        builder: (context, state) =>
+            SetUpdateProfileScreen(countreCode: state.extra as String?),
+      ),
+
+      
+      GoRoute(
+        name: AppRoutes.chooseRideScreen,
+        path: AppRoutes.chooseRideScreen.withLeadingSlash(),
+        builder: (context, state) {
+          final coordinates = state.extra as List<Coordinate>;
+          return ChooseRideScreen(coordinates: coordinates);
         },
       ),
       GoRoute(
-        name: AppRoutes.onGoingContribution,
-        path: AppRoutes.onGoingContribution.withLeadingSlash(),
-        builder: (context, state) => OngoingContributionScreen(),
+        name: AppRoutes.fareInfoScreen,
+        path: AppRoutes.fareInfoScreen.withLeadingSlash(),
+        builder: (context, state) =>
+            FareInfoScreen(extraData: state.extra as Map<String, dynamic>?),
       ),
       GoRoute(
-        name: AppRoutes.chooseYourEarningStyle,
-        path: AppRoutes.chooseYourEarningStyle.withLeadingSlash(),
-        builder: (context, state) => ChooseEarningStyleScreen(),
+        name: AppRoutes.fareBreakUpScreen,
+        path: AppRoutes.fareBreakUpScreen.withLeadingSlash(),
+        builder: (context, state) =>
+            FareBreakupScreen(extraData: state.extra as Map<String, dynamic>?),
       ),
       GoRoute(
-        name: AppRoutes.completeYourProfile,
-        path: AppRoutes.completeYourProfile.withLeadingSlash(),
-        builder: (context, state) => CompleteYourProfileScreen(),
-      ),
-      GoRoute(
-        name: AppRoutes.uploadProfilePicture,
-        path: AppRoutes.uploadProfilePicture.withLeadingSlash(),
-        builder: (context, state) => UploadProfilePhotoScreen(),
-      ),
-      GoRoute(
-        name: AppRoutes.uploadDriverLicense,
-        path: AppRoutes.uploadDriverLicense.withLeadingSlash(),
-        builder: (context, state) => UploadDriverLicenseScreen(),
-      ),
-      GoRoute(
-        name: AppRoutes.uploadProofOfIdentity,
-        path: AppRoutes.uploadProofOfIdentity.withLeadingSlash(),
-        builder: (context, state) => UploadProofIdentityScreen(),
-      ),
-      GoRoute(
-        name: AppRoutes.uploadVevoCheck,
-        path: AppRoutes.uploadVevoCheck.withLeadingSlash(),
-        builder: (context, state) => UploadVevoCheckScreen(),
-      ),
-      GoRoute(
-        name: AppRoutes.uploadDriverAccreditation,
-        path: AppRoutes.uploadDriverAccreditation.withLeadingSlash(),
-        builder: (context, state) => UploadDriverAccScreen(),
-      ),
-      GoRoute(
-        name: AppRoutes.uploadCPVR,
-        path: AppRoutes.uploadCPVR.withLeadingSlash(),
-        builder: (context, state) => UploadCpvrScreen(),
-      ),
-      GoRoute(
-        name: AppRoutes.uploadVehicleInspectionReport,
-        path: AppRoutes.uploadVehicleInspectionReport.withLeadingSlash(),
-        builder: (context, state) => UploadVehicleInspectionReportScreen(),
-      ),
-      GoRoute(
-        name: AppRoutes.uploadVehicleInsurance,
-        path: AppRoutes.uploadVehicleInsurance.withLeadingSlash(),
-        builder: (context, state) => UploadVehicleInsuranceScreen(),
-      ),
-      GoRoute(
-        name: AppRoutes.uploadPoliceCheck,
-        path: AppRoutes.uploadPoliceCheck.withLeadingSlash(),
-        builder: (context, state) => UploadPoliceCheckScreen(),
-      ),
-      GoRoute(
-        name: AppRoutes.uploadABN,
-        path: AppRoutes.uploadABN.withLeadingSlash(),
-        builder: (context, state) => UploadAbnScreen(),
-      ),
-      GoRoute(
-        name: AppRoutes.uploadBankingDetails,
-        path: AppRoutes.uploadBankingDetails.withLeadingSlash(),
-        builder: (context, state) => UploadBankingDetailsScreen(),
-      ),
-      GoRoute(
-        name: AppRoutes.uploadVehicleDetails,
-        path: AppRoutes.uploadVehicleDetails.withLeadingSlash(),
-        builder: (context, state) => UploadVehicleDetailScreen(),
-      ),
-      GoRoute(
-        name: AppRoutes.uploadDriverSafetyEducation,
-        path: AppRoutes.uploadDriverSafetyEducation.withLeadingSlash(),
-        builder: (context, state) => UploadDriverSafetyEducationScreen(),
-      ),
-      GoRoute(
-        name: AppRoutes.goToArea,
-        path: AppRoutes.goToArea.withLeadingSlash(),
-        builder: (context, state) => GoToAreaScreen(),
-      ),
-      GoRoute(
-        name: AppRoutes.emergencyScreen,
-        path: AppRoutes.emergencyScreen.withLeadingSlash(),
-        builder: (context, state) => EmergencyScreen(),
-      ),
-      GoRoute(
-        name: AppRoutes.proofOfTripScreen,
-        path: AppRoutes.proofOfTripScreen.withLeadingSlash(),
-        builder: (context, state) => ProofOfTripScreen(),
-      ),
-      GoRoute(
-        name: AppRoutes.waybillScreen,
-        path: AppRoutes.waybillScreen.withLeadingSlash(),
-        builder: (context, state) => WaybillScreen(),
-      ),
-      GoRoute(
-        name: AppRoutes.takeABreakScreen,
-        path: AppRoutes.takeABreakScreen.withLeadingSlash(),
-        builder: (context, state) => TakeABreakScreen(),
+        name: AppRoutes.paymentOptionsScreen,
+        path: AppRoutes.paymentOptionsScreen.withLeadingSlash(),
+        builder: (context, state) {
+          // Fix: Defensive check for extra type
+          String currentPaymentMethod = 'Google Pay';
+          String? selectedMethodId;
+          final extra = state.extra;
+          if (extra is Map<String, dynamic>) {
+            currentPaymentMethod =
+                extra['currentPaymentMethod'] ?? 'Google Pay';
+            selectedMethodId = extra['selectedMethodId'];
+          } else if (extra is Map<String, String>) {
+            currentPaymentMethod =
+                extra['currentPaymentMethod'] ?? 'Google Pay';
+            selectedMethodId = extra['selectedMethodId'];
+          } else if (extra is String) {
+            currentPaymentMethod = extra;
+          }
+          return PaymentOptionsScreen(
+            currentPaymentMethod: currentPaymentMethod,
+            // selectedMethodId: selectedMethodId,
+          );
+        },
       ),
       GoRoute(
         name: AppRoutes.rideLocationScreen,
@@ -210,51 +157,96 @@ class AppRouter {
       GoRoute(
         name: AppRoutes.rideBookScreen,
         path: AppRoutes.rideBookScreen.withLeadingSlash(),
-        builder: (context, state) => RideBookingScreen(),
+        builder: (context, state) =>
+            RideBookingScreen(pickupLocation: state.extra as String?),
       ),
       GoRoute(
         name: AppRoutes.addStopScreen,
         path: AppRoutes.addStopScreen.withLeadingSlash(),
-        builder: (context, state) => AddStopsScreen(),
+        builder: (context, state) {
+          final params = state.extra as Map<String, dynamic>;
+          return AddStopsScreen(
+            // pickupLocation: params['pickupLocation'] as String,
+            // destinationLocation: params['destinationLocation'] as String,
+            // pickupCoordinates: params['pickupCoordinates'] as Coordinate,
+            // destinationCoordinates: params['destinationCoordinates'] as Coordinate,
+          );
+        },
+      ),
+
+      GoRoute(
+        name: AppRoutes.rideConfirmScreen,
+        path: AppRoutes.rideConfirmScreen.withLeadingSlash(),
+        builder: (context, state) => RideConfirmationScreen(),
       ),
       GoRoute(
-        name: AppRoutes.chooseRideScreen,
-        path: AppRoutes.chooseRideScreen.withLeadingSlash(),
-        builder: (context, state) => ChooseRideScreen(),
+        name: AppRoutes.rideDriverAssignedScreen,
+        path: AppRoutes.rideDriverAssignedScreen.withLeadingSlash(),
+        builder: (context, state) => RideDriverAssignedScreen(),
       ),
       GoRoute(
-        name: AppRoutes.fareInfoScreen,
-        path: AppRoutes.fareInfoScreen.withLeadingSlash(),
-        builder: (context, state) => FareInfoScreen(),
+        name: AppRoutes.rideFindingScreen,
+        path: AppRoutes.rideFindingScreen.withLeadingSlash(),
+        builder: (context, state) => Sizer(
+          builder: (context, orientation, deviceType) {
+            final params = state.extra == null
+                ? BookingResponseModel()
+                : state.extra as BookingResponseModel;
+            return RideFindingScreen(rideData: params);
+          },
+        ),
       ),
-       GoRoute(
-        name: AppRoutes.fareBreakUpScreen,
-        path: AppRoutes.fareBreakUpScreen.withLeadingSlash(),
-        builder: (context, state) => FareBreakupScreen(),
+      GoRoute(
+        name: AppRoutes.rideStatusScreen,
+        path: AppRoutes.rideStatusScreen.withLeadingSlash(),
+        builder: (context, state) => Sizer(
+          builder: (context, orientation, deviceType) {
+            return RideStatusScreen();
+          },
+        ),
       ),
-       GoRoute(
-        name: AppRoutes.paymentOptionsScreen,
-        path: AppRoutes.paymentOptionsScreen.withLeadingSlash(),
-        builder: (context, state) => PaymentOptionsScreen(),
+      GoRoute(
+        name: AppRoutes.manageRideScreen,
+        path: AppRoutes.manageRideScreen.withLeadingSlash(),
+        builder: (context, state) => const ManageRideScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.rideReservedScreen,
+        path: AppRoutes.rideReservedScreen.withLeadingSlash(),
+        builder: (context, state) => const RideReservedScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.rideCompletedScreen,
+        path: AppRoutes.rideCompletedScreen.withLeadingSlash(),
+        builder: (context, state) =>
+            RideCompletedScreen(rideData: state.extra as Map<String, dynamic>?),
       ),
     ],
   );
 }
 
 class AppRoutes {
-  static const String home = 'home';
-  static const String onboarding = 'onboarding';
+  static const String splash = 'splash';
   static const String welcome = 'welcome';
-  static const String goToArea = 'goToArea';
-  static const String signup = 'signup';
-  static const String otpVerification = 'otpVerification';
+
   static const String setPassword = 'setPassword';
   static const String setProfile = 'setProfile';
   static const String chooseYourCity = 'chooseYourCity';
-  static const String termsandConditions = 'termsandConditions';
   static const String onGoingContribution = 'onGoingContribution';
   static const String chooseYourEarningStyle = 'chooseYourEarningStyle';
   static const String completeYourProfile = 'completeYourProfile';
+
+  static const String signup = 'signup';
+  static const String otpVerification = 'otpVerification';
+  static const String home = 'home';
+
+  static const String onboarding = 'onboarding';
+  static const String setUpdateProfileScreen = 'SetUpdateProfileScreen';
+
+  static const String termsandConditions = 'termsandConditions';
+  static const String termsandConditionView = 'termsandConditionView';
+
+  static const String goToArea = 'goToArea';
   static const String uploadProfilePicture = 'uploadProfilePicture';
   static const String uploadDriverLicense = 'uploadDriverLicense';
   static const String uploadProofOfIdentity = 'uploadProofOfIdentity';
@@ -283,8 +275,15 @@ class AppRoutes {
   static const String chooseRideScreen = 'chooseRideScreen';
   static const String fareInfoScreen = 'fareInfoScreen';
   static const String fareBreakUpScreen = 'fareBreakUpScreen';
-    static const String paymentOptionsScreen = 'paymentOptionsScreen';
-
+  static const String paymentOptionsScreen = 'paymentOptionsScreen';
+  static const String rideConfirmScreen = 'rideConfirmScreen';
+  static const String rideStatusScreen = 'rideStatusScreen';
+  static const String rideFindingScreen = 'rideFindingScreen';
+  static const String manageRideScreen = 'manageRideScreen';
+  static const String rideCompletionScreen = 'rideCompletionScreen';
+  static const String rideReservedScreen = 'rideReservedScreen';
+  static const String rideDriverAssignedScreen = 'rideDriverAssignedScreen';
+  static const String rideCompletedScreen = 'rideCompletedScreen';
 }
 
 extension AddLeadingSlash on String {
@@ -297,3 +296,4 @@ extension GoRouterExtension on GoRouter {
   String? get currentRouteName =>
       routerDelegate.currentConfiguration.last.route.name;
 }
+ 

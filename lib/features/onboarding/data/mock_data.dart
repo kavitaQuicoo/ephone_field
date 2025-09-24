@@ -1,99 +1,63 @@
-import 'package:quicoo_driver_app/core/navigation/routes.dart';
+// enum DocumentStatus {
+//   pending('Pending'),
+//   verified('Verified'),
+//   rejected('Rejected');
 
-enum DocumentStatus { inReview, getStarted, done }
+//   final String title;
+
+//   const DocumentStatus(this.title);
+// }
+
+class DocumentStatus {
+  final String title;
+  final String text;
+
+  const DocumentStatus._(this.title, this.text);
+
+  static const DocumentStatus pending = DocumentStatus._('Pending', "In Review");
+  static const DocumentStatus verified = DocumentStatus._('Verified', "Verified");
+  static const DocumentStatus rejected = DocumentStatus._('Rejected', "Rejected");
+
+  static const List<DocumentStatus> values = [pending, verified, rejected];
+
+  static DocumentStatus? get(String status) {
+    switch (status.toLowerCase()) {
+      case 'pending':
+        return pending;
+      case 'verified':
+        return verified;
+      case 'rejected':
+        return rejected;
+      default:
+        return null;
+    }
+  }
+
+  @override
+  String toString() => title;
+
+  @override
+  bool operator ==(Object other) =>
+      other is DocumentStatus && other.title == title;
+
+  @override
+  int get hashCode => title.hashCode;
+}
 
 class DocumentItem {
   final String title;
   final String subtitle;
-  final DocumentStatus status;
+  DocumentStatus? status;
   final String pathName;
 
-  const DocumentItem({
+  DocumentItem({
     required this.title,
     required this.subtitle,
-    required this.status,
+    this.status,
     required this.pathName,
   });
-}
 
-// Example usage
-final List<DocumentItem> documentItems = [
-  DocumentItem(
-    title: 'Profile Photo',
-    subtitle: 'Documents Under Review',
-    status: DocumentStatus.inReview,
-    pathName: AppRoutes.uploadProfilePicture,
-  ),
-  DocumentItem(
-    title: 'Driver License',
-    subtitle: 'Get Started',
-    status: DocumentStatus.getStarted,
-    pathName: AppRoutes.uploadDriverLicense,
-  ),
-  DocumentItem(
-    title: 'Proof of Identity',
-    subtitle: 'Get Started',
-    status: DocumentStatus.getStarted,
-    pathName: AppRoutes.uploadProofOfIdentity,
-  ),
-  DocumentItem(
-    title: 'VEVO Check',
-    subtitle: 'Get Started',
-    status: DocumentStatus.getStarted,
-    pathName: AppRoutes.uploadVevoCheck,
-  ),
-  DocumentItem(
-    title: 'Driver Accreditation',
-    subtitle: 'Recommended next step',
-    status: DocumentStatus.getStarted,
-    pathName: AppRoutes.uploadDriverAccreditation,
-  ),
-  DocumentItem(
-    title: 'CPVR',
-    subtitle: 'Get Started',
-    status: DocumentStatus.getStarted,
-    pathName: AppRoutes.uploadCPVR,
-  ),
-  DocumentItem(
-    title: 'Vehicle Inspection Report',
-    subtitle: 'Get Started',
-    status: DocumentStatus.getStarted,
-    pathName: AppRoutes.uploadVehicleInspectionReport,
-  ),
-  DocumentItem(
-    title: 'Vehicle Insurance',
-    subtitle: 'Get Started',
-    status: DocumentStatus.getStarted,
-    pathName: AppRoutes.uploadVehicleInsurance,
-  ),
-  DocumentItem(
-    title: 'Police Check',
-    subtitle: 'Get Started',
-    status: DocumentStatus.getStarted,
-    pathName: AppRoutes.uploadPoliceCheck,
-  ),
-  DocumentItem(
-    title: 'Australian Business Number (ABN)',
-    subtitle: 'Get Started',
-    status: DocumentStatus.getStarted,
-    pathName: AppRoutes.uploadABN,
-  ),
-  DocumentItem(
-    title: 'Banking Details',
-    subtitle: 'Get Started',
-    status: DocumentStatus.getStarted,
-    pathName: AppRoutes.uploadBankingDetails,
-  ),
-  DocumentItem(
-    title: 'Vehicle Details',
-    subtitle: 'Get Started',
-    status: DocumentStatus.getStarted,
-    pathName: AppRoutes.uploadVehicleDetails,
-  ),
-  DocumentItem(
-    title: 'Driver Safety Education',
-    subtitle: 'Get Started',
-    status: DocumentStatus.getStarted,
-    pathName: AppRoutes.uploadDriverSafetyEducation,
-  ),
-];
+  void updateDocumentStatus(DocumentStatus? status) {
+    this.status = status;
+  }
+}

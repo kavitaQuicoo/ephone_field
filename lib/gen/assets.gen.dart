@@ -218,6 +218,10 @@ class $AssetsSvgGen {
   /// File path: assets/svg/upload_file.svg
   SvgGenImage get uploadFile => const SvgGenImage('assets/svg/upload_file.svg');
 
+  /// File path: assets/svg/upload_pdf_file.svg
+  SvgGenImage get uploadPdfFile =>
+      const SvgGenImage('assets/svg/upload_pdf_file.svg');
+
   /// List of all assets
   List<SvgGenImage> get values => [
     bg,
@@ -241,6 +245,7 @@ class $AssetsSvgGen {
     steering,
     time,
     uploadFile,
+    uploadPdfFile,
   ];
 }
 

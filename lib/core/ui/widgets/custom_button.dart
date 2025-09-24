@@ -8,6 +8,7 @@ class CustomButton extends StatelessWidget {
   final bool inverted;
   final TextStyle? textStyle;
   final BoxDecoration? buttonDecoration;
+  final double? borderRadius;
   final VoidCallback? onTap;
   const CustomButton({
     super.key,
@@ -16,6 +17,7 @@ class CustomButton extends StatelessWidget {
     this.buttonDecoration,
     this.textStyle,
     this.onTap,
+    this.borderRadius,
     this.enabled = true,
   });
 
@@ -33,7 +35,7 @@ class CustomButton extends StatelessWidget {
             buttonDecoration ??
             BoxDecoration(
               color: enabled ? appBarColor : AppColors.grey_50,
-              borderRadius: BorderRadius.circular(44.px),
+              borderRadius: BorderRadius.circular(borderRadius?.px ?? 44.px),
             ),
         child: Center(
           child: Text(

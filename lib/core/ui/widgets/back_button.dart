@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:quicoo_driver_app/core/ui/colors.dart';
 import 'package:sizer/sizer.dart';
@@ -14,7 +15,11 @@ class CustomBackButton extends StatelessWidget {
         SizedBox(width: 3.w),
         InkWell(
           onTap: () {
-            context.pop();
+            if (Navigator.of(context).canPop()) {
+              context.pop();
+            } else {
+              SystemNavigator.pop();
+            }
           },
           child: Row(
             children: [

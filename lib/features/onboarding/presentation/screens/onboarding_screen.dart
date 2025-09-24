@@ -44,7 +44,7 @@ class OnboardingScreen extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Driver App',
+                  'User App',
                   style: TextStyle(
                     fontSize: 24.px,
                     color: AppColors.grey_500,

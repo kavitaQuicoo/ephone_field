@@ -44,14 +44,12 @@ class _ChooseRideScreenConsumerState extends ConsumerState<ChooseRideScreen> {
 
   Future<void> _loadVehicles() async {
     if (!mounted) return;
-    
+
     try {
       final coordinates = widget.coordinates;
       if (coordinates == null || coordinates.isEmpty) {
-     
         return;
       }
-     
 
       final request = VehicleRequest(
         countryCode: "AU",
@@ -405,9 +403,11 @@ class _ChooseRideScreenConsumerState extends ConsumerState<ChooseRideScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          NbMapWidget(
-            apiKey: AppConstants.nextBillionKey,
-            onLocationPicked: (latlng) {},
+             Positioned.fill(
+            child: NbMapWidget(
+              apiKey: AppConstants.nextBillionKey,
+              // onLocationPicked: (latlng) {},
+            ),
           ),
           Positioned(
             top: 36,
@@ -421,8 +421,8 @@ class _ChooseRideScreenConsumerState extends ConsumerState<ChooseRideScreen> {
             ),
           ),
           DraggableScrollableSheet(
-            initialChildSize: 0.60,
-            minChildSize: 0.35,
+            initialChildSize: 0.65,
+            minChildSize: 0.38,
             maxChildSize: 0.95,
             builder: (BuildContext context, ScrollController scrollController) {
               return SingleChildScrollView(
@@ -635,158 +635,175 @@ class _ChooseRideScreenConsumerState extends ConsumerState<ChooseRideScreen> {
               );
             },
           ),
-          // --- Add this section as a fixed bottom widget ---
+          // --- Add loader overlay here ---s
+          Consumer(
+            builder: (context, ref, _) {
+              final vehicleState = ref.watch(vehiclesProvider);
+              if (vehicleState.isLoading) {
+                return Container(
+                  color: Colors.white,
+                  child: const Center(child: CircularProgressIndicator()),
+                );
+              }
+              return const SizedBox.shrink();
+            },
+          ),
+          // --- Existing bottom widget ---
           Positioned(
             left: 0,
             right: 0,
             bottom: 2,
             child: Container(
-              padding: EdgeInsets.all(FigmaSizer.w(2)),
+              width: double.infinity, // Figma width
+              height: 136, // Figma height
+              padding: EdgeInsets.only(top: 10, bottom: 0, left: 16, right: 16),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(20),
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(15),
+                  topRight: Radius.circular(15),
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 10,
-                    offset: const Offset(0, -5),
+                    color: const Color(
+                      0x44D4D4D4,
+                    ), // #D4D4D440 → last 2 hex digits = alpha
+                    offset: const Offset(0, -4), // x:0, y:-4
+                    blurRadius: 4, // blur radius
+                    spreadRadius: 0, // optional, default 0
                   ),
                 ],
               ),
-              child: SafeArea(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Wrap(
-                      children: [
-                        OptionButton2(
-                          icon: AppSvgs.forMe,
-                          label: selectedProfileTypeState.label,
-                          arrowDirection: OptionArrowDirection.down,
-                          onPressed: () async {
-                            final result = await showModalBottomSheet<String>(
-                              context: context,
-                              shape: const RoundedRectangleBorder(
-                                borderRadius: BorderRadius.vertical(
-                                  top: Radius.circular(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Wrap(
+                    children: [
+                      OptionButton2(
+                        icon: AppSvgs.forMe,
+                        label: selectedProfileTypeState.label,
+                        arrowDirection: OptionArrowDirection.down,
+                        onPressed: () async {
+                          final result = await showModalBottomSheet<String>(
+                            context: context,
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: BorderRadius.vertical(
+                                top: Radius.circular(20),
+                              ),
+                            ),
+                            builder: (context) => Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                ListTile(
+                                  leading: const Icon(Icons.person),
+                                  title: const Text("Personal"),
+                                  selected:
+                                      selectedProfileTypeState.label ==
+                                      "Personal",
+                                  onTap: () =>
+                                      Navigator.pop(context, "Personal"),
                                 ),
-                              ),
-                              builder: (context) => Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  ListTile(
-                                    leading: const Icon(Icons.person),
-                                    title: const Text("Personal"),
-                                    selected:
-                                        selectedProfileTypeState.label ==
-                                        "Personal",
-                                    onTap: () =>
-                                        Navigator.pop(context, "Personal"),
-                                  ),
-                                  ListTile(
-                                    leading: const Icon(Icons.business),
-                                    title: const Text("Business"),
-                                    selected:
-                                        selectedProfileTypeState.label ==
-                                        "Business",
-                                    onTap: () =>
-                                        Navigator.pop(context, "Business"),
-                                  ),
-                                ],
-                              ),
-                            );
-                            if (result != null) {
-                              ref
-                                  .read(selectProfileTypeProvider.notifier)
-                                  .setProfileType(result);
-                            }
-                          },
-                          showDividerRight: true,
-                        ),
-                        OptionButton2(
-                          showDividerRight: true,
-                          icon: selectedPayMethod.icon,
-                          label: selectedPayMethod.label,
-                          arrowDirection: OptionArrowDirection.down,
-                          width: 140,
-                          height: 40,
-                          onPressed: () async {
-                            final result = await context.push(
-                              AppRoutes.paymentOptionsScreen.withLeadingSlash(),
-                              extra: {
-                                'currentPaymentMethod': selectedPayMethod.label,
-                              },
-                            );
-                            if (result != null && result is Map) {
-                              ref
-                                  .read(selectPaymentMethodProvider.notifier)
-                                  .setPaymentMethod(
-                                    icon: getPaymentIconAsset(result['method']),
-                                    label: result['title'],
-                                    method: result['method'],
-                                  );
-                            }
-                          },
-                        ),
-                        OptionButton2(
-                          icon: AppSvgs.rideNow,
-                          label: selectedRideTime,
-                          arrowDirection: OptionArrowDirection.down,
-                          onPressed: () =>
-                              RideOptionsService.showRiderOptions(context, ref),
-                        ),
-                      ],
-                    ),
+                                ListTile(
+                                  leading: const Icon(Icons.business),
+                                  title: const Text("Business"),
+                                  selected:
+                                      selectedProfileTypeState.label ==
+                                      "Business",
+                                  onTap: () =>
+                                      Navigator.pop(context, "Business"),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (result != null) {
+                            ref
+                                .read(selectProfileTypeProvider.notifier)
+                                .setProfileType(result);
+                          }
+                        },
+                        showDividerRight: true,
+                      ),
+                      OptionButton2(
+                        showDividerRight: true,
+                        icon: selectedPayMethod.label == "select payment"
+                            ? null
+                            : selectedPayMethod.icon,
+                        label: selectedPayMethod.label,
+                        arrowDirection: OptionArrowDirection.down,
+                        width: 140,
+                        height: 40,
+                        onPressed: () async {
+                          final result = await context.push(
+                            AppRoutes.paymentOptionsScreen.withLeadingSlash(),
+                            extra: {
+                              'currentPaymentMethod': selectedPayMethod.label,
+                            },
+                          );
+                          if (result != null && result is Map) {
+                            ref
+                                .read(selectPaymentMethodProvider.notifier)
+                                .setPaymentMethod(
+                                  icon: getPaymentIconAsset(result['method']),
+                                  label: result['title'],
+                                  method: result['method'],
+                                );
+                          }
+                        },
+                      ),
+                      OptionButton2(
+                        icon: AppSvgs.rideNow,
+                        label: selectedRideTime,
+                        arrowDirection: OptionArrowDirection.down,
+                        onPressed: () =>
+                            RideOptionsService.showRiderOptions(context, ref),
+                      ),
+                    ],
+                  ),
 
-                    const SizedBox(height: 16),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed:
-                              (ref.watch(selectPaymentMethodProvider).label ==
-                                      "select payment" ||
-                                  selectedIndex == -1)
-                              ? null
-                              : () {
-                                  final vehicleState = ref.read(
-                                    vehiclesProvider,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 0,
+                      vertical: 8,
+                    ),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed:
+                            (ref.watch(selectPaymentMethodProvider).label ==
+                                    "select payment" ||
+                                selectedIndex == -1)
+                            ? null
+                            : () {
+                                final vehicleState = ref.read(vehiclesProvider);
+                                if (selectedIndex >= 0 &&
+                                    selectedIndex <
+                                        vehicleState.vehicles.length) {
+                                  final selectedVehicle =
+                                      vehicleState.vehicles[selectedIndex];
+                                  context.push(
+                                    AppRoutes.fareInfoScreen.withLeadingSlash(),
+                                    extra: {
+                                      'vehicle': vehicleState.vehicles,
+                                      'request': VehicleEstimateRequest(
+                                        promoCode: "WELCOME10",
+                                        countryCode: "AU",
+                                        stateCode: "VIC",
+                                        coordinates: widget.coordinates ?? [],
+                                        dayType: "weekday",
+                                        timeSlot: "16:20",
+                                        vehicleGuid:
+                                            '${selectedVehicle.vehicleGuid}',
+                                      ).toJson(),
+                                    },
                                   );
-                                  if (selectedIndex >= 0 &&
-                                      selectedIndex <
-                                          vehicleState.vehicles.length) {
-                                    final selectedVehicle =
-                                        vehicleState.vehicles[selectedIndex];
-                                    context.push(
-                                      AppRoutes.fareInfoScreen
-                                          .withLeadingSlash(),
-                                      extra: {
-                                        'vehicle': vehicleState.vehicles,
-                                        'request': VehicleEstimateRequest(
-                                          promoCode: "WELCOME10",
-                                          countryCode: "AU",
-                                          stateCode: "VIC",
-                                          coordinates: widget.coordinates ?? [],
-                                          dayType: "weekday",
-                                          timeSlot: "16:20",
-                                          vehicleGuid:
-                                              '${selectedVehicle.vehicleGuid}',
-                                        ).toJson(),
-                                      },
-                                    );
-                                  }
-                                },
-                          style: AppStyles.primaryButton,
-                          child: Text("Continue", style: AppStyles.buttonText),
-                        ),
+                                }
+                              },
+                        style: AppStyles.primaryButton,
+                        child: Text("Continue"),
                       ),
                     ),
-                    SizedBox(height: 16,)
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -812,5 +829,5 @@ String getPaymentIconAsset(String method) {
   } else if (brand == 'apple') {
     return "assets/svg/applepay.svg";
   } else // Default icon
-    return "assets/svg/card.svg";
+    return "assets/svg/visa.svg";
 }

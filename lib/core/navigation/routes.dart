@@ -2,8 +2,12 @@ import 'package:go_router/go_router.dart';
 import 'package:quicoo_driver_app/features/auth/models/tern_and_condition_documents.dart';
 import 'package:quicoo_driver_app/features/bookRide/models/booking_respones_modal.dart';
 import 'package:quicoo_driver_app/features/bookRide/models/vehicle_request.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/screens/location_stepper.dart';
+import 'package:quicoo_driver_app/features/bookRide/provider/selected_locations_provider.dart';
+import 'package:quicoo_driver_app/features/map/RideToDestinationScreen.dart';
+import 'package:quicoo_driver_app/features/map/ride_received_screen.dart';
+import 'package:quicoo_driver_app/features/map/ride_to_pickup.dart';
 import 'package:sizer/sizer.dart';
-
 
 import 'package:quicoo_driver_app/features/auth/screens/otp_verification_screen.dart';
 import 'package:quicoo_driver_app/features/auth/screens/set_password_screen.dart';
@@ -24,7 +28,6 @@ import 'package:quicoo_driver_app/features/bookRide/presentation/screens/ride_lo
 import 'package:quicoo_driver_app/features/bookRide/presentation/screens/ride_reserved_screen.dart';
 import 'package:quicoo_driver_app/features/bookRide/presentation/screens/ride_ongoing_screen.dart';
 
-
 import 'package:quicoo_driver_app/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:quicoo_driver_app/features/onboarding/presentation/screens/welcome_screen.dart';
 
@@ -42,8 +45,6 @@ class AppRouter {
         path: AppRoutes.splash.withLeadingSlash(),
         builder: (context, state) => SplashScreen(),
       ),
-
-
 
       GoRoute(
         name: AppRoutes.onboarding,
@@ -82,7 +83,6 @@ class AppRouter {
         builder: (context, state) => SetProfileScreen(),
       ),
 
-     
       GoRoute(
         name: AppRoutes.termsandConditionView,
         path: AppRoutes.termsandConditionView.withLeadingSlash(),
@@ -93,9 +93,6 @@ class AppRouter {
         },
       ),
 
-   
-     
-     
       GoRoute(
         name: AppRoutes.setUpdateProfileScreen,
         path: AppRoutes.setUpdateProfileScreen.withLeadingSlash(),
@@ -103,7 +100,6 @@ class AppRouter {
             SetUpdateProfileScreen(countreCode: state.extra as String?),
       ),
 
-      
       GoRoute(
         name: AppRoutes.chooseRideScreen,
         path: AppRoutes.chooseRideScreen.withLeadingSlash(),
@@ -152,7 +148,9 @@ class AppRouter {
       GoRoute(
         name: AppRoutes.rideLocationScreen,
         path: AppRoutes.rideLocationScreen.withLeadingSlash(),
-        builder: (context, state) => RideLocationScreen(),
+        builder: (context, state){
+          return RideLocationScreen(showRatingFlow: state.extra as bool? ?? false);
+        },
       ),
       GoRoute(
         name: AppRoutes.rideBookScreen,
@@ -221,6 +219,28 @@ class AppRouter {
         builder: (context, state) =>
             RideCompletedScreen(rideData: state.extra as Map<String, dynamic>?),
       ),
+      GoRoute(
+        name: AppRoutes.locationStepper,
+        path: AppRoutes.locationStepper.withLeadingSlash(),
+        builder: (context, state) => LocationStepper(
+          locationsState: state.extra as SelectedLocationsState,
+        ),
+      ),
+      GoRoute(
+        name: AppRoutes.rideReceivedScreen,
+        path: AppRoutes.rideReceivedScreen.withLeadingSlash(),
+        builder: (context, state) => const RideReceivedScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.rideToPickupScreen.withLeadingSlash(),
+        name: AppRoutes.rideToPickupScreen,
+        builder: (context, state) => RideToPickupScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.rideToDestinationScreen.withLeadingSlash(),
+        name: AppRoutes.rideToDestinationScreen,
+        builder: (context, state) => RideToDestinationScreen(),
+      ),
     ],
   );
 }
@@ -280,10 +300,13 @@ class AppRoutes {
   static const String rideStatusScreen = 'rideStatusScreen';
   static const String rideFindingScreen = 'rideFindingScreen';
   static const String manageRideScreen = 'manageRideScreen';
-  static const String rideCompletionScreen = 'rideCompletionScreen';
   static const String rideReservedScreen = 'rideReservedScreen';
   static const String rideDriverAssignedScreen = 'rideDriverAssignedScreen';
   static const String rideCompletedScreen = 'rideCompletedScreen';
+  static const String locationStepper = 'locationStepper';
+  static const String rideReceivedScreen = 'rideReceivedScreen';
+  static const String rideToPickupScreen = 'rideToPickupScreen';
+  static const String rideToDestinationScreen = 'rideToDestinationScreen';
 }
 
 extension AddLeadingSlash on String {
@@ -296,4 +319,3 @@ extension GoRouterExtension on GoRouter {
   String? get currentRouteName =>
       routerDelegate.currentConfiguration.last.route.name;
 }
- 

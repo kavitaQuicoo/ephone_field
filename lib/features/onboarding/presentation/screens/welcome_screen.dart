@@ -149,6 +149,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               SizedBox(
                 height: 4.h,
                 child: EPhoneField(
+                  
                   controller: loginController,
 
                   onChanged: (value) {
@@ -212,97 +213,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   ),
                 ),
               ),
-              // SizedBox(
-              //   height: 4.h,
-              //   child: BlocConsumer<GetCountriesCubit, GetCountriesState>(
-              //     listener: (context, state) {
-              //       state.maybeWhen(
-              //         orElse: () {},
-              //         countriesLoaded: (data) {
-              //           country = ValueNotifier(data.first);
-              //         },
-              //       );
-              //     },
-              //     builder: (context, state) {
-              //       return state.when(
-              //         initial: () => const Center(
-              //           child: CircularProgressIndicator(
-              //             color: AppColors.black,
-              //           ),
-              //         ),
-              //         error: () => const Center(child: Text("Error")),
-              //         loading: () => const Center(
-              //           child: CircularProgressIndicator(
-              //             color: AppColors.black,
-              //           ),
-              //         ),
-              //         countriesLoaded: (data) => EPhoneField(
-              //           controller: loginController,
-
-              //           onChanged: (value) {
-              //             validateEmailOrPhone(value);
-              //           },
-              //           initialCountry: data
-              //               .map(
-              //                 (e) => Country.values
-              //                     .where((c) => c.name == e.countryName)
-              //                     .first,
-              //               )
-              //               .toList()
-              //               .first,
-              //           spacing: 2.w,
-              //           countries: data
-              //               .map(
-              //                 (e) => Country.values
-              //                     .where((c) => c.name == e.countryName)
-              //                     .first,
-              //               )
-              //               .toList(),
-              //           pickerHeight: CountryPickerHeigth.h50,
-
-              //           boxDecoration: BoxDecoration(
-              //             borderRadius: BorderRadius.circular(40.sp),
-              //             border: Border.all(color: AppColors.grey_100),
-              //           ),
-              //           countryPickerButtonPadding: EdgeInsets.symmetric(
-              //             horizontal: 2.w,
-              //             vertical: 1.h,
-              //           ),
-              //           onCountryChanged: (value) {
-              //             country.value = data
-              //                 .where((e) => e.countryName == value.name)
-              //                 .first;
-              //           },
-
-              //           countryPickerButtonWidth: 20.w,
-              //           emptyLabelText: "",
-              //           cursorColor: AppColors.green_500,
-              //           decoration: InputDecoration(
-              //             contentPadding: EdgeInsets.symmetric(
-              //               vertical: 0.5.h,
-              //               horizontal: 6.w,
-              //             ),
-              //             border: OutlineInputBorder(
-              //               borderRadius: BorderRadius.circular(40.sp),
-              //               borderSide: BorderSide(color: AppColors.grey_100),
-              //             ),
-              //             focusedBorder: OutlineInputBorder(
-              //               borderRadius: BorderRadius.circular(40.sp),
-              //               borderSide: BorderSide(color: AppColors.grey_100),
-              //             ),
-              //             enabledBorder: OutlineInputBorder(
-              //               borderRadius: BorderRadius.circular(40.sp),
-              //               borderSide: BorderSide(color: AppColors.grey_100),
-              //             ),
-
-              //             labelText: 'Enter Email or Phone Number',
-              //             labelStyle: TextStyle(color: AppColors.grey_200),
-              //           ),
-              //         ),
-              //       );
-              //     },
-              //   ),
-              // ),
+            
               SizedBox(height: 8.h),
               ValueListenableBuilder(
                 valueListenable: isPhoneEmailAdded,

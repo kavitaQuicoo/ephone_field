@@ -339,105 +339,100 @@ class _PaymentOptionsScreenState extends ConsumerState<PaymentOptionsScreen> {
                             ),
                           )
                         : Container(
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black12,
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Column(
-                              children: [
-                                CardFormField(
-                                  style: CardFormStyle(
-                                    backgroundColor: Colors.white,
-                                    borderColor: Colors.grey.shade300,
-                                    borderWidth: 1,
-                                    borderRadius: 8,
-                                    textColor: Colors.black,
-                                    placeholderColor: Colors.grey,
-                                    textErrorColor: Colors.red,
-                                    cursorColor: Colors.black,
+                              padding: const EdgeInsets.all(16),
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 0,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.05),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 4),
                                   ),
-                                  autofocus: true,
-                                  onCardChanged: (details) {
-                                    _cardDetails = details;
-                                    setState(() {});
-                                  },
-                                ),
-                                if (_isLoading)
-                                  const CircularProgressIndicator(),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    ElevatedButton(
-                                      onPressed: _isLoading
-                                          ? null
-                                          : () => setState(
-                                              () => _isAddingCard = false,
-                                            ),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor:
-                                            Colors.red, // ✅ button background
-                                        foregroundColor: const Color(
-                                          0xFF39FF14,
-                                        ), // ✅ neon green text
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 20,
-                                          vertical: 12,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ), // optional
-                                        ),
+                                ],
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    constraints: const BoxConstraints(
+                                      minHeight: 230, // thoda control
+                                      maxHeight: 250,
+                                    ),
+                                    child: CardFormField(
+                                      style: CardFormStyle(
+                                        backgroundColor: Colors.white,
+                                        borderColor: Colors.grey.shade300,
+                                        borderWidth: 1,
+                                        borderRadius: 8,
+                                        textColor: Colors.black,
+                                        placeholderColor: Colors.grey,
+                                        textErrorColor: Colors.red,
+                                        cursorColor: Colors.black,
                                       ),
-                                      child: const Text(
-                                        "Cancel",
-                                        style: TextStyle(
-                                          fontFamily: 'SF UI Display',
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 16,
-                                        ),
-                                      ),
+                                      enablePostalCode: true,
+                                      autofocus: true,
+                                      onCardChanged: (details) {
+                                        _cardDetails = details;
+                                        setState(() {});
+                                      },
+                                    ),
+                                  ),
+
+                                  if (_isLoading)
+                                    const Center(
+                                      child: CircularProgressIndicator(),
                                     ),
 
-                                    ElevatedButton(
-                                      onPressed: _isLoading ? null : _saveCard,
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor:
-                                            Colors.black, // ✅ button background
-                                        foregroundColor: const Color(
-                                          0xFF39FF14,
-                                        ), // ✅ neon green text
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 20,
-                                          vertical: 12,
+                                  if (!_isLoading)
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        TextButton(
+                                          onPressed: _isLoading
+                                              ? null
+                                              : () => setState(
+                                                  () => _isAddingCard = false,
+                                                ),
+                                          child: const Text(
+                                            "Cancel",
+                                            style: TextStyle(
+                                              color: Colors.grey,
+                                            ),
+                                          ),
                                         ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ), // optional
+                                        const SizedBox(width: 8),
+                                        ElevatedButton(
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: Colors
+                                                .black, // Black background
+                                            foregroundColor: Colors
+                                                .greenAccent, // Neon green text
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 20,
+                                              vertical: 12,
+                                            ),
+                                          ),
+                                          onPressed: _isLoading
+                                              ? null
+                                              : _saveCard,
+                                          child: const Text("Save Card"),
                                         ),
-                                      ),
-                                      child: const Text(
-                                        "Save Card",
-                                        style: TextStyle(
-                                          fontFamily: 'SF UI Display',
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 16,
-                                        ),
-                                      ),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          );
+                                ],
+                              ),
+                            );
                   }
                   // Show payment methods
                   return Column(
@@ -449,7 +444,7 @@ class _PaymentOptionsScreenState extends ConsumerState<PaymentOptionsScreen> {
                               ? "assets/svg/visa.svg"
                               : methods[i].brand == 'mastercard'
                               ? "assets/svg/master.svg"
-                              : "assets/svg/card.svg",
+                              : "assets/svg/visa.svg",
                           "${methods[i].id}", // unique id by combining id and index
                           methods[i].type,
                           methods[i].brand.toUpperCase(),
@@ -526,8 +521,8 @@ class _PaymentOptionsScreenState extends ConsumerState<PaymentOptionsScreen> {
                                 children: [
                                   Container(
                                     constraints: const BoxConstraints(
-                                      minHeight: 200, // thoda control
-                                      maxHeight: 200,
+                                        minHeight: 230, // thoda control
+                                      maxHeight: 250,
                                     ),
                                     child: CardFormField(
                                       style: CardFormStyle(
@@ -540,7 +535,7 @@ class _PaymentOptionsScreenState extends ConsumerState<PaymentOptionsScreen> {
                                         textErrorColor: Colors.red,
                                         cursorColor: Colors.black,
                                       ),
-                                      enablePostalCode: false,
+                                      enablePostalCode: true,
                                       autofocus: true,
                                       onCardChanged: (details) {
                                         _cardDetails = details;

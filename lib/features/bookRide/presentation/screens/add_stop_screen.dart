@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:quicoo_driver_app/core/constants/app_styles.dart';
 import 'package:quicoo_driver_app/core/constants/static_svg.dart';
 import 'package:quicoo_driver_app/core/navigation/routes.dart';
+import 'package:quicoo_driver_app/features/bookRide/models/place_suggestion.dart';
 import 'package:quicoo_driver_app/features/bookRide/models/vehicle_request.dart';
 import 'package:quicoo_driver_app/features/bookRide/presentation/screens/add_addrees_screen.dart';
 import 'package:quicoo_driver_app/features/bookRide/presentation/widgets/ride_options_selector.dart';
+// ignore: unused_import
 import 'package:quicoo_driver_app/features/bookRide/provider/place_suggestion_provider.dart';
 import 'package:quicoo_driver_app/features/bookRide/provider/selected_locations_provider.dart';
 import 'package:sizer/sizer.dart';
@@ -65,11 +67,15 @@ class _AddStopsScreenState extends ConsumerState<AddStopsScreen> {
         if (selectedStopIndex == 0) {
           ref.read(selectedLocationsProvider.notifier).setPickup(suggestion);
         } else if (selectedStopIndex == stopControllers.length - 1) {
-          ref.read(selectedLocationsProvider.notifier).setDestination(suggestion);
+          ref
+              .read(selectedLocationsProvider.notifier)
+              .setDestination(suggestion);
         } else {
           final stopsCount = ref.read(selectedLocationsProvider).stops.length;
           if ((selectedStopIndex! - 1) < stopsCount) {
-            ref.read(selectedLocationsProvider.notifier).updateStop(selectedStopIndex! - 1, suggestion);
+            ref
+                .read(selectedLocationsProvider.notifier)
+                .updateStop(selectedStopIndex! - 1, suggestion);
           } else {
             ref.read(selectedLocationsProvider.notifier).addStop(suggestion);
           }
@@ -80,14 +86,22 @@ class _AddStopsScreenState extends ConsumerState<AddStopsScreen> {
 
         // Ensure coordinates list matches stopControllers length
         while (coordinates.length < stopControllers.length) {
-          coordinates.add(Coordinate(lat: suggestion.latitude!, lng: suggestion.longitude ?? 0, label: suggestion.name,
-          address: suggestion.address,));
+          coordinates.add(
+            Coordinate(
+              lat: suggestion.latitude!,
+              lng: suggestion.longitude ?? 0,
+              label: suggestion.name,
+              address: suggestion.address,
+              distanceKm: suggestion.distance!,
+            ),
+          );
         }
         coordinates[selectedStopIndex!] = Coordinate(
           lat: suggestion.latitude ?? 0,
           lng: suggestion.longitude ?? 0,
           label: suggestion.name,
           address: suggestion.address,
+          distanceKm: suggestion.distance!,
         );
 
         _showSuggestions = false;
@@ -109,38 +123,50 @@ class _AddStopsScreenState extends ConsumerState<AddStopsScreen> {
 
     // Add additional stops from provider (insert before destination)
     for (final stop in locationsState.stops) {
-      stopControllers.insert(stopControllers.length - 1, TextEditingController(text: stop.name));
+      stopControllers.insert(
+        stopControllers.length - 1,
+        TextEditingController(text: stop.name),
+      );
     }
 
     // Initialize coordinates in correct order: pickup, stops..., destination
     coordinates.clear();
     if (locationsState.pickup != null) {
-      coordinates.add(Coordinate(
-        lat: locationsState.pickup!.latitude ?? 0,
-        lng: locationsState.pickup!.longitude ?? 0,
-        label: locationsState.pickup!.name,
-        address: locationsState.pickup!.address,
-      ));
+      coordinates.add(
+        Coordinate(
+          lat: locationsState.pickup!.latitude ?? 0,
+          lng: locationsState.pickup!.longitude ?? 0,
+          label: locationsState.pickup!.name,
+          address: locationsState.pickup!.address,
+          distanceKm: locationsState.pickup!.distance!
+        ),
+      );
     }
     for (final stop in locationsState.stops) {
-      coordinates.add(Coordinate(
-        lat: stop.latitude ?? 0,
-        lng: stop.longitude ?? 0,
-        label: stop.name,
-        address: stop.address,
-      ));
+      coordinates.add(
+        Coordinate(
+          lat: stop.latitude ?? 0,
+          lng: stop.longitude ?? 0,
+          label: stop.name,
+          address: stop.address,
+          distanceKm: stop.distance!
+        ),
+      );
     }
     if (locationsState.destination != null) {
-      coordinates.add(Coordinate(
-        lat: locationsState.destination!.latitude ?? 0,
-        lng: locationsState.destination!.longitude ?? 0,
-        label: locationsState.destination!.name,
-        address: locationsState.destination!.address,
-      ));
+      coordinates.add(
+        Coordinate(
+          lat: locationsState.destination!.latitude ?? 0,
+          lng: locationsState.destination!.longitude ?? 0,
+          label: locationsState.destination!.name,
+          address: locationsState.destination!.address,
+          distanceKm: locationsState.destination!.distance!,
+        ),
+      );
     }
     // Ensure coordinates matches stopControllers length
     while (coordinates.length < stopControllers.length) {
-      coordinates.add(Coordinate(lat: 0, lng: 0, label: "", address: ""));
+      coordinates.add(Coordinate(lat: 0, lng: 0, label: "", address: "",distanceKm: ""));
     }
   }
 
@@ -152,10 +178,24 @@ class _AddStopsScreenState extends ConsumerState<AddStopsScreen> {
       );
       return;
     }
-    setState(() {
-      stopControllers.insert(stopControllers.length - 1, TextEditingController(text: ""));
-      // Do NOT add a placeholder coordinate with lat/lng 0
-      // coordinates.insert(coordinates.length - 1, Coordinate(lat: 0, lng: 0));
+    
+    // Navigate to add address screen
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const AddAddressScreen()),
+    ).then((result) {
+      if (result != null && result is PlaceSuggestion) {
+        setState(() {
+          // Insert new controller with text from selected location
+          stopControllers.insert(
+            stopControllers.length - 1, // Insert before destination
+            TextEditingController(text: result.name),
+          );
+          
+          // Add the stop to the provider
+          ref.read(selectedLocationsProvider.notifier).addStop(result);
+        });
+      }
     });
   }
 
@@ -164,9 +204,11 @@ class _AddStopsScreenState extends ConsumerState<AddStopsScreen> {
     if (index == 0 || index == stopControllers.length - 1) return;
 
     setState(() {
+      // Remove controller
       stopControllers.removeAt(index);
-      coordinates.removeAt(index);
-      ref.read(selectedLocationsProvider.notifier).removeStop(index - 1); // Adjust index for stops list
+      
+      // Remove from provider (adjust index for stops array which doesn't include pickup)
+      ref.read(selectedLocationsProvider.notifier).removeStop(index - 1);
     });
   }
 
@@ -273,9 +315,17 @@ class _AddStopsScreenState extends ConsumerState<AddStopsScreen> {
                                   : (i == stopControllers.length - 1
                                         ? Colors.red
                                         : Colors.orange),
-                              showLine: (i < 1 && i < stopControllers.length - 1),
-                              showClose: (i != 0 && i < stopControllers.length - 1), // only for stops
-                              onRemove: (i != 0 && i < stopControllers.length - 1) ? () => _removeStop(i) : null, // only for stops
+                              showLine:
+                                  (i < 1 && i < stopControllers.length - 1),
+                              showClose:
+                                  (i != 0 &&
+                                  i <
+                                      stopControllers.length -
+                                          1), // only for stops
+                              onRemove:
+                                  (i != 0 && i < stopControllers.length - 1)
+                                  ? () => _removeStop(i)
+                                  : null, // only for stops
                             ),
 
                           if (stopControllers.length < 7)
@@ -433,7 +483,7 @@ class _AddStopsScreenState extends ConsumerState<AddStopsScreen> {
                                     ),
                                   ),
                                   trailing: Text(
-                                    "${(int.tryParse(suggestion.distance ?? '0') ?? 0)/1000} m",
+                                    "${(int.tryParse(suggestion.distance ?? '0') ?? 0) / 1000} m",
                                     style: const TextStyle(
                                       fontFamily: "SF UI Display",
                                       fontWeight: FontWeight.w500,
@@ -468,22 +518,17 @@ class _AddStopsScreenState extends ConsumerState<AddStopsScreen> {
             padding: const EdgeInsets.all(16.0),
             child: ElevatedButton(
               onPressed: _continueToChooseRide,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.black,
-                minimumSize: const Size(double.infinity, 50),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: const Text(
-                "Continue",
-                style: TextStyle(
-                  fontFamily: "SF UI Display",
-                  fontWeight: FontWeight.w600,
-                  fontSize: 16,
-                  color: Colors.limeAccent,
-                ),
-              ),
+
+              // onPressed: () {
+              //   // Pass the SelectedLocationsState to LocationStepper via extra
+              //   context.push(
+              //     AppRoutes.manageRideScreen.withLeadingSlash(),
+              //     extra: ref.read(selectedLocationsProvider),
+              //   );
+              // },
+              style: AppStyles.primaryButton,
+
+              child: const Text("Continue"),
             ),
           ),
         ),
@@ -540,13 +585,17 @@ class StopTile extends StatelessWidget {
                     );
                     if (result != null && result is PlaceSuggestion) {
                       final suggestion = result;
-                      final notifier = ProviderScope.containerOf(context).read(selectedLocationsProvider.notifier);
-                      final state = ProviderScope.containerOf(context).read(selectedLocationsProvider);
+                      final notifier = ProviderScope.containerOf(
+                        context,
+                      ).read(selectedLocationsProvider.notifier);
+                      final state = ProviderScope.containerOf(
+                        context,
+                      ).read(selectedLocationsProvider);
                       // Only update if stop exists, otherwise add
-                      if ((index - 1) >= 0 && (index - 1) < state.stops.length) {
+                      if ((index - 1) >= 0 &&
+                          (index - 1) < state.stops.length) {
                         notifier.updateStop(index - 1, suggestion);
                       } else {
-
                         notifier.addStop(suggestion);
                       }
                       controller.text = suggestion.name;
@@ -554,10 +603,10 @@ class StopTile extends StatelessWidget {
                   },
                   decoration: InputDecoration(
                     prefixIcon: Padding(
-                      padding: EdgeInsets.all(2.w),
+                      padding: const EdgeInsets.only(left: 24, right: 8), //
                       child: Container(
-                        height: 20,
-                        width: 20,
+                        height: 10,
+                        width: 10,
                         decoration: BoxDecoration(
                           color: color,
                           shape: BoxShape.circle,
@@ -573,8 +622,8 @@ class StopTile extends StatelessWidget {
                       ),
                     ),
                     prefixIconConstraints: const BoxConstraints(
-                      minWidth: 50,
-                      minHeight: 40,
+                      minWidth: 30,
+                      minHeight: 30,
                     ),
                     hintText: hintText,
                     hintStyle: AppStyles.hintStyle,
@@ -594,16 +643,16 @@ class StopTile extends StatelessWidget {
                         : null,
                   ),
                 ),
-                if (showLine)
-                  Positioned(
-                    left: 27,
-                    top: 30,
-                    child: Container(
-                      width: 2,
-                      height: 8.h - 30,
-                      color: Colors.grey.shade400,
-                    ),
-                  ),
+                // if (showLine)
+                //   Positioned(
+                //     left: 27,
+                //     top: 30,
+                //     child: Container(
+                //       width: 2,
+                //       height: 8.h - 30,
+                //       color: Colors.grey.shade400,
+                //     ),
+                //   ),
               ],
             ),
           ),
@@ -625,4 +674,3 @@ class StopTile extends StatelessWidget {
     );
   }
 }
-

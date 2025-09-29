@@ -16,6 +16,7 @@ class UtilityApi extends IUtilityApi implements IFetchCountryApi {
       ApiRequest.countries,
       DioMethod.get,
       fromJson: (data) {
+       
         return CountryDataModel.fromJson(data);
       },
     );

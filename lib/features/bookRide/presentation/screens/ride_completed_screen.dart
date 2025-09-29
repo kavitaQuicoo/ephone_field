@@ -1,111 +1,593 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+import 'dart:async';
 
-class RideCompletedScreen extends StatelessWidget {
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:go_router/go_router.dart';
+import 'package:quicoo_driver_app/core/constants/app_styles.dart';
+import 'package:dio/dio.dart';
+import 'package:quicoo_driver_app/core/api/api_service.dart';
+import 'package:get_it/get_it.dart';
+import 'package:quicoo_driver_app/core/navigation/routes.dart';
+import 'package:quicoo_driver_app/features/auth/auth_local_storage_datasource.dart';
+
+/// Create a new reusable component for driver rating
+class RideRatingComponent {
+  // Add rating submission function
+  static Future<bool> _submitRating({
+    required String rideGuid,
+    required double rating,
+    String? comment,
+  }) async {
+    try {
+      // Validate rideGuid to avoid 601 error
+      if (rideGuid.isEmpty) {
+        print("Rating submission error: Empty rideGuid");
+        return false;
+      }
+
+      // Convert rating from 1-5 scale to 1-100 scale
+      final rateValue = (rating * 20).toInt().toString();
+
+      final authStorage = GetIt.I<IAuthLocalStorageService>();
+      var token = authStorage.getAccessToken();
+
+      final dio = Dio();
+      dio.options.headers['Authorization'] = 'Bearer $token';
+
+      final response = await dio.post(
+        '${APIService.instance.baseUrl}/ride/rate',
+        data: {
+          "rideGuid": rideGuid,
+          "rate": rateValue,
+          "rateComment": comment ?? "Good service",
+        },
+      );
+      print("====response: ${response.data}");
+      if (response.statusCode == 200 && response.data != null) {
+        final responseCode = response.data['responseCode'] as int?;
+        return responseCode == 0; // Success if responseCode is 0
+      }
+
+      return false;
+    } catch (e) {
+      print("Rating submission error: $e");
+      return false;
+    }
+  }
+
+  static void showRatingFlow({
+    required BuildContext context,
+    required String driverName,
+    required String rideGuid,
+    VoidCallback? onComplete,
+  }) {
+    // Check if context is still valid before showing bottom sheet
+    if (!context.mounted) return;
+
+    _showFirstRatingSheet(context, driverName, rideGuid);
+  }
+
+  static void _showFirstRatingSheet(
+    BuildContext context,
+    String driverName,
+    String rideGuid,
+  ) {
+    double rating = 0;
+
+    // Check if context is still valid before showing bottom sheet
+    if (!context.mounted) return;
+
+    showModalBottomSheet(
+      context: context,
+      isDismissible: false,
+      isScrollControlled: true,
+      enableDrag: false,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      elevation: 10,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.45,
+      ),
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x40898989),
+                offset: Offset(10, 2),
+                blurRadius: 16,
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).viewInsets.bottom,
+              left: 16,
+              right: 16,
+              top: 24,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(height: 24),
+                Text(
+                  'Rate your Driver',
+                  style: TextStyle(
+                    color: Color(0xff212121),
+                    fontFamily: 'SF UI Display',
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                    height: 1.25,
+                    letterSpacing: 0,
+                  ),
+                ),
+                SizedBox(height: 8),
+                Text(
+                  driverName,
+                  style: TextStyle(
+                    color: Color(0xff212121),
+                    fontFamily: 'SF UI Display',
+                    fontWeight: FontWeight.w500,
+                    fontSize: 20,
+                    height: 1.25,
+                    letterSpacing: 0.0,
+                  ),
+                ),
+                SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(5, (index) {
+                    return IconButton(
+                      padding: EdgeInsets.symmetric(horizontal: 5),
+                      icon: Icon(
+                        index < rating
+                            ? Icons.star_rounded
+                            : Icons.star_border_rounded,
+                        color: Colors.amber,
+                        size: 40,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          rating = index + 1;
+                        });
+
+                        // Check if context is still valid before popping
+                        if (context.mounted) {
+                          Navigator.pop(context);
+                          _showSecondRatingSheet(context, rating, rideGuid);
+                        }
+                      },
+                    );
+                  }),
+                ),
+                SizedBox(height: 45),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static void _showSecondRatingSheet(
+    BuildContext context,
+    double rating,
+    String rideGuid,
+  ) {
+    // Check if context is still valid before showing bottom sheet
+    if (!context.mounted) return;
+
+    List<String> selectedTags = [];
+
+    showModalBottomSheet(
+      context: context,
+      isDismissible: false,
+      isScrollControlled: true,
+      enableDrag: false,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      elevation: 10,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.65,
+      ),
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x40898989),
+                offset: Offset(10, 2),
+                blurRadius: 16,
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).viewInsets.bottom,
+              left: 16,
+              right: 16,
+              top: 16,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(height: 30),
+                Text(
+                  'Good',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black,
+                  ),
+                ),
+                SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(5, (index) {
+                    return Icon(
+                      Icons.star_rounded,
+                      color: Colors.amber,
+                      size: 32,
+                    );
+                  }),
+                ),
+                SizedBox(height: 16),
+                Divider(),
+                SizedBox(height: 16),
+                Text(
+                  'What went Well?',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black,
+                  ),
+                ),
+                SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 10,
+                  alignment: WrapAlignment.center,
+                  children:
+                      [
+                        'On Time Pick-Up',
+                        'Polite Behaviour',
+                        'Cleanliness',
+                        'Safe Driving',
+                        'Knows the route',
+                        'Good Music',
+                      ].map((label) {
+                        final isSelected = selectedTags.contains(label);
+                        return FilterChip(
+                          label: Text(label),
+                          selected: isSelected,
+                          backgroundColor: Colors.grey[200],
+                          selectedColor: Color(0xFFE3FFA8),
+                          checkmarkColor: Color(0xFF66B447),
+                          shape: StadiumBorder(
+                            side: BorderSide(
+                              color: isSelected
+                                  ? Color(0xFF66B447)
+                                  : Colors.transparent,
+                            ),
+                          ),
+                          labelStyle: TextStyle(
+                            color: isSelected
+                                ? Color(0xFF212121)
+                                : Color(0xFF666666),
+                            fontWeight: isSelected
+                                ? FontWeight.w500
+                                : FontWeight.w400,
+                          ),
+                          onSelected: (selected) {
+                            setState(() {
+                              if (selected) {
+                                selectedTags.add(label);
+                              } else {
+                                selectedTags.remove(label);
+                              }
+                            });
+                          },
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 8,
+                          ),
+                        );
+                      }).toList(),
+                ),
+                SizedBox(height: 24),
+                ElevatedButton(
+                  onPressed: () async {
+                    // Check if context is still valid before proceeding
+                    if (!context.mounted) return;
+
+                    // Show loading indicator
+                    showDialog(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (dialogContext) =>
+                          const Center(child: CircularProgressIndicator()),
+                    );
+
+                    // Submit rating to API
+                    final comment = selectedTags.isNotEmpty
+                        ? selectedTags.join(", ")
+                        : null;
+
+                    final success = await _submitRating(
+                      rideGuid: rideGuid,
+                      rating: rating,
+                      comment: comment,
+                    );
+
+                    // Check if context is still valid before manipulating Navigator
+                    if (!context.mounted) return;
+
+                    // Hide loading indicator
+                    Navigator.pop(context);
+
+                    // Close current sheet
+                    Navigator.pop(context);
+
+                    // Only show thank you if API call was successful or check context again
+                    if (context.mounted) {
+                      _showThankYouSheet(context);
+                    }
+                  },
+                  style: AppStyles.primaryButton,
+                  child: const Text('Submit'),
+                ),
+                SizedBox(height: 16),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static void _showThankYouSheet(BuildContext context) {
+    if (!context.mounted) return;
+
+    bool hasNavigated = false;
+
+    showModalBottomSheet(
+      context: context,
+      isDismissible: false,
+      isScrollControlled: true,
+      enableDrag: false,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      elevation: 10,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.55,
+      ),
+      builder: (bottomSheetContext) {
+        // Auto-close after 3 seconds and force navigation
+        Future.delayed(const Duration(seconds: 3), () {
+          if (!bottomSheetContext.mounted || hasNavigated) return;
+          hasNavigated = true;
+
+          // Close the bottom sheet using root navigator
+          Navigator.of(bottomSheetContext, rootNavigator: true).pop();
+
+          // Force navigation using root context after sheet is popped
+        });
+
+        return Container(
+          width: double.infinity,
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x40898989),
+                offset: Offset(10, 2),
+                blurRadius: 16,
+              ),
+            ],
+          ),
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(bottomSheetContext).viewInsets.bottom,
+            left: 16,
+            right: 16,
+            top: 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const SizedBox(height: 40),
+              SvgPicture.asset('assets/svg/rating_done.svg'),
+              const SizedBox(height: 16),
+              const Text(
+                'Thank you for your response',
+                style: TextStyle(
+                  fontFamily: 'SF UI Display',
+                  fontWeight: FontWeight.w500,
+                  fontSize: 16,
+                  height: 1.25,
+                  color: Color(0xFF212121),
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 80),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class RideCompletedScreen extends ConsumerStatefulWidget {
   final Map<String, dynamic>? rideData;
   const RideCompletedScreen({Key? key, this.rideData}) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
-    // Use rideData directly, do not refetch or poll
-    final completedAt = rideData?['completedAt'] ?? '';
-    final duration = rideData?['duration'] ?? '45'; // fallback for demo
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Column(
-          children: [
-            const SizedBox(height: 32),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Reached Destination in $duration mins',
-                      style: const TextStyle(
-                        fontFamily: 'SF UI Display',
-                        fontSize: 19, // font-size: 19px
-                        fontWeight: FontWeight.w600, // Semibold = w600
+  ConsumerState<RideCompletedScreen> createState() =>
+      _RideCompletedScreenState();
+}
 
-                        letterSpacing: 0, // 0%
-                        color: Colors.black, // black
+class _RideCompletedScreenState extends ConsumerState<RideCompletedScreen> {
+ Timer? _navigationTimer;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Schedule navigation after 3 seconds
+    _navigationTimer = Timer(const Duration(seconds: 3), () {
+      if (!mounted) return; // Ensure widget is still active
+      try {
+        GoRouter.of(context).go(
+          AppRoutes.rideLocationScreen.withLeadingSlash(),
+          extra: true, // Trigger rating flow
+        );
+      } catch (e) {
+        debugPrint("Navigation error: $e");
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _navigationTimer?.cancel(); // Cancel timer if user leaves screen early
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rideData = widget.rideData;
+    final duration = rideData?['duration'] ?? '45';
+
+    return PopScope(
+      canPop: false,
+      child: SafeArea(
+        child: Scaffold(
+          backgroundColor: Colors.white,
+          body: Column(
+            children: [
+              const SizedBox(height: 46),
+              const SizedBox(height: 4),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: SizedBox(
+                  width: 371,
+                  height: 75,
+                  child: Stack(
+                    alignment: Alignment.centerLeft,
+                    children: [
+                      // Road (progress bar)
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(2.5),
+                        child: const LinearProgressIndicator(
+                          value: 1.0, // full progress
+                          backgroundColor: Color(0xFFE0E0E0),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Color(0xFFCCFF00),
+                          ),
+                          minHeight: 5,
+                        ),
                       ),
-                      textAlign:
-                          TextAlign.center, // vertical-align: middle ka approx
-                      textHeightBehavior: TextHeightBehavior(
-                        applyHeightToFirstAscent: false,
-                        applyHeightToLastDescent: false,
+
+                      // Car icon (right end par)
+                      Positioned(
+                        right: 0,
+                        bottom: 41, // adjust to align with line
+                        child: SvgPicture.asset(
+                          'assets/svg/car_end.svg',
+                          width: 16,
+                          height: 16,
+                        ),
                       ),
-                    ),
+
+                      Positioned(
+                        left: 0,
+                        top: -1, // adjust to align with line
+                        child: Text(
+                          'Reached Destination in $duration mins',
+                          style: const TextStyle(
+                            fontFamily: 'SF UI Display',
+                            fontWeight: FontWeight.w600,
+                            fontSize: 19,
+                            height: 1.4,
+                            letterSpacing: 0.0,
+                            color: Colors.black,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  SvgPicture.asset('assets/svg/car_end.svg'),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Container(
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Color(0xFFCCFF00),
-                  borderRadius: BorderRadius.circular(2),
                 ),
               ),
-            ),
-            const SizedBox(height: 32),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: Color(0xFFE2FDA4),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Color(0xFFE9E9E9)),
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SvgPicture.asset(
-                      'assets/svg/trip_completed.svg',
-                      width: 64,
-                      height: 64,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: Container(
+                  height: 179,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: const Color(0x4DE2FDA4),
+                    border: Border.all(
+                      color: const Color(0xFFBABABA),
+                      width: 1,
                     ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Your Trip Ended',
-                      style: TextStyle(
-                        fontFamily: 'SF UI Display',
-                        fontSize: 18, // font-size: 18px
-                        fontWeight: FontWeight.w600, // Semibold = w600
-                        height: 1.0, // line-height: 100%
-                        letterSpacing: 0, // 0%
-                        color: Colors.black, // black color
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: const Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircleAvatar(
+                        radius: 24,
+                        backgroundColor: Colors.black,
+                        child: Icon(Icons.check, color: Colors.white, size: 28),
                       ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Thanks for riding with Quicoo',
-                      style: const TextStyle(
-                        fontFamily: 'SF UI Display',
-                        fontSize: 12, // font-size: 12px
-                        fontWeight: FontWeight.w500, // Medium = w500
-                        height: 1.0, // line-height: 100%
-                        letterSpacing: 0, // 0%
-                        color: Color(0xff6A6A6A), // light black
+                      SizedBox(height: 16),
+                      Text(
+                        'Your Trip Ended',
+                        style: TextStyle(
+                          fontFamily: 'SF UI Display',
+                          fontWeight: FontWeight.w600,
+                          fontStyle: FontStyle.normal,
+                          fontSize: 18,
+                          height: 1.0,
+                          letterSpacing: 0.0,
+                          color: Color(0xff212121),
+                        ),
+                        textAlign: TextAlign.center,
                       ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
+                      SizedBox(height: 4),
+                      Text(
+                        'Thanks for riding with Quicoo',
+                        style: TextStyle(
+                          fontFamily: 'SF UI Display',
+                          fontWeight: FontWeight.w500,
+                          fontStyle: FontStyle.normal,
+                          fontSize: 12,
+                          height: 1.0,
+                          letterSpacing: 0.0,
+                          color: Color(0xFF6A6A6A),
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const Spacer(),
-          ],
+            ],
+          ),
         ),
       ),
     );

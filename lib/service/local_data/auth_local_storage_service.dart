@@ -32,4 +32,38 @@ class AuthLocalStorageService implements IAuthLocalStorageService {
   Future<void> clearLastOnboardingScreen() async {
     prefsHelper.remove(_lastOnboardingScreenKey);
   }
+
+   static const _lastlastRideStatusUrlKey = "lastRideStatusUrlKey";
+
+  @override
+  String? lastRideStatusUrl() =>
+      prefsHelper.getString(_lastOnboardingScreenKey);
+
+  @override
+  Future<void> savelastRideStatusUrl(String path) async {
+    prefsHelper.setString(_lastlastRideStatusUrlKey, path);
+  }
+
+  @override
+  Future<void> clearlastRideStatusUrl() async {
+    prefsHelper.remove(_lastlastRideStatusUrlKey);
+  }
+
+  static const _lastRideGuidKey = 'last_ride_guid';
+
+  @override
+  Future<void> clearLastRideGuid() async {
+    await prefsHelper.remove(_lastRideGuidKey);
+  }
+
+  @override
+  String? getLastRideGuid() {
+    return prefsHelper.getString(_lastRideGuidKey);
+  }
+
+  @override
+  Future<void> setLastRideGuid(String rideGuid) async {
+    await prefsHelper.setString(_lastRideGuidKey, rideGuid);
+  }
 }
+

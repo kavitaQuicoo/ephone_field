@@ -55,7 +55,7 @@ class APIService {
           response = await _dio.delete(endpoint, data: param ?? formData);
           break;
       }
-
+   ;
       final int responseCode = response.data['responseCode'] ?? 200;
       final String serverMsg = response.data['message'] ?? '';
       final String type = _errorMessages[responseCode] ?? '';

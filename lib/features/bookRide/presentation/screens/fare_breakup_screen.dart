@@ -1,26 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:quicoo_driver_app/core/constants/app_styles.dart';
 import 'package:quicoo_driver_app/features/bookRide/models/vehicle.dart';
 import 'package:quicoo_driver_app/core/constants/figma_sizer.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/screens/choose_ride_screen.dart';
 
 class FareBreakupScreen extends ConsumerWidget {
   final Map<String, dynamic>? extraData;
 
   const FareBreakupScreen({super.key, this.extraData});
-
-  String _getVehicleAsset(String type) {
-    switch (type.toLowerCase()) {
-      case 'q-comfort':
-        return 'assets/images/q_comfort.png';
-      case 'q-xl':
-        return 'assets/images/q_xl.png';
-      case 'q-lux':
-        return 'assets/images/q_lux.png';
-      default:
-        return 'assets/images/q_comfort.png';
-    }
-  }
 
   String _formatAmount(dynamic amount) {
     if (amount == null) return '\$0.00';
@@ -71,39 +60,77 @@ class FareBreakupScreen extends ConsumerWidget {
                 children: <Widget>[
                   SizedBox(height: FigmaSizer.h(8)),
 
-                  // 🔹 Car + Title
                   Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Image.asset(
-                        _getVehicleAsset(vehicle?.vehicleType ?? 'q-comfort'),
-                        height: FigmaSizer.h(80),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        "${vehicle?.vehicleType ?? 'Q-Comfort'}   |   👤${vehicle?.maxPassengers ?? 4}",
-                        style: TextStyle(
-                          fontFamily: "SF Pro Display",
-                          fontWeight: FontWeight.w600,
-                          fontSize: FigmaSizer.w(16),
+                      Center(
+                        child: Image.asset(
+                          _getVehicleAsset(vehicle!.vehicleType),
+                          height: 150,
+                          fit: BoxFit.contain,
                         ),
+                      ),
+                      // Inside your widget:
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            "${vehicle!.vehicleType}   |   ",
+                            style: TextStyle(
+                              fontFamily: 'SF UI Display',
+                              fontWeight: FontWeight.w600,
+                              fontStyle: FontStyle.normal,
+                              fontSize: 20,
+                              color: Colors.black,
+                            ),
+                          ),
+                          SvgPicture.asset(
+                            'assets/svg/forMe.svg', // Path to your custom SVG
+                            width: 10,
+                            height: 10, // Adjust size as needed
+                          ),
+                          SizedBox(
+                            width: 4,
+                          ), // small spacing between icon and number
+                          Text(
+                            "${vehicle!.maxPassengers}",
+                            style: TextStyle(
+                              fontFamily: 'SF UI Display',
+                              fontWeight: FontWeight.w600,
+                              fontStyle: FontStyle.normal,
+                              fontSize: 20,
+                              height: 1.4,
+                              letterSpacing: 0,
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      Text(
+                        vehicle!.vehicleDesc.isEmpty
+                            ? 'Everyday simple rides'
+                            : vehicle.vehicleDesc,
+                        style: AppStyles.bodyText2,
                       ),
                     ],
                   ),
 
                   const SizedBox(height: 20),
 
-                  // 🔹 Base fare details
+                  // 🔹 Base fare details (only as per Figma image)
                   _fareRow(
-                    "Base Fare",
+                    "Fare",
                     _formatAmount(fareBreakdown?['baseCharges']?['baseFare']),
                   ),
                   _fareRow(
                     "Time Rate",
-                    "\$${fareBreakdown?['usageCharges']?['timeRate']?.toStringAsFixed(2) ?? '0.00'}/min",
+                    fareBreakdown?['fareRules']?['timeRatePerMin'] != null
+                        ? "\$${fareBreakdown?['fareRules']?['timeRatePerMin'].toStringAsFixed(2)}/ min"
+                        : "--",
                   ),
                   _fareRow(
-                    "Distance Rate",
-                    "\$${fareBreakdown?['usageCharges']?['distanceRate']?.toStringAsFixed(2) ?? '0.00'}/km",
+                    "Minimum Fare",
+                    _formatAmount(fareBreakdown?['baseCharges']?['minFare']),
                   ),
                   _fareRow(
                     "Service Fee",
@@ -112,36 +139,57 @@ class FareBreakupScreen extends ConsumerWidget {
                     ),
                   ),
                   _fareRow(
-                    "Government Levy",
+                    "Government Transport Levy",
                     _formatAmount(fareBreakdown?['taxes']?['govtLevy']),
                   ),
-                  if (fareBreakdown?['usageCharges']?['fuelSurcharge'] != null)
-                    _fareRow(
-                      "Fuel Surcharge",
-                      _formatAmount(
-                        fareBreakdown?['usageCharges']?['fuelSurcharge'],
-                      ),
-                    ),
-
+                  _fareRow(
+                    "Fuel Surcharge",
+                    fareBreakdown?['fareRules']?['fuelRatePerKm'] != null
+                        ? "\$${fareBreakdown?['fareRules']?['fuelRatePerKm'].toStringAsFixed(2)}/ km"
+                        : "--",
+                  ),
+                  _fareRow(
+                    "Distance Rate",
+                    fareBreakdown?['usageCharges']?['distanceRate'] != null
+                        ? "\$${fareBreakdown?['usageCharges']?['distanceRate'].toStringAsFixed(2)}/ km"
+                        : "--",
+                  ),
                   SizedBox(height: FigmaSizer.h(8)),
 
-                  // 🔹 Distance Rate Table
-                  _tableRow(
-                    ["< 7 km:", "7 - 20 km:", "> 20 km:"],
-                    ["\$0.91/km", "\$0.75/km", "\$0.65/km"],
-                  ),
+                  // 🔹 Distance Rate Table (from slabs, as per image)
+                  if (fareBreakdown?['distanceRateSlabs'] != null)
+                    _tableRow(
+                      fareBreakdown['distanceRateSlabs']
+                          .map<String>((slab) => slab['range'] as String)
+                          .toList(),
+                      fareBreakdown['distanceRateSlabs']
+                          .map<String>(
+                            (slab) => "\$${slab['rate'].toString()}/km",
+                          )
+                          .toList(),
+                    ),
 
                   SizedBox(height: FigmaSizer.h(16)),
 
-                  // 🔹 Waiting Fee
+                  // 🔹 Waiting Fee (as per image)
                   _fareRow("Waiting fee", "nil"),
 
                   const SizedBox(height: 8),
 
-                  _tableRow(
-                    ["wait < 5 min", "wait > 5min", "Max wait fee"],
-                    ["nil", "\$0.60/ min", "\$9"],
-                  ),
+                  // Waiting fee table (from fareRules, as per image)
+                  if (fareBreakdown?['fareRules'] != null)
+                    _tableRow(
+                      [
+                        "wait < ${fareBreakdown['fareRules']['waitingFreeMins']} min",
+                        "wait > ${fareBreakdown['fareRules']['waitingFreeMins']} min",
+                        "Max wait fee",
+                      ],
+                      [
+                        "nil",
+                        "\$${fareBreakdown['fareRules']['waitingRatePerMin']}/ min",
+                        "\$${fareBreakdown['fareRules']['maxWaitingFee']}",
+                      ],
+                    ),
 
                   const SizedBox(height: 20),
 
@@ -178,18 +226,27 @@ class FareBreakupScreen extends ConsumerWidget {
           Text(
             label,
             style: TextStyle(
-              fontFamily: "SF Pro Display",
-              fontSize: FigmaSizer.w(15),
-              color: Colors.black87,
+              fontFamily: 'SF UI Display', // Font family
+              fontWeight: FontWeight.w500, // Weight 500
+              fontStyle:
+                  FontStyle.normal, // Medium in CSS maps to normal in Flutter
+              fontSize: 14, // Font size
+              height: 1.0, // Line-height 100%
+              letterSpacing: 0, // Letter spacing
+              color: Color(0xFF4D4D4D), // Hex color #4d4d4d
             ),
           ),
           Text(
             value,
             style: TextStyle(
-              fontFamily: "SF Pro Display",
-              fontWeight: FontWeight.w600,
-              fontSize: FigmaSizer.w(15),
-              color: Colors.black,
+              fontFamily: 'SF UI Display', // Font family
+              fontWeight: FontWeight.w500, // Weight 500
+              fontStyle:
+                  FontStyle.normal, // Medium in CSS maps to normal in Flutter
+              fontSize: 14, // Font size
+              height: 1.0, // Line-height 100%
+              letterSpacing: 0, // Letter spacing
+              color: Color(0xFF4D4D4D), // Hex color #4d4d4d
             ),
           ),
         ],
@@ -254,23 +311,47 @@ class FareBreakupScreen extends ConsumerWidget {
           Text(
             title,
             style: TextStyle(
-              fontFamily: "SF Pro Display",
-              fontWeight: FontWeight.w600,
-              fontSize: FigmaSizer.w(16),
+              fontFamily: 'SF UI Display', // Font family
+              fontWeight: FontWeight.w500, // Weight 500
+              fontStyle:
+                  FontStyle.normal, // Medium in CSS maps to normal in Flutter
+              fontSize: 14, // Font size
+              height: 1.0, // Line-height 100%
+              letterSpacing: 0, // Letter spacing
+              color: Color(0xFF212121), // Hex color #4d4d4d
             ),
           ),
           SizedBox(height: FigmaSizer.h(4)),
           Text(
             desc,
             style: TextStyle(
-              fontFamily: "SF Pro Display",
-              fontSize: FigmaSizer.w(14),
-              color: Colors.black87,
-              height: 1.4,
+              fontFamily: 'SF UI Display', // Font family
+              fontWeight: FontWeight.w500, // Weight 500
+              fontStyle:
+                  FontStyle.normal, // Medium in CSS maps to normal in Flutter
+              fontSize: 14, // Font size
+              height: 1.0, // Line-height 100%
+              letterSpacing: 0, // Letter spacing
+              color: Color(0xFF6A6A6A), // Hex color #4d4d4d
             ),
           ),
         ],
       ),
     );
+  }
+}
+
+String _getVehicleAsset(String type) {
+  switch (type.toLowerCase()) {
+    case 'q-comfort':
+      return 'assets/images/q_comfort.png';
+    case 'q-xl':
+      return 'assets/images/q_xl.png';
+    case 'q-lux':
+      return 'assets/images/q_lux.png';
+    case 'q-bussiness':
+      return 'assets/images/bussiness.png';
+    default:
+      return 'assets/images/q_comfort.png';
   }
 }

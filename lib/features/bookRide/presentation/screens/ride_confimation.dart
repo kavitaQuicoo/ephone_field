@@ -7,11 +7,10 @@ import 'package:quicoo_driver_app/core/constants/static_svg.dart';
 import 'package:quicoo_driver_app/core/navigation/routes.dart';
 import 'package:quicoo_driver_app/core/utils/custum_divider.dart';
 import 'package:quicoo_driver_app/features/bookRide/presentation/screens/choose_ride_screen.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/screens/location_stepper.dart';
 import 'package:quicoo_driver_app/features/bookRide/presentation/services/ride_options_service.dart';
-import 'package:quicoo_driver_app/features/bookRide/presentation/widgets/ride_options_row.dart';
 import 'package:quicoo_driver_app/features/bookRide/provider/ride_options_provider.dart';
 import 'package:quicoo_driver_app/features/bookRide/presentation/widgets/toggle_actionbtn.dart';
-import 'package:quicoo_driver_app/features/bookRide/presentation/widgets/ride_location_list.dart';
 import 'package:quicoo_driver_app/features/bookRide/presentation/widgets/ride_vehicle_details.dart';
 import 'package:quicoo_driver_app/features/bookRide/provider/select_payment_method_provider.dart';
 import 'package:quicoo_driver_app/features/bookRide/provider/select_profile_type_provider.dart';
@@ -34,16 +33,17 @@ class _RideConfirmationScreenState
   String selectedPaymentType = "Personal";
   String selectedRideTime = "Ride Now";
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Stack(
         children: [
-         NbMapWidget(  apiKey: AppConstants.nextBillionKey,
-            onLocationPicked: (latlng) {
-            
-            },),
+          Positioned.fill(
+            child: NbMapWidget(
+              apiKey: AppConstants.nextBillionKey,
+              // onLocationPicked: (latlng) {},
+            ),
+          ),
           // Back Button
           Positioned(
             top: 48,
@@ -57,109 +57,65 @@ class _RideConfirmationScreenState
             ),
           ),
           // Bottom Sheet
-          DraggableScrollableSheet(
-            initialChildSize: 0.60,
-            minChildSize: 0.4,
-            maxChildSize: 0.75,
-            builder: (context, scrollController) =>
-                _buildBottomSheet(scrollController),
-          ),
-        ],
-      ),
-    );
-  }
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Container(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(context).size.height * 0.75,
+              ),
+              decoration: AppStyles.bottomSheetDecoration,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(height: 24),
+                    Text(
+                      'Confirm Ride Details',
+                      textAlign: TextAlign.center,
+                      style: AppStyles.titleLarge,
+                    ),
 
-  Widget _buildBottomSheet(ScrollController scrollController) {
-    return Container(
-      margin: EdgeInsets.zero,
-      padding: EdgeInsets.zero,
-      decoration: AppStyles.bottomSheetDecoration,
-      child: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              controller: scrollController,
-              padding: EdgeInsets.zero,
-              children: [
-                SizedBox(height: 24),
-                Text(
-                  'Confirm Ride Details',
-                  textAlign: TextAlign.center,
-                  style: AppStyles.titleLarge,
+                    const SizedBox(height: 16),
+                    // Full width divider
+                    Container(width: double.infinity, child: CustomDivider()),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        OptionButton(
+                          icon: AppSvgs.forMe,
+                          label: ref.watch(rideOptionsProvider).selectedRiderType,
+                          arrowDirection: OptionArrowDirection.down,
+                          onPressed: () =>
+                              RideOptionsService.showRiderOptions(context, ref),
+                        ),
+                      ],
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: LocationStepper(
+                        locationsState: ref.read(selectedLocationsProvider),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // Full width divider
+                    Container(width: double.infinity, child: CustomDivider()),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: buildVehicleDetails(),
+                    ),
+                    const SizedBox(height: 10),
+                    _buildBottomBar(),
+                  ],
                 ),
-
-                const SizedBox(height: 16),
-                // Full width divider
-                Container(width: double.infinity, child: CustomDivider()),
-                const SizedBox(height: 16),
-                RideOptionsRow(
-                  showFirst: false,
-                  showSecond: true,
-                  onRideTimePressed: () =>
-                      RideOptionsService.showTimeOptions(context, ref),
-                  onRiderTypePressed: () =>
-                      RideOptionsService.showRiderOptions(context, ref),
-                ),
-                SizedBox(height: 12),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: buildLocationsList(),
-                ),
-                const SizedBox(height: 16),
-                // Full width divider
-                Container(width: double.infinity, child: CustomDivider()),
-                const SizedBox(height: 16),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: buildVehicleDetails(),
-                ),
-              ],
+              ),
             ),
           ),
-          _buildBottomBar(),
         ],
       ),
     );
   }
 
-  Widget buildLocationsList() {
-    final locationsState = ref.watch(selectedLocationsProvider);
-
-    final locations = <RideLocation>[];
-    if (locationsState.pickup != null) {
-      locations.add(
-        RideLocation(
-          icon: Icons.circle_outlined,
-          title: locationsState.pickup!.name,
-          subtitle: locationsState.pickup!.address ?? '',
-          distance: locationsState.pickup!.distance ?? '',
-        ),
-      );
-    }
-    for (final stop in locationsState.stops) {
-      locations.add(
-        RideLocation(
-          icon: Icons.circle,
-          title: stop.name,
-          subtitle: stop.address ?? '',
-          distance: stop.distance ?? '',
-        ),
-      );
-    }
-    if (locationsState.destination != null) {
-      locations.add(
-        RideLocation(
-          icon: Icons.location_on,
-          title: locationsState.destination!.name,
-          subtitle: locationsState.destination!.address ?? '',
-          distance: locationsState.destination!.distance ?? '',
-        ),
-      );
-    }
-    return RideLocationList(locations: locations);
-  }
-
-  String getVehicleAsset(String type) {
+  String _getvehicleAsset(String type) {
     switch (type.toLowerCase()) {
       case 'q-comfort':
         return 'assets/images/q_comfort.png';
@@ -167,6 +123,8 @@ class _RideConfirmationScreenState
         return 'assets/images/q_xl.png';
       case 'q-lux':
         return 'assets/images/q_lux.png';
+      case 'q-premium':
+        return 'assets/images/business.png';
       default:
         return 'assets/images/q_comfort.png';
     }
@@ -183,7 +141,7 @@ class _RideConfirmationScreenState
       price: vehicle.estimatedFare != null
           ? "\$${vehicle.estimatedFare.toStringAsFixed(2)}"
           : '',
-      imageAsset: getVehicleAsset(
+      imageAsset: _getvehicleAsset(
         vehicle.vehicleType,
       ), // You can use vehicle type to select image
     );
@@ -250,7 +208,9 @@ class _RideConfirmationScreenState
               ),
               OptionButton2(
                 showDividerRight: true,
-                icon: selectedPayMethod.icon,
+                icon: selectedPayMethod.label == "select payment"
+                    ? null
+                    : selectedPayMethod.icon,
                 label: selectedPayMethod.label,
                 arrowDirection: OptionArrowDirection.down,
                 width: 140,
@@ -280,17 +240,20 @@ class _RideConfirmationScreenState
               ),
             ],
           ),
-
           Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 10),
             child: Consumer(
               builder: (context, ref, _) {
                 final bookRideState = ref.watch(bookRideProvider);
-                final selectedPayMethod = ref.watch(selectPaymentMethodProvider);
+                final selectedPayMethod = ref.watch(
+                  selectPaymentMethodProvider,
+                );
 
-                final isPaymentSelected = selectedPayMethod.label != "select payment";
+                final isPaymentSelected =
+                    selectedPayMethod.label != "select payment";
 
                 return ElevatedButton(
+                  style: AppStyles.primaryButton,
                   onPressed: bookRideState.isLoading || !isPaymentSelected
                       ? null
                       : () async {
@@ -322,7 +285,6 @@ class _RideConfirmationScreenState
                             );
                           }
                         },
-                  style: AppStyles.primaryButton,
                   child: bookRideState.isLoading
                       ? const SizedBox(
                           height: 24,
@@ -334,10 +296,7 @@ class _RideConfirmationScreenState
                             ),
                           ),
                         )
-                      : const Text(
-                          "Confirm & Book",
-                          style: AppStyles.buttonText,
-                        ),
+                      : const Text("Confirm & Book"),
                 );
               },
             ),

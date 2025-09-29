@@ -1,75 +1,17 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 import 'package:geolocator/geolocator.dart';
 import 'package:dio/dio.dart';
 import 'package:quicoo_driver_app/core/constants/app_constants.dart';
+import 'package:quicoo_driver_app/features/bookRide/models/place_suggestion.dart';
 import 'package:quicoo_driver_app/features/bookRide/provider/current_location_provider.dart';
-
-class PlaceSuggestion {
-  final String name;
-  final String address;
-  final String? distance; // Added distance in meter
-  final double? latitude;
-  final double? longitude;
-  final String? placeId;
-  final Map<String, dynamic>? highlights;
-
-  PlaceSuggestion({
-    required this.name,
-    required this.address,
-    required this.distance,
-    this.latitude,
-    this.longitude,
-    this.placeId,
-    this.highlights,
-  });
-}
+import 'package:quicoo_driver_app/features/bookRide/provider/selected_locations_provider.dart';
 
 final currentLocationProvider = StateProvider<Position?>((ref) => null);
 
-// final placeSuggestionProvider = FutureProvider.family<List<PlaceSuggestion>, String>((ref, query) async {
-//   if (query.length < 3) return [];
-
-//   // Static data fallback if API is not working
-//   // Remove/comment this block if API works
-//   if (true) {
-//     // Example static locations
-//     final staticLocations = [
-//       PlaceSuggestion(
-//         name: "Central Park",
-//         address: "Central Park, Melbourne, Victoria, Australia",
-//         distance: '1200',
-//         latitude: -37.8136,
-//         longitude: 144.9631,
-//         placeId: "static-1",
-//         highlights: null,
-//       ),
-//       PlaceSuggestion(
-//         name: "Federation Square",
-//         address: "Federation Square, Melbourne, Victoria, Australia",
-//         distance: "2500",
-//         latitude: -37.8175,
-//         longitude: 144.9671,
-//         placeId: "static-2",
-//         highlights: null,
-//       ),
-//       PlaceSuggestion(
-//         name: "Flinders Street Station",
-//         address: "Flinders St, Melbourne, Victoria, Australia",
-//         distance: "2800",
-//         latitude: -37.8183,
-//         longitude: 144.9671,
-//         placeId: "static-3",
-//         highlights: null,
-//       ),
-//     ];
-//     // Filter by query (case-insensitive)
-//     return staticLocations
-//         .where((loc) => loc.name.toLowerCase().contains(query.toLowerCase()))
-//         .toList();
-//   }
-
-
-// });
 
 
 
@@ -78,11 +20,24 @@ final placeSuggestionProvider = FutureProvider.family<List<PlaceSuggestion>, Str
   if (query.length < 3) return [];
 
   try {
-    // Use location from locationProvider
-    final locationState = ref.watch(locationProvider);
-    final lat = locationState.position?.latitude ?? 23.3039241;
-    final lng = locationState.position?.longitude ?? 77.3925148;
+    // Use pickup location lat/lng if searching for destination, else use current location
+    final selectedLocations = ref.watch(selectedLocationsProvider);
+    double lat;
+    double lng;
 
+    // If searching for pickup, use current location
+    // If searching for destination, use pickup's lat/lng if available
+    if (selectedLocations.pickup != null &&
+        selectedLocations.pickup!.latitude != null &&
+        selectedLocations.pickup!.longitude != null &&
+        query.toLowerCase().contains('destination')) {
+      lat = selectedLocations.pickup!.latitude!;
+      lng = selectedLocations.pickup!.longitude!;
+    } else {
+      final locationState = ref.watch(locationProvider);
+      lat = locationState.position?.latitude ?? 23.3039241;
+      lng = locationState.position?.longitude ?? 77.3925148;
+    }
 
     final dio = Dio();
     final response = await dio.get(
@@ -112,15 +67,16 @@ final placeSuggestionProvider = FutureProvider.family<List<PlaceSuggestion>, Str
             distance: item['distance']?.toString() ?? '',
             latitude: position['lat'] as double?,
             longitude: position['lng'] as double?,
-            placeId: item['id'] as String?,
-            highlights: null,
+          
           );
         }).toList();
       }
     }
   } catch (e) {
+    // Print error for debugging but don't crash
+    print('Error fetching place suggestions: $e');
   }
 
   return []; // Return empty list on any error
 });
-         
+       

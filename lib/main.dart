@@ -17,17 +17,19 @@ import 'injection_container.dart' as ij;
 import 'package:provider/provider.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
 
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  Stripe.publishableKey = 'pk_test_51PcklHIQBHnerF9y1LfmOTTzjwhEPVVIa8xMGMUYg0yhSh0PaUvSIA4yTWXMcV0VMrksgPElSYBDJauOeCcVpaMX00VdGamWHD';
-    await Stripe.instance.applySettings();
+  Stripe.publishableKey =
+      'pk_test_51PcklHIQBHnerF9y1LfmOTTzjwhEPVVIa8xMGMUYg0yhSh0PaUvSIA4yTWXMcV0VMrksgPElSYBDJauOeCcVpaMX00VdGamWHD';
+  await Stripe.instance.applySettings();
 
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
   await ij.init();
   await ij.sl.allReady();
-  
+
   runApp(const ProviderScope(child: MyApp(initialLocation: AppRoutes.splash)));
 }
 
@@ -45,6 +47,7 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   Key appRestartKey = UniqueKey();
+
   void restartApp() {
     setState(() {
       appRestartKey = UniqueKey();
@@ -65,13 +68,10 @@ class _MyAppState extends State<MyApp> {
             create: (_) => UserAppState(ij.sl()),
             lazy: false,
           ),
-         
-         
           StateContainerProvider(
             create: (_) => ExmpleState(ij.sl()),
             lazy: false,
           ),
-         
         ],
         child: MultiBlocProvider(
           providers: [
@@ -84,10 +84,12 @@ class _MyAppState extends State<MyApp> {
                 top: false,
                 bottom: true,
                 child: MaterialApp.router(
+                  key: navigatorKey,
                   theme: AppTheme.lightTheme,
                   routerConfig: AppRouter.router(widget.initialLocation),
                   debugShowCheckedModeBanner: false,
-              ));
+                ),
+              );
             },
           ),
         ),

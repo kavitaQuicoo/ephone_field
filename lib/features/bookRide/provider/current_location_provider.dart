@@ -12,12 +12,15 @@ class LocationState {
   final Position? position;
   final String? locationName;
   final String? locationAddress;
+  final String? locationDistance;
+
 
   const LocationState({
     required this.permissionGranted,
     this.position,
     this.locationName,
     this.locationAddress,
+    this.locationDistance,
   });
 
   LocationState copyWith({
@@ -25,12 +28,14 @@ class LocationState {
     Position? position,
     String? locationName,
     String? locationAddress,
+    String? locationDistance,
   }) {
     return LocationState(
       permissionGranted: permissionGranted ?? this.permissionGranted,
       position: position ?? this.position,
       locationName: locationName ?? this.locationName,
       locationAddress: locationAddress ?? this.locationAddress,
+      locationDistance: locationDistance ?? this.locationDistance,
     );
   }
 }
@@ -48,36 +53,43 @@ final addressFromLatLngProvider = FutureProvider.family<String, LatLng>((
     final url =
         'https://api.nextbillion.io/revgeocode?at=${position.latitude},${position.longitude}&key=${AppConstants.nextBillionKey}';
 
+    print("===url: $url");
+
     final response = await http.get(Uri.parse(url));
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
       if (data['items'] != null && data['items'].isNotEmpty) {
         final place = data['items'][0];
         final address = place['address'] as Map<String, dynamic>?;
+        final distance = place['distance']; // ✅ distance from API
 
         if (address != null) {
-          final locationName = [address['street'], address['neighborhood']]
-              .where((part) => part != null && part.toString().isNotEmpty)
-              .join(', ');
+          // ✅ Short location name
+          final locationName = [
+            if (address['houseNumber'] != null) address['houseNumber'],
+            if (address['street'] != null) address['street'],
+            if (address['neighborhood'] != null) address['neighborhood'],
+          ].where((part) => part != null && part.toString().isNotEmpty).join(', ');
 
-          final fullAddress =
-              [
-                    address['street'],
-                    address['neighborhood'],
-                    address['city'],
-                    address['postalCode'],
-                    address['state'],
-                  ]
-                  .where((part) => part != null && part.toString().isNotEmpty)
-                  .join(', ');
+          // ✅ Full formatted address
+          final fullAddress = [
+            if (address['houseNumber'] != null) address['houseNumber'],
+            if (address['street'] != null) address['street'],
+            if (address['neighborhood'] != null) address['neighborhood'],
+            if (address['city'] != null) address['city'],
+            if (address['postalCode'] != null) address['postalCode'],
+            if (address['state'] != null) address['state'],
+            if (address['countryName'] != null) address['countryName'],
+          ].where((part) => part != null && part.toString().isNotEmpty).join(', ');
 
-          return "$locationName|$fullAddress|${position.latitude},${position.longitude}";
+          return "$locationName|$fullAddress|${position.latitude},${position.longitude}|${distance ?? '0'}";
         }
       }
     }
   } catch (e) {
+    print("Reverse geocode error: $e");
   }
-  return "Unknown|Unknown|${position.latitude},${position.longitude}";
+  return "Unknown|Unknown|${position.latitude},${position.longitude}|0m";
 });
 
 /// ------------------ NOTIFIER ------------------
@@ -89,6 +101,7 @@ class LocationNotifier extends Notifier<LocationState> {
       position: null,
       locationName: null,
       locationAddress: null,
+      locationDistance: null,
     );
   }
 
@@ -122,7 +135,7 @@ class LocationNotifier extends Notifier<LocationState> {
     }
   }
 
-  /// ✅ Get current location and reverse geocode (Australia only)
+  /// ✅ Get current location and reverse geocode
   Future<void> getCurrentLocation() async {
     await requestPermission();
 
@@ -136,42 +149,24 @@ class LocationNotifier extends Notifier<LocationState> {
       debugPrint("Latitude Raw: ${pos.latitude}");
       debugPrint("Longitude Raw: ${pos.longitude}");
 
-      // ✅ Always set latitude negative for Australia
-      double safeLat = pos.latitude.abs() * -1;
-      double safeLng = pos.longitude;
-
-      debugPrint("📍 Safe Pos (AU): $safeLat, $safeLng");
-
-      // ✅ Reverse geocode
+      // Use actual position data without forcing to Australia
       final locationString = await ref.read(
-        addressFromLatLngProvider(LatLng(safeLat, safeLng)).future,
+        addressFromLatLngProvider(LatLng(pos.latitude, pos.longitude)).future,
       );
 
       final parts = locationString.split('|');
       final locationName = parts.isNotEmpty ? parts[0] : null;
       final locationAddress = parts.length > 1 ? parts[1] : null;
+      final locationDistance = parts.length > 4 ? parts[4] : '0';
 
-      // ✅ Save corrected position with all required fields
+      // Save position with all required fields
       state = state.copyWith(
-        position: Position(
-          latitude: safeLat,
-          longitude: safeLng,
-          timestamp: pos.timestamp,
-          accuracy: pos.accuracy,
-          altitude: pos.altitude,
-          altitudeAccuracy: pos.altitudeAccuracy,
-          heading: pos.heading,
-          headingAccuracy: pos.headingAccuracy,
-          speed: pos.speed,
-          speedAccuracy: pos.speedAccuracy,
-          floor: pos.floor,
-          isMocked: pos.isMocked,
-        ),
+        position: pos,
         locationName: locationName,
         locationAddress: locationAddress,
+        locationDistance: locationDistance,
       );
     } catch (e) {
-
       // fallback last known position
       final lastPos = await Geolocator.getLastKnownPosition();
       if (lastPos != null) {
@@ -180,8 +175,8 @@ class LocationNotifier extends Notifier<LocationState> {
     }
   }
 
-  double get latitude => state.position?.latitude ?? 23.3039241;
-  double get longitude => state.position?.longitude ?? 77.3925148;
+  double get latitude => state.position?.latitude ?? 0.0;
+  double get longitude => state.position?.longitude ?? 0.0;
 }
 
 /// ------------------ UI SCREEN ------------------
@@ -221,3 +216,4 @@ class LocationScreen extends ConsumerWidget {
     );
   }
 }
+            

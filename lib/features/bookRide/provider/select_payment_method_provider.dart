@@ -6,7 +6,7 @@ class SelectPaymentMethodState {
   final String method;
 
   const SelectPaymentMethodState({
-    this.icon = "assets/svg/card.svg",
+    this.icon = "assets/svg/visa.svg",
     this.label = "select payment",
     this.method = "",
   });

@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:dotted_border/dotted_border.dart';
+import 'package:quicoo_driver_app/core/constants/app_constants.dart';
 import 'package:quicoo_driver_app/core/constants/app_styles.dart';
 import 'package:quicoo_driver_app/core/navigation/routes.dart';
-import 'package:quicoo_driver_app/core/ui/colors.dart';
 import 'package:quicoo_driver_app/features/bookRide/provider/ride_estimate_provider.dart';
 import 'package:quicoo_driver_app/features/bookRide/provider/selected_vehicle_provider.dart';
 import 'package:quicoo_driver_app/features/bookRide/models/vehicle.dart';
+import 'package:quicoo_driver_app/features/map/nb_mp_widget.dart';
 
 class FareInfoScreen extends ConsumerStatefulWidget {
   final Map<String, dynamic>? extraData;
@@ -70,9 +70,8 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
   void initState() {
     super.initState();
     final List<Vehicle> vehiclesList = widget.extraData?['vehicle'];
-   
+
     vehicles = vehiclesList;
- 
 
     final selectedVehicle = widget.extraData?['selectedVehicle'];
     _currentVehicleIndex = selectedVehicle != null
@@ -169,9 +168,9 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
         children: [
           // 🔹 Background map
           Positioned.fill(
-            child: Image.asset(
-              "assets/bookRide/Basemap.png",
-              fit: BoxFit.cover,
+            child: NbMapWidget(
+              apiKey: AppConstants.nextBillionKey,
+              // onLocationPicked: (latlng) {},
             ),
           ),
 
@@ -180,7 +179,10 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
             alignment: Alignment.bottomCenter,
             child: SingleChildScrollView(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 35, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 35,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xffF1F1F1),
                   borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
@@ -229,7 +231,9 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
                                                       selectedVehicleProvider
                                                           .notifier,
                                                     )
-                                                    .setVehicle(vehicles[index]);
+                                                    .setVehicle(
+                                                      vehicles[index],
+                                                    );
                                                 _updateFareEstimate();
                                               });
                                             }
@@ -244,7 +248,8 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
                                               children: [
                                                 // Inside your widget:
                                                 Row(
-                                                  mainAxisSize: MainAxisSize.min,
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
                                                   children: [
                                                     Text(
                                                       "$vehicleType   |   ",
@@ -256,17 +261,14 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
                                                         fontStyle:
                                                             FontStyle.normal,
                                                         fontSize: 20,
-                                                        color: Colors.black
-                                                     
-                                                    
+                                                        color: Colors.black,
                                                       ),
                                                     ),
                                                     SvgPicture.asset(
                                                       'assets/svg/forMe.svg', // Path to your custom SVG
-                                                      width:
-                                                          10,
-                                                          height: 10, // Adjust size as needed
-                                                     
+                                                      width: 10,
+                                                      height:
+                                                          10, // Adjust size as needed
                                                     ),
                                                     SizedBox(
                                                       width: 4,
@@ -287,7 +289,7 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
                                                     ),
                                                   ],
                                                 ),
-              
+
                                                 Text(
                                                   vehicle.vehicleDesc.isEmpty
                                                       ? 'Everyday simple rides'
@@ -299,15 +301,15 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
                                           },
                                         ),
                                 ),
-              
+
                                 // 🔹 Dashed line only at bottom
                               ],
                             ),
                           ),
-              
+
                           // 🔹 Vehicle Image
                           Positioned(
-                            top: -70,
+                            top: -60,
                             left: 0,
                             right: 0,
                             child: Center(
@@ -320,7 +322,7 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
                               ),
                             ),
                           ),
-              
+
                           // 🔹 Left Arrow
                           Positioned(
                             top: 37,
@@ -344,14 +346,15 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
                               ),
                             ),
                           ),
-              
+
                           // 🔹 Right Arrow
                           Positioned(
                             top: 37,
                             right: -25,
                             child: GestureDetector(
                               onTap: () {
-                                if (_currentVehicleIndex < vehicles.length - 1) {
+                                if (_currentVehicleIndex <
+                                    vehicles.length - 1) {
                                   _onNextVehicle();
                                 }
                               },
@@ -393,7 +396,7 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                "Total Fare",
+                                "Fare",
                                 style: AppStyles.bodyText1.copyWith(
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -409,53 +412,54 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
                             ],
                           ),
                           const SizedBox(height: 12),
-              
+
                           CustomPaint(
                             painter: _DashedLinePainter(),
                             child: SizedBox(height: 1, width: double.infinity),
                           ),
                           const SizedBox(height: 12),
-              
-                          // Breakdown rows
+
+                          // Show only API fields
                           if (fareBreakdown != null) ...[
                             _FareRow(
-                              label: 'Base Fare',
+                              label: 'Fare',
                               amount: fareBreakdown['baseCharges']?['baseFare'],
                             ),
                             _FareRow(
-                              label: 'Distance Fare',
+                              label: 'Estimated Tolls',
                               amount:
-                                  fareBreakdown['usageCharges']?['distanceFare'],
+                                  fareBreakdown['usageCharges']?['tollCharges'],
                             ),
                             _FareRow(
-                              label: 'Time Fare',
-                              amount: fareBreakdown['usageCharges']?['timeFare'],
+                              label: 'Platform Fee',
+                              amount:
+                                  fareBreakdown['platformFees']?['bookingFee'],
+                            ),
+                            _FareRow(
+                              label: 'Govt Levy',
+                              amount: fareBreakdown['taxes']?['govtLevy'],
                             ),
                             _FareRow(
                               label: 'Fuel Surcharge',
                               amount:
                                   fareBreakdown['usageCharges']?['fuelSurcharge'],
                             ),
-                            if (fareBreakdown['surge']?['surgeCharge'] != null)
+                            _FareRow(
+                              label: 'Trip Handling Fee',
+                              amount:
+                                  fareBreakdown['platformFees']?['handlingFee'],
+                            ),
+                            // GST only if present and > 0
+                            if (fareBreakdown['taxes']?['gstAmount'] != null &&
+                                fareBreakdown['taxes']?['gstAmount'] > 0)
                               _FareRow(
-                                label:
-                                    'Surge (${fareBreakdown['surge']?['surgeMultiplier']}x)',
-                                amount: fareBreakdown['surge']?['surgeCharge'],
+                                label: 'GST',
+                                amount: fareBreakdown['taxes']?['gstAmount'],
                               ),
-                            Divider(color: Colors.grey.shade300, height: 24),
-                            _FareRow(
-                              label: 'Subtotal',
-                              amount: fareBreakdown['taxes']?['gstBase'],
-                              isBold: true,
-                            ),
-                            _FareRow(
-                              label: 'GST',
-                              amount: fareBreakdown['taxes']?['gstAmount'],
-                            ),
                           ],
-              
+
                           Divider(color: Colors.grey.shade300, height: 24),
-              
+
                           // Learn more link
                           GestureDetector(
                             onTap: () {
@@ -464,11 +468,12 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
                               );
                               if (fareEstimateState.data != null) {
                                 context.push(
-                                  AppRoutes.fareBreakUpScreen.withLeadingSlash(),
+                                  AppRoutes.fareBreakUpScreen
+                                      .withLeadingSlash(),
                                   extra: {
                                     'vehicle': vehicles[_currentVehicleIndex],
-                                    'fareBreakdown':
-                                        fareEstimateState.data?['fareBreakdown'],
+                                    'fareBreakdown': fareEstimateState
+                                        .data?['fareBreakdown'],
                                   },
                                 );
                               }
@@ -485,7 +490,7 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
                                   ),
                                 ),
                                 SizedBox(width: 6),
-              
+
                                 SvgPicture.asset(
                                   'assets/svg/fareinfo.svg', // Path to your custom SVG
                                   width: 20, // Adjust size as needed
@@ -497,18 +502,40 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
                         ],
                       ),
                     ),
-              
+
                     const SizedBox(height: 20),
-              
+
                     // 🔹 Done Button
                     SafeArea(
                       child: SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
                           onPressed: () {
+                            final updatedVehicle = Vehicle(
+                              vehicleGuid:
+                                  vehicles[_currentVehicleIndex].vehicleGuid ??
+                                  '',
+                              vehicleType:
+                                  vehicles[_currentVehicleIndex].vehicleType ??
+                                  '',
+                              vehicleDesc:
+                                  '${fareEstimateState.data?['estimatedDuration'] ?? ''}',
+                              maxPassengers:
+                                  vehicles[_currentVehicleIndex].maxPassengers,
+                              baseFare:
+                                  fareBreakdown['baseCharges']?['baseFare'] ??
+                                  0.0,
+                              driversCount: 1,
+                              estimatedFare:
+                                  fareBreakdown?['summary']?['totalFare'] ??
+                                  0.0,
+                            );
+
+                            // Update state
                             ref
                                 .read(selectedVehicleProvider.notifier)
-                                .setVehicle(vehicles[_currentVehicleIndex]);
+                                .setVehicle(updatedVehicle);
+
                             ref
                                 .read(selectedEstimateGuidProvider.notifier)
                                 .setEstimateGuid(
@@ -518,21 +545,9 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
                               AppRoutes.rideConfirmScreen.withLeadingSlash(),
                             );
                           },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.black,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                          ),
-                          child: const Text(
-                            "Done",
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 16,
-                              color: Colors.limeAccent,
-                            ),
-                          ),
+                          style: AppStyles.primaryButton,
+
+                          child: Text("Done"),
                         ),
                       ),
                     ),

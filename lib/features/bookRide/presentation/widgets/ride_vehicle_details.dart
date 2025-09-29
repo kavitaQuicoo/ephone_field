@@ -24,16 +24,31 @@ class RideVehicleDetails extends StatelessWidget {
         Image.asset(imageAsset, height: 50, width: 60),
         const SizedBox(width: 12),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(vehicleType, style: AppStyles.bodyText1),
-              Text(distance, style: AppStyles.bodyText2),
-            ],
+          child: Text(
+            vehicleType,
+            style: const TextStyle(
+              fontFamily: 'SF UI Display',
+              fontWeight: FontWeight.w600, // SemiBold = 600
+              fontStyle: FontStyle.normal, // Semibold ke liye normal rakhenge
+              fontSize: 14,
+              height: 1.0, // line-height: 100%
+              letterSpacing: 0.0,
+              color: Color(0xFF212121),
+            ),
           ),
         ),
-        Text(price, style: AppStyles.heading2),
-     
+        Text(
+          price,
+          style: const TextStyle(
+            fontFamily: 'SF UI Display',
+            fontWeight: FontWeight.w700, // Bold (700)
+            fontStyle: FontStyle.normal, // Bold ke liye normal rakhna hota hai
+            fontSize: 18,
+            height: 1.0, // 100% line-height
+            letterSpacing: 0.0,
+            color: Color(0xFF212121),
+          ),
+        ),
       ],
     );
   }

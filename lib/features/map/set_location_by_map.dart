@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:geolocator/geolocator.dart';
-import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:quicoo_driver_app/core/constants/app_styles.dart';
 import 'package:quicoo_driver_app/core/utils/custum_divider.dart';
-import 'package:quicoo_driver_app/features/bookRide/provider/place_suggestion_provider.dart';
+import 'package:quicoo_driver_app/features/bookRide/models/place_suggestion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:quicoo_driver_app/features/bookRide/provider/current_location_provider.dart';
 
 class SetLocationBYMapWidget extends StatefulWidget {
   final String apiKey;
   final Function(PlaceSuggestion) onLocationPicked;
+  final VoidCallback onCancel;
 
   const SetLocationBYMapWidget({
     super.key,
     required this.apiKey,
     required this.onLocationPicked,
+    required this.onCancel,
   });
 
   @override
@@ -29,33 +29,11 @@ class _SetLocationBYMapWidgetState extends State<SetLocationBYMapWidget> {
   LatLng? _pickedLocation;
   late final MapController _mapController = MapController();
 
-  bool _showNorthUp = true;
-  bool _secureMode = false;
   String? _locationName;
   String? _locationAddress;
+  String? _locationDistance;
 
-  void _toggleCompass() {
-    setState(() {
-      _showNorthUp = !_showNorthUp;
-      _mapController.rotate(_showNorthUp ? 0 : 90); // 90 is just for demo
-    });
-  }
 
-  void _toggleSecurity() {
-    setState(() {
-      _secureMode = !_secureMode;
-      // Example: show a dialog or overlay for security mode
-      if (_secureMode) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Security mode enabled')));
-      } else {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Security mode disabled')));
-      }
-    });
-  }
 
   @override
   void initState() {
@@ -94,11 +72,13 @@ class _SetLocationBYMapWidgetState extends State<SetLocationBYMapWidget> {
       setState(() {
         _locationName = parts.isNotEmpty ? parts[0] : "Selected Location";
         _locationAddress = parts.length > 1 ? parts[1] : "";
+        _locationDistance = parts.length > 4 ? parts[4] : "0";
       });
     } catch (_) {
       setState(() {
         _locationName = "Selected Location";
         _locationAddress = "";
+        _locationDistance = "0";
       });
     }
   }
@@ -126,7 +106,7 @@ class _SetLocationBYMapWidgetState extends State<SetLocationBYMapWidget> {
                   mapController: _mapController,
                   options: MapOptions(
                     initialCenter: _pickedLocation ?? _currentLocation!,
-                    initialZoom: 15,
+                    // initialZoom: 15,
                     onTap: (tapPos, latlng) {
                       _onLocationPicked(latlng);
                     },
@@ -134,30 +114,11 @@ class _SetLocationBYMapWidgetState extends State<SetLocationBYMapWidget> {
                   children: [
                     TileLayer(
                       urlTemplate:
-                          "https://api.nextbillion.io/maps/light/256/15/29577/20105@2x.png?key=${widget.apiKey}",
-                      minZoom: 0,
-                      maxZoom: 20,
+                          'https://api.nextbillion.io/maps/light/256/{z}/{x}/{y}@2x.png?key=${widget.apiKey}',
                     ),
                   ],
                 ),
-          // Back Button (top left, circular)
-          // Positioned(
-          //   top: 48,
-          //   left: 16,
-          //   child: CircleAvatar(
-          //     backgroundColor: Colors.white,
-          //     radius: 28,
-          //     child: IconButton(
-          //       icon: const Icon(
-          //         Icons.arrow_back,
-          //         color: Colors.black,
-          //         size: 32,
-          //       ),
-          //       onPressed: () => Navigator.of(context).pop(),
-          //     ),
-          //   ),
-          // ),
-          // Marker fixed at center
+
           Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -165,7 +126,19 @@ class _SetLocationBYMapWidgetState extends State<SetLocationBYMapWidget> {
                 Stack(
                   alignment: Alignment.center,
                   children: [
-                    Icon(Icons.location_pin, color: Colors.black, size: 44),
+                    Container(
+                      width: 60,
+                      height: 60,
+                      decoration: BoxDecoration(
+                        color: Colors.blue.withOpacity(0.3),
+                        shape: BoxShape.circle,
+                      ),
+                      child: SvgPicture.asset(
+                        'assets/svg/current_location.svg',
+                        width: 40,
+                        height: 40,
+                      ),
+                    ),
                     Positioned(
                       top: 8,
                       child: Container(
@@ -321,9 +294,7 @@ class _SetLocationBYMapWidgetState extends State<SetLocationBYMapWidget> {
                             color: Colors.black,
                             size: 26,
                           ),
-                          onPressed: () {
-                            // TODO: Implement search
-                          },
+                          onPressed: widget.onCancel,
                         ),
                       ],
                     ),
@@ -334,42 +305,23 @@ class _SetLocationBYMapWidgetState extends State<SetLocationBYMapWidget> {
                     child: SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.black,
-                          foregroundColor: Color(0xFFB6FF00),
-                          padding: const EdgeInsets.symmetric(vertical: 18),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          elevation: 0,
-                        ),
+                        style: AppStyles.primaryButton,
+
                         onPressed: () {
                           if (_pickedLocation != null) {
                             final pickedPlace = PlaceSuggestion(
                               name: _locationName ?? "Selected Location",
                               address: _locationAddress ?? "",
-                              distance: "0",
+                              distance: _locationDistance,
                               latitude: _pickedLocation!.latitude,
                               longitude: _pickedLocation!.longitude,
-                              placeId: "manual-pick",
-                              highlights: null,
+                              // placeId: "manual-pick",
+                              // highlights: null,
                             );
                             widget.onLocationPicked(pickedPlace);
                           }
                         },
-                        child: const Text(
-                          "Confirm Destination",
-                          style: TextStyle(
-                            fontFamily: 'SF UI Display',
-                            fontWeight: FontWeight.w600,
-                            fontStyle: FontStyle.normal,
-                            fontSize: 19,
-                            height: 1.4,
-                            letterSpacing: 0.0,
-                            color: Color(0xFFBFFA39),
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
+                        child: const Text("Confirm Destination"),
                       ),
                     ),
                   ),

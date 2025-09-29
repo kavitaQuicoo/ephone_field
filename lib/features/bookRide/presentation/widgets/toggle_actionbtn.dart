@@ -81,7 +81,6 @@ class OptionButton extends StatelessWidget {
   }
 }
 
-
 class OptionButton2 extends StatelessWidget {
   final String? icon;
   final String label;
@@ -108,7 +107,6 @@ class OptionButton2 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-   
     final Color textColor = const Color.fromARGB(255, 74, 58, 58);
 
     IconData? arrowIcon;
@@ -131,6 +129,8 @@ class OptionButton2 extends StatelessWidget {
           borderRadius: BorderRadius.circular(32),
         ),
         child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (showDividerLeft)
               Container(
@@ -149,28 +149,32 @@ class OptionButton2 extends StatelessWidget {
                       borderRadius: BorderRadius.circular(22),
                     ),
                     side: BorderSide.none,
+                    alignment: Alignment.center, // Ensure button content is centered
                   ),
                   onPressed: onPressed,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (icon != null) ...[
-                        const SizedBox(width: 4),
-                        SvgPicture.asset(
-                          icon!,
-                          width: 14,
-                          height: 14,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (icon != null)
+                          SvgPicture.asset(
+                            icon!,
+                            width: 14,
+                            height: 14,
+                          ),
+                        if (icon != null) const SizedBox(width: 6),
+                        // Remove Expanded to prevent text from taking all available space
+                        Text(
+                          label,
+                          style: AppStyles.iconTextStyle,
+                          textAlign: TextAlign.center,
                         ),
+                        if (arrowIcon != null) const SizedBox(width: 4),
+                        if (arrowIcon != null)
+                          Icon(arrowIcon, size: 14, color: textColor),
                       ],
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(label, style: AppStyles.iconTextStyle),
-                      ),
-                      if (arrowIcon != null) ...[
-                        const SizedBox(width: 4),
-                        Icon(arrowIcon, size: 14, color: textColor),
-                      ],
-                    ],
+                    ),
                   ),
                 ),
               ),

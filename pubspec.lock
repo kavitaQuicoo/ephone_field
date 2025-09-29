@@ -17,6 +17,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.7.0"
+  animated_confirm_dialog:
+    dependency: "direct main"
+    description:
+      name: animated_confirm_dialog
+      sha256: a0ef07040b7a3aa935cef9d63622fed6e73356c275ad7ac47ba4059bd7c2d37d
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.2"
   archive:
     dependency: transitive
     description:
@@ -1242,6 +1250,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.5.0"
+  retry:
+    dependency: "direct main"
+    description:
+      name: retry
+      sha256: "822e118d5b3aafed083109c72d5f484c6dc66707885e07c0fbcb8b986bba7efc"
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.1.2"
   rive:
     dependency: "direct main"
     description:
@@ -1351,6 +1367,14 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  smart_stepper:
+    dependency: "direct main"
+    description:
+      name: smart_stepper
+      sha256: "04aaf91b8067332bb66908d91e78e0189b4396722064d05f7c01bbd620c4835f"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.0.7"
   source_gen:
     dependency: transitive
     description:
@@ -1399,6 +1423,22 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.0"
+  step_progress:
+    dependency: "direct main"
+    description:
+      name: step_progress
+      sha256: d4f3fe5a6d79b21adc6397defdfce5997ed5144b275c45dd2c13247d9c1a7a0b
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.7.0"
+  stepper_list_view:
+    dependency: "direct main"
+    description:
+      name: stepper_list_view
+      sha256: "2eeb592d6116bfcc7dc96a465a82376c821907367a7528b8b3caf50220fd8a19"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.0.2"
   stream_channel:
     dependency: transitive
     description:

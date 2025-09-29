@@ -20,7 +20,7 @@ class AppStyles {
     fontSize: FigmaSizer.w(16),
     fontWeight: FontWeight.w500,
     color: textLight,
-    overflow: TextOverflow.ellipsis
+    overflow: TextOverflow.ellipsis,
   );
   static TextStyle hintStyle = TextStyle(
     fontFamily: "SF UI Display",
@@ -30,8 +30,8 @@ class AppStyles {
   );
   static TextStyle iconTextStyle = TextStyle(
     fontFamily: "SF UI Display",
-    fontSize: FigmaSizer.w(14),
-    fontWeight: FontWeight.w500,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
     color: primary,
   );
   static const TextStyle heading1 = TextStyle(
@@ -98,9 +98,17 @@ class AppStyles {
       );
 
   // Container Styles
-  static BoxDecoration bottomSheetDecoration = const BoxDecoration(
+  static BoxDecoration bottomSheetDecoration = BoxDecoration(
     color: Colors.white,
-    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+    boxShadow: [
+      BoxShadow(
+        color: Colors.black.withOpacity(0.2), // shadow color
+        offset: const Offset(0, -3), // negative Y for top shadow
+        blurRadius: 10, // soft blur
+        spreadRadius: 1,
+      ),
+    ],
   );
 
   static BoxDecoration chipDecoration = BoxDecoration(
@@ -114,11 +122,33 @@ class AppStyles {
   );
 
   // Button Styles
-  static ButtonStyle primaryButton = ElevatedButton.styleFrom(
-    backgroundColor: primary,
-    foregroundColor: accent,
-    minimumSize: const Size(double.infinity, 50),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  static ButtonStyle primaryButton = ButtonStyle(
+    textStyle: MaterialStateProperty.all(
+      const TextStyle(
+        fontFamily: 'SF UI Display',
+        fontWeight: FontWeight.w600,
+        fontSize: 19,
+        height: 1.4,
+        letterSpacing: 0,
+      ),
+    ),
+
+    backgroundColor: MaterialStateProperty.resolveWith<Color>((states) {
+      if (states.contains(MaterialState.disabled)) {
+        return primary.withOpacity(0.5); // 👈 Disabled background
+      }
+      return primary; // Normal background
+    }),
+    foregroundColor: MaterialStateProperty.resolveWith<Color>((states) {
+      if (states.contains(MaterialState.disabled)) {
+        return Colors.black; // 👈 Disabled text color
+      }
+      return Color(0xFFBFFA39); // Normal text color
+    }),
+    minimumSize: MaterialStateProperty.all(const Size(double.infinity, 50)),
+    shape: MaterialStateProperty.all(
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
   );
 
   // Shadow

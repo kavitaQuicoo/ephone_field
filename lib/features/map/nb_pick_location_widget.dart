@@ -64,19 +64,23 @@ class _NbPickLocationWidgetState extends State<NbPickLocationWidget> {
     await container.read(locationProvider.notifier).getCurrentLocation();
     final locState = container.read(locationProvider);
     if (locState.position != null) {
-
       setState(() {
-        _currentLocation = LatLng(locState.position!.latitude, locState.position!.longitude);
+        _currentLocation = LatLng(
+          locState.position!.latitude,
+          locState.position!.longitude,
+        );
       });
-     
-      _fetchLocationName( _currentLocation!);
+
+      _fetchLocationName(_currentLocation!);
     }
   }
 
   Future<void> _fetchLocationName(LatLng latLng) async {
     try {
       final container = ProviderScope.containerOf(context, listen: false);
-      final locationString = await container.read(addressFromLatLngProvider(latLng).future);
+      final locationString = await container.read(
+        addressFromLatLngProvider(latLng).future,
+      );
       final parts = locationString.split('|');
       setState(() {
         _locationName = parts.isNotEmpty ? parts[0] : "Selected Location";
@@ -97,6 +101,11 @@ class _NbPickLocationWidgetState extends State<NbPickLocationWidget> {
     _mapController.move(latLng, _mapController.camera.zoom);
   }
 
+  void _safeMapMove(LatLng center, double zoom) {
+    if (!mounted) return;
+    _mapController.move(center, zoom);
+  }
+
   @override
   Widget build(BuildContext context) {
     final mapHeight = MediaQuery.of(context).size.height;
@@ -111,7 +120,6 @@ class _NbPickLocationWidgetState extends State<NbPickLocationWidget> {
                 mapController: _mapController,
                 options: MapOptions(
                   initialCenter: _pickedLocation ?? _currentLocation!,
-                  initialZoom: 15,
                   onTap: (tapPos, latlng) {
                     _onLocationPicked(latlng);
                   },
@@ -119,11 +127,9 @@ class _NbPickLocationWidgetState extends State<NbPickLocationWidget> {
                 children: [
                   TileLayer(
                     urlTemplate:
-                        "https://api.nextbillion.io/maps/light/256/15/29577/20105@2x.png?key=${widget.apiKey}",
-                 
-                    minZoom: 0,
-                    maxZoom: 20,
+                        'https://api.nextbillion.io/maps/light/256/{z}/{x}/{y}@2x.png?key=${widget.apiKey}',
                   ),
+
                   // Remove MarkerLayer, use only the Positioned marker
                 ],
               ),
@@ -136,7 +142,19 @@ class _NbPickLocationWidgetState extends State<NbPickLocationWidget> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Icon(Icons.location_pin, color: Colors.red),
+              Container(
+                width: 60,
+                height: 60,
+                decoration: BoxDecoration(
+                  color: Colors.blue.withOpacity(0.3),
+                  shape: BoxShape.circle,
+                ),
+                child: SvgPicture.asset(
+                  'assets/svg/current_location.svg',
+                  width: 40,
+                  height: 40,
+                ),
+              ),
               const SizedBox(height: 2),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -169,10 +187,14 @@ class _NbPickLocationWidgetState extends State<NbPickLocationWidget> {
         Positioned(
           top: 280,
           right: 18,
-          child: SvgPicture.asset(
-            'assets/svg/location_camera.svg',
-            width: 28,
-            height: 28,
+          child: InkWell(
+            onTap: () => _safeMapMove(_currentLocation!, 13),
+
+            child: SvgPicture.asset(
+              'assets/svg/location_camera.svg',
+              width: 28,
+              height: 28,
+            ),
           ),
         ),
         // Security Icon (below compass)
@@ -208,11 +230,10 @@ class _NbPickLocationWidgetState extends State<NbPickLocationWidget> {
               shape: BoxShape.circle,
             ),
             padding: const EdgeInsets.all(8),
-            child: Icon(Icons.zoom_out,  color: Color(0xFFB6FF00), size: 28),
+            child: Icon(Icons.zoom_out, color: Color(0xFFB6FF00), size: 28),
           ),
         ),
       ],
     );
   }
 }
-                 

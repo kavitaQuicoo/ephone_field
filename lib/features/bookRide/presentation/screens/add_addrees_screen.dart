@@ -4,6 +4,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:quicoo_driver_app/core/constants/app_styles.dart';
 import 'package:quicoo_driver_app/core/constants/static_svg.dart';
+import 'package:quicoo_driver_app/features/bookRide/models/place_suggestion.dart';
 import 'package:quicoo_driver_app/features/bookRide/provider/place_suggestion_provider.dart';
 import 'package:sizer/sizer.dart';
 

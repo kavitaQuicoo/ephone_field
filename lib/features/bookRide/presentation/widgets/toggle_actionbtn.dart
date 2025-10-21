@@ -43,7 +43,7 @@ class OptionButton extends StatelessWidget {
 
     return IntrinsicWidth(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 2),
         child: SizedBox(
           height: height,
           child: OutlinedButton(
@@ -60,12 +60,7 @@ class OptionButton extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                SvgPicture.asset(
-                  icon,
-                  width: 14,
-                  height: 14,
-                  color: textColor,
-                ),
+                SvgPicture.asset(icon, width: 14, height: 14, color: textColor),
                 const SizedBox(width: 6),
                 Expanded(child: Text(label, style: AppStyles.iconTextStyle)),
                 if (arrowIcon != null) ...[
@@ -107,6 +102,7 @@ class OptionButton2 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+  
     final Color textColor = const Color.fromARGB(255, 74, 58, 58);
 
     IconData? arrowIcon;
@@ -144,12 +140,16 @@ class OptionButton2 extends StatelessWidget {
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
                     backgroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 8,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(22),
                     ),
                     side: BorderSide.none,
-                    alignment: Alignment.center, // Ensure button content is centered
+                    alignment:
+                        Alignment.center, // Ensure button content is centered
                   ),
                   onPressed: onPressed,
                   child: FittedBox(
@@ -158,11 +158,7 @@ class OptionButton2 extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         if (icon != null)
-                          SvgPicture.asset(
-                            icon!,
-                            width: 14,
-                            height: 14,
-                          ),
+                          SvgPicture.asset(icon!, width: 14, height: 14),
                         if (icon != null) const SizedBox(width: 6),
                         // Remove Expanded to prevent text from taking all available space
                         Text(
@@ -191,4 +187,3 @@ class OptionButton2 extends StatelessWidget {
     );
   }
 }
-

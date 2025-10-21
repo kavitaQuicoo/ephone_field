@@ -7,6 +7,8 @@ import 'package:dio/dio.dart';
 import 'package:quicoo_driver_app/core/api/api_service.dart';
 import 'package:quicoo_driver_app/core/navigation/routes.dart';
 import 'package:quicoo_driver_app/features/auth/auth_local_storage_datasource.dart';
+import 'package:quicoo_driver_app/features/bookRide/models/ride_status_modal.dart';
+import 'package:quicoo_driver_app/features/bookRide/provider/ride_status_provider.dart';
 import '../models/booking_respones_modal.dart';
 
 class BookRideState {
@@ -42,7 +44,9 @@ class BookRideState {
 }
 
 class BookRideNotifier extends StateNotifier<BookRideState> {
-  BookRideNotifier() : super(BookRideState());
+  final Ref ref;
+  
+  BookRideNotifier(this.ref) : super(BookRideState());
 
   Future<void> bookRide({
     required String estimateGuid,
@@ -87,10 +91,34 @@ class BookRideNotifier extends StateNotifier<BookRideState> {
           );
           final rideGuid = response.data['data']['rideGuid']?.toString();
           final otp = response.data['data']['otp']?.toString();
+
+          // Create initial ride status data for active ride tracking
+          final initialRideData = RideStatusModel(
+            responseCode: 200,
+            message: "Ride booked successfully",
+            data: RideData(
+              rideGuid: rideGuid ?? '',
+              status: 'Requested', // Initial status
+              otp: otp ?? '',
+              totalFare: 0.0, // Will be updated from polling
+              currency: 'USD',
+              coordinates: [], // Will be populated from selected locations
+              driver: null, // Will be assigned later
+              vehicle: null, // Will be assigned later
+            ),
+          );
+
+          // Store initial ride data in ride status provider for active tracking
+          ref.read(rideStatusProvider.notifier).state = initialRideData;
+          
+          debugPrint("Initial ride data stored with GUID: $rideGuid, Status: Requested");
+
+          // Navigate to finding screen for active ride tracking (isHistory: false)
           context.push(
             AppRoutes.rideFindingScreen.withLeadingSlash(),
-            extra: bookingResponse,
+            extra: rideGuid, // Pass rideGuid directly
           );
+          
           state = BookRideState(
             isLoading: false,
             data: bookingResponse,
@@ -184,6 +212,6 @@ class BookRideNotifier extends StateNotifier<BookRideState> {
 
 final bookRideProvider = StateNotifierProvider<BookRideNotifier, BookRideState>(
   (ref) {
-    return BookRideNotifier();
+    return BookRideNotifier(ref);
   },
 );

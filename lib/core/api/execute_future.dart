@@ -1,6 +1,5 @@
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:quicoo_driver_app/core/ui/colors.dart';
@@ -10,7 +9,14 @@ Future<T?> executeFuture<T extends Object?>({
   required Future<T?> Function() future,
   required BuildContext context,
   bool barrierDismissible = false,
+  bool showLoadingOverlay = true, // Add this parameter
 }) async {
+  // If showLoadingOverlay is false, just execute the future without showing dialog
+  if (!showLoadingOverlay) {
+    return await future();
+  }
+
+  // Otherwise show the loading dialog
   return await showDialog(
     barrierDismissible: barrierDismissible,
     context: context,
@@ -43,6 +49,8 @@ class _ExecuteFutureState extends State<_Content> {
       } else {
         if (mounted) {
           setState(() {});
+          // Don't pop on failure - allow the calling code to handle this
+          // We'll only show the error message
         }
       }
     });

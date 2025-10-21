@@ -1,69 +1,52 @@
-import 'package:quicoo_driver_app/service/shared_prefs_helper.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:quicoo_driver_app/features/auth/auth_local_storage_datasource.dart';
 
 class AuthLocalStorageService implements IAuthLocalStorageService {
-  final SharedPrefsHelper prefsHelper;
+  final GetStorage _storage = GetStorage();
 
-  AuthLocalStorageService(this.prefsHelper);
   static const _accessTokenKey = 'access_token';
+  static const _lastOnboardingScreenKey = 'lastOnboardingScreenKey';
+
+  /// Access Token
 
   @override
-  Future<void> saveAccessToken(String token) =>
-      prefsHelper.setString(_accessTokenKey, token);
+  Future<void> saveAccessToken(String token) async {
+    await _storage.write(_accessTokenKey, token);
+  }
 
   @override
-  String? getAccessToken() => prefsHelper.getString(_accessTokenKey);
+  String? getAccessToken() {
+    return _storage.read<String>(_accessTokenKey);
+  }
 
   @override
-  Future<void> clearToken() => prefsHelper.remove(_accessTokenKey);
+  Future<void> clearToken() async {
+    await _storage.remove(_accessTokenKey);
+  }
 
-  static const _lastOnboardingScreenKey = "lastOnboardingScreenKey";
-
-  @override
-  String? lastOnboardingScreen() =>
-      prefsHelper.getString(_lastOnboardingScreenKey);
-
+  /// Last Onboarding Screen
   @override
   Future<void> saveLastOnboardingScreen(String path) async {
-    prefsHelper.setString(_lastOnboardingScreenKey, path);
+    await _storage.write(_lastOnboardingScreenKey, path);
+  }
+
+  @override
+  String? lastOnboardingScreen() {
+    return _storage.read<String>(_lastOnboardingScreenKey);
   }
 
   @override
   Future<void> clearLastOnboardingScreen() async {
-    prefsHelper.remove(_lastOnboardingScreenKey);
-  }
-
-   static const _lastlastRideStatusUrlKey = "lastRideStatusUrlKey";
-
-  @override
-  String? lastRideStatusUrl() =>
-      prefsHelper.getString(_lastOnboardingScreenKey);
-
-  @override
-  Future<void> savelastRideStatusUrl(String path) async {
-    prefsHelper.setString(_lastlastRideStatusUrlKey, path);
+    await _storage.remove(_lastOnboardingScreenKey);
   }
 
   @override
-  Future<void> clearlastRideStatusUrl() async {
-    prefsHelper.remove(_lastlastRideStatusUrlKey);
-  }
-
-  static const _lastRideGuidKey = 'last_ride_guid';
-
-  @override
-  Future<void> clearLastRideGuid() async {
-    await prefsHelper.remove(_lastRideGuidKey);
+  Future<void> saveSkip(bool value) async {
+    await _storage.write("showSkip", value);
   }
 
   @override
-  String? getLastRideGuid() {
-    return prefsHelper.getString(_lastRideGuidKey);
-  }
-
-  @override
-  Future<void> setLastRideGuid(String rideGuid) async {
-    await prefsHelper.setString(_lastRideGuidKey, rideGuid);
+  bool? getSkip() {
+    return _storage.read<bool>("showSkip");
   }
 }
-

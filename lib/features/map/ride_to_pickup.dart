@@ -2,529 +2,1081 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart' as latNew;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:dio/dio.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:quicoo_driver_app/features/bookRide/provider/ride_status_provider.dart'
-    show rideStatusProvider;
-import 'package:url_launcher/url_launcher.dart';
+import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+import 'package:quicoo_driver_app/core/api/api_service.dart';
 import 'package:quicoo_driver_app/core/constants/app_constants.dart';
-import 'package:quicoo_driver_app/features/bookRide/provider/current_location_provider.dart';
-import 'package:quicoo_driver_app/features/bookRide/provider/selected_locations_provider.dart';
+import 'package:quicoo_driver_app/core/constants/app_styles.dart';
+import 'package:quicoo_driver_app/core/constants/static_svg.dart';
+import 'package:quicoo_driver_app/core/navigation/routes.dart';
+import 'package:quicoo_driver_app/core/utils/vehicle_assets.dart';
+import 'package:quicoo_driver_app/features/auth/auth_local_storage_datasource.dart';
+import 'package:quicoo_driver_app/features/bookRide/models/ride_status_modal.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/widgets/driver_info_card.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/widgets/manage_ride_button.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/widgets/ride_detail_card.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/widgets/ride_vehicle_details.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/widgets/route_steper.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/widgets/share_button.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/widgets/toggle_actionbtn.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/widgets/vehicleDrivercard.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/widgets/vehicle_card.dart';
+import 'package:quicoo_driver_app/features/map/widgets/request_map.dart';
+import 'package:quicoo_driver_app/features/my_activity_screen/models/earning_model.dart';
+import 'package:quicoo_driver_app/service/remote_data/next_billion_api.dart';
 
-class RideToPickupScreen extends ConsumerStatefulWidget {
-  static const String routeName = "RideToPickupScreen";
-  const RideToPickupScreen({super.key});
+class DriverTrackingScreen extends StatefulWidget {
+  final String rideId;
+
+  const DriverTrackingScreen({Key? key, required this.rideId})
+    : super(key: key);
 
   @override
-  ConsumerState<RideToPickupScreen> createState() => _RideToPickupScreenState();
+  _DriverTrackingScreenState createState() => _DriverTrackingScreenState();
 }
 
-class _RideToPickupScreenState extends ConsumerState<RideToPickupScreen> {
-  late final MapController _mapController;
-  final Dio _dio = Dio();
-  Polyline? _routePolyline;
-  bool _routeLoaded = false;
-  double? distanceKm;
-  int? etaMinutes;
-  latNew.LatLng? _lastOrigin;
-  latNew.LatLng? _lastDestination;
-  bool _initialCameraSet = false;
+class _DriverTrackingScreenState extends State<DriverTrackingScreen>
+    with TickerProviderStateMixin {
+  late MapController _mapController;
+  LatLng? _driverLocation;
+  LatLng? _animatedDriverLocation;
+  LatLng? _prevDriverLocation;
 
-  // Define valid zoom range for map
-  static const double _minZoom = 2.0;
-  static const double _maxZoom = 18.0;
-  static const double _defaultZoom = 15.0;
-  // Default safe center if we encounter problems
-  static final latNew.LatLng _defaultCenter = latNew.LatLng(0.0, 0.0);
+  String _rideStatus = 'Requested';
+  String? _driverGuid;
+  RideStatusModel? _rideStatusModel;
+
+  late INextBillionApi nextBillionApi;
+  late AnimationController _driverAnimController;
+  late AnimationController _circleAnimController;
+  double _rideSheetFraction = 0.38;
+
+  Timer? _rideStatusPollingTimer;
+  Timer? _routeUpdateTimer;
+  final Set<String> _visitedWaypoints = {};
+  List<CoordinateInfo> visibleWaypoints = [];
+  double? distance;
+  int eta = 0;
+  int? maxEta;
+
+  Polyline? _routePolyline;
+  List<LatLng> _pickupRoutePoints = [];
+  List<LatLng> _fullRoutePoints = [];
+  bool _hasFitRouteOnce = false;
+
+  VoidCallback? _driverAnimListener;
 
   @override
   void initState() {
     super.initState();
+    nextBillionApi = NextBillionApi();
     _mapController = MapController();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(locationProvider.notifier).getCurrentLocation();
+
+    _driverAnimController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    );
+
+    _circleAnimController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat();
+
+    _startTracking();
+  }
+
+  @override
+  void dispose() {
+    _rideStatusPollingTimer?.cancel();
+    _routeUpdateTimer?.cancel();
+    _driverAnimController.dispose();
+    _circleAnimController.dispose();
+    _mapController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _fetchRideStatus() async {
+    try {
+      final authStorage = GetIt.I<IAuthLocalStorageService>();
+      var token = authStorage.getAccessToken();
+
+      final response = await http.get(
+        Uri.parse(
+          '${APIService.instance.baseUrl}/ride/status/${widget.rideId}',
+        ),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        final rideStatusModel = RideStatusModel.fromJson(data);
+        _rideStatusModel = rideStatusModel;
+
+        setState(() {
+          _rideStatus = rideStatusModel.data?.status ?? "";
+          _driverGuid = rideStatusModel.data?.driver?.userGuid;
+        });
+
+        if (_driverGuid != null && _driverGuid!.isNotEmpty) {
+          _startDriverLocationUpdates();
+        }
+
+        // inside your polling/check function
+        final status = _rideStatus.toLowerCase();
+
+        if (status == 'completed' || status == 'endedearly') {
+          // Stop timers and animations
+          _rideStatusPollingTimer?.cancel();
+          _routeUpdateTimer?.cancel();
+          _driverAnimController.stop();
+          _circleAnimController.stop();
+
+          if (mounted) {
+            context.go(
+              AppRoutes.rideCompletedScreen.withLeadingSlash(),
+              extra: _rideStatusModel,
+            );
+          }
+        } else if (status == 'cancelled' || status == 'canceled') {
+          // Ride cancelled
+          _rideStatusPollingTimer?.cancel();
+          _routeUpdateTimer?.cancel();
+          _driverAnimController.stop();
+          _circleAnimController.stop();
+
+          if (mounted) {
+            // Show Flutter toast
+            Fluttertoast.showToast(
+              msg: "Ride has been cancelled",
+              toastLength: Toast.LENGTH_LONG,
+              gravity: ToastGravity.BOTTOM,
+              backgroundColor: Colors.yellow,
+              textColor: Colors.black,
+              fontSize: 16.0,
+            );
+
+            // Navigate to RideLocaScreen and remove all previous routes
+            context.go(AppRoutes.rideLocationScreen.withLeadingSlash());
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('Error fetching ride status: $e');
+    }
+  }
+
+  Future<void> _startTracking() async {
+    await _fetchRideStatus();
+    if (_driverGuid != null && _driverGuid!.isNotEmpty) {
+      _startDriverLocationUpdates();
+    }
+    _rideStatusPollingTimer = Timer.periodic(
+      const Duration(seconds: 5),
+      (_) => _fetchRideStatus(),
+    );
+  }
+
+  void _startDriverLocationUpdates() {
+    _routeUpdateTimer?.cancel();
+    _routeUpdateTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+      if (mounted && _driverGuid != null && _driverGuid!.isNotEmpty) {
+        _fetchDriverLocation(_driverGuid!);
+      }
     });
   }
 
-  // Safe map move method that validates inputs
-  void _safeMapMove(latNew.LatLng? point, double? zoom) {
-    // Validate point
-    final center = _isValidCoordinate(point)
-        ? point!
-        : _mapController.camera.center;
-
-    // Validate and clamp zoom
-    final validZoom = _validateZoom(zoom ?? _defaultZoom);
-
+  Future<void> _fetchDriverLocation(String driverGuid) async {
     try {
-      _mapController.move(center, validZoom);
+      final response = await http.get(
+        Uri.parse(
+          'https://api.nextbillion.io/skynet/asset/$driverGuid/location/last?key=${AppConstants.nextBillionKey}',
+        ),
+      );
+      print("===response code ${response.body}");
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        final location = data['data']?['location']?['location'];
+
+        if (location != null) {
+          final LatLng newDriverLocation = LatLng(
+            location['lat'] * 1.0,
+            location['lon'] * 1.0,
+          );
+
+          if (_driverLocation == null ||
+              _calculateDistance(_driverLocation!, newDriverLocation) > 1.0) {
+            _animateDriverMovement(
+              _driverLocation ?? newDriverLocation,
+              newDriverLocation,
+            );
+            _driverLocation = newDriverLocation;
+          }
+
+          _animatedDriverLocation ??= newDriverLocation;
+
+          // Fetch routes based on ride status
+          if (_rideStatus.toLowerCase() == 'ongoing') {
+            await _fetchFullRoute();
+          } else {
+            await _fetchPickupRoute();
+          }
+
+          _updateRoutePolylineBasedOnStatus();
+        }
+      }
     } catch (e) {
-      debugPrint("⚠️ Map move error: $e");
-      // Last resort fallback to prevent crash
-      try {
-        _mapController.move(_defaultCenter, _minZoom);
-      } catch (e) {
-        // If all else fails, just log and continue
-        debugPrint("❌ Critical map move error: $e");
-      }
+      debugPrint("Error fetching driver location: $e");
     }
   }
 
-  // Validate and clamp zoom level to valid range
-  double _validateZoom(double zoom) {
-    if (zoom.isNaN || zoom.isInfinite) return _defaultZoom;
-    return zoom.clamp(_minZoom, _maxZoom);
-  }
+  Future<void> _fetchPickupRoute() async {
+    final coordinates = _rideStatusModel?.data?.coordinates;
 
-  Stream<RideData> rideStream() async* {
-    while (true) {
-      final currentLocation = ref.read(locationProvider);
-      final pickup = ref.read(selectedLocationsProvider).pickup;
-
-      if (currentLocation.position != null && pickup != null) {
-        latNew.LatLng driverLatLng = latNew.LatLng(
-          currentLocation.position!.latitude,
-          currentLocation.position!.longitude,
-        );
-
-        yield RideData(
-          driverLocation: driverLatLng,
-          userLocation: latNew.LatLng(pickup.latitude!, pickup.longitude!),
-          destination: latNew.LatLng(pickup.latitude!, pickup.longitude!),
-          rideStatus: "Assigned",
-        );
-      }
-      await Future.delayed(const Duration(seconds: 3));
-    }
-  }
-
-  Future<void> _fetchRoute(
-    latNew.LatLng origin,
-    latNew.LatLng destination,
-  ) async {
-    debugPrint("== _fetchRoute called ==");
-
-    // Validate input coordinates before proceeding
-    if (!_isValidCoordinate(origin) || !_isValidCoordinate(destination)) {
-      debugPrint("❌ Invalid coordinates for route fetch");
+    // Return if driver location or coordinates are null or empty
+    if (_driverLocation == null || coordinates == null || coordinates.isEmpty)
       return;
+
+    final pickup = coordinates.first;
+
+    if (pickup.lng == null) return;
+
+    await _getRouteFromNextBillion(
+      _driverLocation!,
+      LatLng(pickup.lat, pickup.lng),
+      isPickupRoute: true,
+    );
+  }
+
+  Future<void> _fetchFullRoute() async {
+    final coordinates = _rideStatusModel?.data?.coordinates;
+
+    // Check if driver location is null or coordinates has fewer than 2 points
+    if (_driverLocation == null ||
+        coordinates == null ||
+        coordinates.length < 2)
+      return;
+
+    final coords = _rideStatusModel!.data!.coordinates!;
+    final waypoints = coords.length > 2
+        ? coords
+              .sublist(1, coords.length - 1)
+              .map((c) => LatLng(c.lat, c.lng))
+              .toList()
+        : null;
+    final destination = coords.last;
+
+    await _getRouteFromNextBillion(
+      _driverLocation!,
+      LatLng(destination.lat, destination.lng),
+      waypoints: waypoints,
+      isPickupRoute: false,
+    );
+  }
+
+  void _updateRoutePolylineBasedOnStatus() {
+    if (_rideStatus.toLowerCase() == 'ongoing') {
+      if (_fullRoutePoints.isNotEmpty) {
+        _routePolyline = Polyline(
+          points: _fullRoutePoints,
+          strokeWidth: 8,
+          color: Colors.black,
+          borderStrokeWidth: 3,
+          borderColor: Colors.white,
+        );
+      }
+    } else {
+      if (_pickupRoutePoints.isNotEmpty) {
+        _routePolyline = Polyline(
+          points: _pickupRoutePoints,
+          strokeWidth: 8,
+          color: Colors.black,
+          borderStrokeWidth: 3,
+          borderColor: Colors.white,
+        );
+      }
     }
 
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _getRouteFromNextBillion(
+    LatLng from,
+    LatLng to, {
+    List<LatLng>? waypoints,
+    bool isPickupRoute = false,
+  }) async {
     try {
-      // Avoid repeated same requests
-      if (_lastOrigin != null &&
-          _lastDestination != null &&
-          _isCloseToPoint(origin, _lastOrigin!) &&
-          _isCloseToPoint(destination, _lastDestination!)) {
-        return;
+      final unvisitedWaypoints = <LatLng>[];
+
+      if (waypoints != null) {
+        for (final wp in waypoints) {
+          final id = "${wp.latitude}_${wp.longitude}";
+          if (!_visitedWaypoints.contains(id)) {
+            unvisitedWaypoints.add(wp);
+          } else {
+            debugPrint("✅ Skipping visited waypoint $id");
+          }
+        }
       }
 
-      _lastOrigin = origin;
-      _lastDestination = destination;
+      final waypointsStrings = unvisitedWaypoints
+          .map((p) => "${p.latitude},${p.longitude}")
+          .toList();
 
-      // 🔹 Fallback distance & ETA (safe)
-      double fallbackDistanceKm =
-          Geolocator.distanceBetween(
-            origin.latitude,
-            origin.longitude,
-            destination.latitude,
-            destination.longitude,
-          ) /
-          1000;
-      fallbackDistanceKm = fallbackDistanceKm.isFinite && fallbackDistanceKm > 0
-          ? fallbackDistanceKm
-          : 1.0;
-
-      distanceKm = fallbackDistanceKm;
-      etaMinutes = (fallbackDistanceKm * 2).round();
-
-      final response = await _dio.get(
-        "https://api.nextbillion.io/directions/json",
-        queryParameters: {
-          "origin": "${origin.latitude},${origin.longitude}",
-          "destination": "${destination.latitude},${destination.longitude}",
-          "mode": "car",
-          "key": AppConstants.nextBillionKey,
-        },
+      final response = await nextBillionApi.fetchNavigationRoutes(
+        origin: "${from.latitude},${from.longitude}",
+        destination: "${to.latitude},${to.longitude}",
+        waypoints: waypointsStrings,
+        mode: "car",
       );
 
-      print("======response==${response.data}");
+      if (!response.isSuccess || response.data == null) return;
 
-      if (response.statusCode == 200 &&
-          response.data['routes']?.isNotEmpty == true) {
-        final route = response.data['routes'][0];
+      final newPoints = <LatLng>[];
+      for (final route in response.data!.routes ?? []) {
+        final routeDistance = route.distance ?? 0; // distance in meters
+        eta = route.duration != null ? (route.duration! / 60).ceil() : 0;
 
-        // ✅ Safe distance/ETA parse
-        final apiDistance = (route['distance'] as num?)?.toDouble() ?? 0;
-        final apiDuration = (route['duration'] as num?)?.toDouble() ?? 0;
+        // If distance < 100 meters, override ETA to 0
 
-        distanceKm = (apiDistance.isFinite && apiDistance > 0)
-            ? apiDistance / 1000
-            : fallbackDistanceKm;
-        etaMinutes = (apiDuration.isFinite && apiDuration > 0)
-            ? (apiDuration / 60).round()
-            : (distanceKm! * 2).round();
-
-        debugPrint(
-          "✅ API route data - distance: ${distanceKm!.toStringAsFixed(2)} km, ETA: $etaMinutes min",
+        print(
+          "===route distance $routeDistance, duration ${route.duration}, eta $eta minutes",
         );
 
-        // Update provider
-        Future.microtask(() {
-          ref
-              .read(rideInfoProvider.notifier)
-              .updateRide("ongoing", distanceKm, etaMinutes);
+        if (maxEta == null) {
+          maxEta = eta;
+        } else if (eta != null && eta > maxEta!) {
+          maxEta = eta;
+        }
+
+        print("===updated eta: $eta");
+        setState(() {
+          this.eta = eta ?? 0;
         });
 
-        // 🔹 Polyline decode & safety
-        if (route['geometry'] != null) {
-          final points = _decodePolyline(route['geometry']);
-          final validPoints = points
-              .where((p) => p.latitude.isFinite && p.longitude.isFinite)
-              .toList();
-
-          if (validPoints.isNotEmpty) {
-            setState(() {
-              _routePolyline = Polyline(
-                points: validPoints,
-                strokeWidth: 5,
-                color: Colors.black87,
-              );
-              _routeLoaded = true;
-            });
-
-            if (!_initialCameraSet) {
-              _fitMapToRoute(validPoints);
-              _initialCameraSet = true;
-            }
-          } else {
-            debugPrint(
-              "⚠️ Route has no valid polyline points, centering pickup",
-            );
-            _safeMapMove(origin, _defaultZoom);
-          }
-        } else {
-          debugPrint("⚠️ Route geometry missing, centering pickup");
-          _safeMapMove(origin, _defaultZoom);
+        if (route.geometry != null && route.geometry!.isNotEmpty) {
+          newPoints.addAll(decodePolyline6(route.geometry!));
         }
-      } else {
-        debugPrint("⚠️ No routes found, fallback to pickup");
-        _safeMapMove(origin, _defaultZoom);
       }
-    } catch (e) {
-      debugPrint("❌ Route fetch error: $e");
-      _safeMapMove(origin, _defaultZoom);
+
+      if (newPoints.isEmpty) return;
+
+      if (isPickupRoute) {
+        _pickupRoutePoints = newPoints;
+      } else {
+        _fullRoutePoints = newPoints;
+      }
+
+      if (!_hasFitRouteOnce && newPoints.isNotEmpty) {
+        _fitMapToRoute(from, to, newPoints);
+        _hasFitRouteOnce = true;
+      }
+    } catch (e, st) {
+      debugPrint("Error fetching route: $e\n$st");
     }
   }
 
-  bool _isCloseToPoint(latNew.LatLng p1, latNew.LatLng p2) =>
-      (p1.latitude - p2.latitude).abs() < 0.0001 &&
-      (p1.longitude - p2.longitude).abs() < 0.0001;
+  void _fitMapToRoute(LatLng from, LatLng to, List<LatLng> routePoints) {
+    if (routePoints.isEmpty) return;
+    final bounds = LatLngBounds.fromPoints([from, to, ...routePoints]);
+    _mapController.fitCamera(
+      CameraFit.bounds(bounds: bounds, padding: const EdgeInsets.all(60)),
+    );
+  }
 
-  bool _isValidCoordinate(latNew.LatLng? point) =>
-      point != null &&
-      point.latitude.isFinite &&
-      point.longitude.isFinite &&
-      point.latitude >= -90 &&
-      point.latitude <= 90 &&
-      point.longitude >= -180 &&
-      point.longitude <= 180;
-
-  void _fitMapToRoute(List<latNew.LatLng> points) {
-    if (points.isEmpty) {
-      debugPrint("⚠️ Empty points list for route fitting");
-      return;
+  void _animateDriverMovement(LatLng from, LatLng to) {
+    _driverAnimController.stop();
+    _driverAnimController.reset();
+    if (_driverAnimListener != null) {
+      _driverAnimController.removeListener(_driverAnimListener!);
     }
 
-    // Filter out any invalid points to prevent crashes
-    final validPoints = points.where(_isValidCoordinate).toList();
+    final latTween = Tween<double>(begin: from.latitude, end: to.latitude);
+    final lngTween = Tween<double>(begin: from.longitude, end: to.longitude);
 
-    if (validPoints.isEmpty) {
-      debugPrint("⚠️ No valid points for route fitting");
-      return;
-    }
-
-    if (validPoints.length < 2) {
-      // If only one point, just center on it
-      _safeMapMove(validPoints.first, _defaultZoom);
-      return;
-    }
-
-    try {
-      final screenSize = MediaQuery.of(context).size;
-      final padding = max(
-        40.0,
-        min(screenSize.width, screenSize.height) * 0.15,
-      );
-
-      final bounds = LatLngBounds.fromPoints(validPoints);
-
-      // Verify bounds are valid before fitting
-      if (bounds.north.isFinite &&
-          bounds.south.isFinite &&
-          bounds.east.isFinite &&
-          bounds.west.isFinite &&
-          bounds.north > bounds.south) {
-        _mapController.fitCamera(
-          CameraFit.bounds(bounds: bounds, padding: EdgeInsets.all(padding)),
+    _driverAnimListener = () {
+      if (!mounted) return;
+      setState(() {
+        _animatedDriverLocation = LatLng(
+          latTween.evaluate(_driverAnimController),
+          lngTween.evaluate(_driverAnimController),
         );
-      } else {
-        debugPrint("⚠️ Invalid bounds for route fitting");
-        _safeMapMove(validPoints.first, _defaultZoom);
-      }
-    } catch (e) {
-      debugPrint("❌ Fit route error: $e");
-      if (validPoints.isNotEmpty) _safeMapMove(validPoints.first, _defaultZoom);
-    }
+      });
+    };
+    _driverAnimController.addListener(_driverAnimListener!);
+    _driverAnimController.forward();
   }
 
-  List<latNew.LatLng> _decodePolyline(String encoded) {
-    List<latNew.LatLng> poly = [];
-    int index = 0, lat = 0, lng = 0;
-    try {
-      while (index < encoded.length) {
-        int b, shift = 0, result = 0;
-        do {
-          b = encoded.codeUnitAt(index++) - 63;
-          result |= (b & 0x1f) << shift;
-          shift += 5;
-        } while (b >= 0x20);
-        int dlat = (result & 1) != 0 ? ~(result >> 1) : (result >> 1);
-        lat += dlat;
+  double _calculateDistance(LatLng p1, LatLng p2) {
+    const double earthRadius = 6371000;
+    final lat1Rad = p1.latitude * (pi / 180);
+    final lat2Rad = p2.latitude * (pi / 180);
+    final dLat = (p2.latitude - p1.latitude) * (pi / 180);
+    final dLon = (p2.longitude - p1.longitude) * (pi / 180);
+    final a =
+        sin(dLat / 2) * sin(dLat / 2) +
+        cos(lat1Rad) * cos(lat2Rad) * sin(dLon / 2) * sin(dLon / 2);
+    final c = 2 * atan2(sqrt(a), sqrt(1 - a));
+    return earthRadius * c;
+  }
 
-        shift = 0;
-        result = 0;
-        do {
-          b = encoded.codeUnitAt(index++) - 63;
-          result |= (b & 0x1f) << shift;
-          shift += 5;
-        } while (b >= 0x20);
-        int dlng = (result & 1) != 0 ? ~(result >> 1) : (result >> 1);
-        lng += dlng;
+  List<LatLng> decodePolyline6(String encoded) {
+    List<LatLng> poly = [];
+    int index = 0, len = encoded.length;
+    int lat = 0, lng = 0;
 
-        poly.add(latNew.LatLng(lat / 1E5, lng / 1E5));
-      }
-    } catch (e) {
-      debugPrint("Polyline decode error: $e");
+    while (index < len) {
+      int result = 0, shift = 0, b;
+      do {
+        b = encoded.codeUnitAt(index++) - 63;
+        result |= (b & 0x1F) << shift;
+        shift += 5;
+      } while (b >= 0x20);
+      int dlat = ((result & 1) != 0 ? ~(result >> 1) : (result >> 1));
+      lat += dlat;
+
+      result = 0;
+      shift = 0;
+      do {
+        b = encoded.codeUnitAt(index++) - 63;
+        result |= (b & 0x1F) << shift;
+        shift += 5;
+      } while (b >= 0x20);
+      int dlng = ((result & 1) != 0 ? ~(result >> 1) : (result >> 1));
+      lng += dlng;
+
+      poly.add(LatLng(lat / 1e6, lng / 1e6));
     }
+
     return poly;
   }
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<RideData>(
-      stream: rideStream(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData)
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        final rideData = snapshot.data!;
+    final screenHeight = MediaQuery.of(context).size.height;
 
-        // Validate coordinates before using them
-        if (_isValidCoordinate(rideData.driverLocation) &&
-            _isValidCoordinate(rideData.userLocation) &&
-            !_routeLoaded) {
-          _fetchRoute(rideData.driverLocation, rideData.userLocation);
+    visibleWaypoints = [];
+    if (_rideStatusModel?.data?.coordinates != null &&
+        _rideStatusModel!.data!.coordinates!.length > 2 &&
+        _animatedDriverLocation != null) {
+      final middleCoords = _rideStatusModel!.data!.coordinates!.sublist(
+        1,
+        _rideStatusModel!.data!.coordinates!.length - 1,
+      );
+
+      for (var coord in middleCoords) {
+        final id = "${coord.lat}_${coord.lng}";
+        final distance = Geolocator.distanceBetween(
+          _animatedDriverLocation!.latitude,
+          _animatedDriverLocation!.longitude,
+          coord.lat,
+          coord.lng,
+        );
+        print("===distance to waypoint $distance meters");
+        if (distance < 100) {
+          // Mark this waypoint as visited permanently
+          _visitedWaypoints.add(id);
         }
 
-        return Scaffold(
-          body: Stack(
-            children: [
-              FlutterMap(
-                mapController: _mapController,
-                options: MapOptions(
-                  initialCenter: _isValidCoordinate(rideData.userLocation)
-                      ? rideData.userLocation
-                      : _defaultCenter,
-                  initialZoom: _defaultZoom,
-                  minZoom: _minZoom,
-                  maxZoom: _maxZoom,
+        // Only show waypoint if not yet visited
+        if (!_visitedWaypoints.contains(id)) {
+          visibleWaypoints.add(coord);
+        }
+      }
+    }
+
+    return SafeArea(
+      child: Scaffold(
+        body: Stack(
+          children: [
+            FlutterMap(
+              mapController: _mapController,
+              options: MapOptions(
+                initialCenter: _animatedDriverLocation ?? LatLng(0, 0),
+                initialZoom: 15.0,
+              ),
+              children: [
+                TileLayer(
+                  urlTemplate:
+                      'https://api.nextbillion.io/maps/light/256/{z}/{x}/{y}@2x.png?key=${AppConstants.nextBillionKey}',
+                  tileProvider: NetworkTileProvider(),
                 ),
-                children: [
-                  TileLayer(
-                    urlTemplate:
-                        'https://api.nextbillion.io/maps/light/256/{z}/{x}/{y}@2x.png?key=${AppConstants.nextBillionKey}',
-                  ),
-                  if (_routePolyline != null)
-                    PolylineLayer(polylines: [_routePolyline!]),
-                  MarkerLayer(
-                    markers: [
-                      if (_isValidCoordinate(rideData.driverLocation))
-                        Marker(
-                          point: rideData.driverLocation,
-                          alignment: Alignment.center,
-                          child: driverMarker(),
+                if (_routePolyline != null)
+                  PolylineLayer(polylines: [_routePolyline!]),
+
+                MarkerLayer(
+                  markers: [
+                    if (_animatedDriverLocation != null)
+                      Marker(
+                        point: _animatedDriverLocation!,
+                        width: 50,
+                        height: 50,
+                        child: Container(
+                          width: 50,
+                          height: 50,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white,
+                          ),
+                          padding: const EdgeInsets.all(3),
+                          child: Container(
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.black,
+                            ),
+                            child: const Icon(
+                              Icons.directions_car,
+                              color: Colors.white,
+                              size: 22,
+                            ),
+                          ),
                         ),
-                      if (_isValidCoordinate(rideData.userLocation))
-                        Marker(
-                          point: rideData.userLocation,
-                          alignment: Alignment.center,
-                          child: customMarker(),
+                      ),
+
+                    // Pickup marker (first coordinate)
+                    if (_rideStatusModel?.data?.coordinates != null &&
+                        _rideStatusModel!.data!.coordinates!.isNotEmpty)
+                      Marker(
+                        point: LatLng(
+                          _rideStatusModel!.data!.coordinates!.first.lat,
+                          _rideStatusModel!.data!.coordinates!.first.lng,
                         ),
-                    ],
-                  ),
-                ],
+                        width: 25,
+                        height: 25,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.black,
+                            border: Border.all(color: Colors.white, width: 3),
+                          ),
+                        ),
+                      ),
+
+                    // Drop marker (last coordinate)
+                    if (_rideStatusModel?.data?.coordinates != null &&
+                        _rideStatusModel!.data!.coordinates!.length > 1)
+                      Marker(
+                        point: LatLng(
+                          _rideStatusModel!.data!.coordinates!.last.lat,
+                          _rideStatusModel!.data!.coordinates!.last.lng,
+                        ),
+                        width: 25,
+                        height: 25,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.red,
+                            border: Border.all(color: Colors.black, width: 3),
+                          ),
+                        ),
+                      ),
+
+                    ...visibleWaypoints.asMap().entries.map((entry) {
+                      return Marker(
+                        point: LatLng(entry.value.lat, entry.value.lng),
+                        width: 25,
+                        height: 25,
+                        child: Container(
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.orange,
+                            border: Border.all(color: Colors.white, width: 2),
+                          ),
+                          child: Text(
+                            '${entry.key + 1}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
+                ),
+              ],
+            ),
+            if (_rideStatus == 'Requested' && _rideStatusModel?.data != null)
+              Positioned.fill(
+                child: RequestMap(
+                  coordinates: _rideStatusModel!.data!.coordinates!,
+                ),
               ),
 
-              // Map controls
+            if (_rideStatusModel?.data != null &&
+                _rideStatus != 'Requested' &&
+                _driverLocation != null)
               Positioned(
-                bottom: 200,
-                right: 16,
+                bottom: (0.2 * screenHeight) + (_rideSheetFraction / 2) - 50,
+                right: 12,
                 child: Column(
                   children: [
-                    buildMapControlButton(
-                      icon: Icons.add,
-                      onTap: () => _safeMapMove(
-                        _mapController.camera.center,
-                        _validateZoom(_mapController.camera.zoom + 1),
+                    GestureDetector(
+                      onTap: _fitMapToFullRoute,
+                      child: Container(
+                        width: 40, // small size
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: Colors.black,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.fit_screen,
+                          color: Colors.lightGreenAccent,
+                          size: 20,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    buildMapControlButton(
-                      icon: Icons.remove,
-                      onTap: () => _safeMapMove(
-                        _mapController.camera.center,
-                        _validateZoom(_mapController.camera.zoom - 1),
+                    const SizedBox(height: 12),
+
+                    // 📍 Current Location Button (Custom Circle)
+                    GestureDetector(
+                      onTap: _moveToCurrentLocation,
+                      child: Container(
+                        width: 40, // small size
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: Colors.black,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.my_location,
+                          color: Colors.lightGreenAccent,
+                          size: 20,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    buildMapControlButton(
-                      icon: Icons.my_location,
-                      onTap: () =>
-                          _safeMapMove(rideData.userLocation, _defaultZoom),
-                    ),
-                    const SizedBox(height: 8),
-                    buildMapControlButton(
-                      icon: Icons.route,
-                      onTap: () {
-                        if (_routePolyline != null &&
-                            _routePolyline!.points.isNotEmpty)
-                          _fitMapToRoute(_routePolyline!.points);
-                      },
                     ),
                   ],
                 ),
               ),
-            ],
+            _buildRideBottomSheet(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _fitMapToFullRoute() {
+    if (_fullRoutePoints.isEmpty) return;
+
+    // Fit to full route (pickup -> waypoints -> drop)
+    _mapController.fitCamera(
+      CameraFit.bounds(
+        bounds: LatLngBounds.fromPoints(_fullRoutePoints),
+        padding: const EdgeInsets.all(40),
+      ),
+    );
+  }
+
+  void _moveToCurrentLocation() {
+    if (_animatedDriverLocation == null) return;
+    _mapController.moveAndRotate(_animatedDriverLocation!, 17.0, 0);
+  }
+
+  double _calculateProgressValue() {
+    print("===eta: $eta, maxEta: $maxEta");
+
+    if (_rideStatus.toLowerCase() == 'arrived') {
+      return 0.99;
+    }
+
+    if (maxEta == null || eta <= 0 || maxEta! <= 0) {
+      return 0.99; // 90% filled for very short trips
+    }
+    if (eta <= 2) {
+      return 1;
+    }
+
+    if (eta <= 5) {
+      return 0.9;
+    }
+
+    return (1.0 - (eta / maxEta!)).clamp(0.0, 1.0);
+  }
+
+  Widget _buildRideBottomSheet() {
+    return DraggableScrollableSheet(
+      initialChildSize: 0.38,
+      minChildSize: 0.1,
+      maxChildSize: 0.75,
+      builder: (context, scrollController) {
+        final rideData = _rideStatusModel?.data;
+
+        // Remove the immediate post-frame callback
+        // Instead, use ScrollController.addListener
+        if (scrollController.hasClients) {
+          scrollController.position.isScrollingNotifier.addListener(() {
+            if (mounted &&
+                !scrollController.position.isScrollingNotifier.value) {
+              setState(() {
+                _rideSheetFraction =
+                    scrollController.position.viewportDimension;
+              });
+            }
+          });
+        }
+
+        return Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+            boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6)],
           ),
+          child: rideData == null
+              ? const Center(child: CircularProgressIndicator())
+              : SingleChildScrollView(
+                  controller: scrollController,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Drag handle
+                      Center(
+                        child: Container(
+                          width: 40,
+                          height: 4,
+                          margin: const EdgeInsets.symmetric(vertical: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.grey[300],
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+
+                      Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Requested status text
+                            if (rideData.status == "Requested")
+                              Center(
+                                child: Text(
+                                  'Booking your ride',
+                                  style: AppStyles.titleLarge,
+                                ),
+                              ),
+
+                            if (rideData.status != "Requested")
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    rideData.status == "Arrived"
+                                        ? 'Your Ride has arrived'
+                                        : rideData.status == "Ongoing"
+                                        ? 'Reaching destination in next'
+                                        : 'Your Ride is arriving in next',
+                                    style: TextStyle(
+                                      fontFamily: "SF UI Display",
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 19,
+                                      height: 1.25,
+                                      color: const Color(0xFF212121),
+                                    ),
+                                  ),
+                                  if (rideData.status != "Arrived")
+                                    Container(
+                                      width: 40,
+                                      height: 40,
+                                      padding: const EdgeInsets.all(2),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFE3FFA8),
+                                        borderRadius: BorderRadius.circular(4),
+                                        border: Border.all(
+                                          color: const Color(0xFF66B447),
+                                        ),
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          '${eta ?? 0}\nmins',
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                            fontFamily: "SF UI Display",
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 14,
+                                            height: 1.0,
+                                            color: Color(0xFF212121),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            SizedBox(height: 16),
+                            // Progress
+                            if (rideData.status == "Requested") ...[
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: const LinearProgressIndicator(
+                                  minHeight: 6,
+                                  backgroundColor: Color(0xFFEEEEEE),
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    Colors.green,
+                                  ),
+                                ),
+                              ),
+                            ] else ...[
+                              LinearProgressIndicator(
+                                value:
+                                    _calculateProgressValue(), // fraction: 1 → 0
+                                backgroundColor: const Color(0xFFE0E0E0),
+                                valueColor: const AlwaysStoppedAnimation<Color>(
+                                  Color(0xFFCCFF00),
+                                ),
+                                minHeight: 6,
+                              ),
+                            ],
+                            if (rideData.vehicle != null &&
+                                rideData.driver != null)
+                              const SizedBox(height: 16),
+
+                            if (rideData.vehicle == null &&
+                                rideData.driver == null)
+                              const SizedBox(height: 16),
+
+                            // OTP Section
+                            if (rideData.status != "Requested" &&
+                                rideData.status != "Ongoing")
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  if (rideData.status != "Requested")
+                                    const Text(
+                                      'Start your ride with OTP',
+                                      style: TextStyle(
+                                        fontFamily: "SF UI Display",
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 14,
+                                        color: Color(0xFF212121),
+                                      ),
+                                    ),
+                                  if (rideData.status != "Requested" &&
+                                      rideData.status != "Ongoing")
+                                    Row(
+                                      children: (rideData.otp ?? '1234')
+                                          .split('')
+                                          .map(
+                                            (digit) => Container(
+                                              margin:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 4,
+                                                  ),
+                                              width: 35,
+                                              height: 35,
+                                              alignment: Alignment.center,
+                                              decoration: BoxDecoration(
+                                                color: const Color.fromARGB(
+                                                  84,
+                                                  144,
+                                                  217,
+                                                  248,
+                                                ),
+                                                border: Border.all(
+                                                  color: const Color(
+                                                    0xff6A6A6A,
+                                                  ),
+                                                  width: 0.5,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                              ),
+                                              child: Text(
+                                                digit,
+                                                style: const TextStyle(
+                                                  fontFamily: "SF UI Display",
+                                                  fontWeight: FontWeight.w600,
+                                                  fontSize: 16,
+                                                  color: Colors.black,
+                                                ),
+                                              ),
+                                            ),
+                                          )
+                                          .toList(),
+                                    ),
+                                ],
+                              ),
+                            if (rideData.vehicle != null &&
+                                rideData.driver != null)
+                              const SizedBox(height: 0),
+                            if (rideData.vehicle == null &&
+                                rideData.driver == null)
+                              const SizedBox(height: 16),
+
+                            // Vehicle details only when NOT requested
+                            if (rideData.status == "Requested") ...[
+                              // Route
+                              if (rideData.coordinates != null)
+                                RouteStepper(
+                                  coordinates: rideData.coordinates!,
+                                ),
+
+                              if (rideData.vehicle != null &&
+                                  rideData.driver != null)
+                                const SizedBox(height: 0),
+                              if (rideData.vehicle == null &&
+                                  rideData.driver == null)
+                                const SizedBox(height: 12),
+                              const Divider(
+                                color: Color(0xFFEAEAEA),
+                                thickness: 2,
+                              ),
+                              RideVehicleDetails(
+                                vehicleType: rideData.vehicleType ?? "",
+                                distance: "3.3Km",
+                                price: rideData.totalFare != null
+                                    ? "\$${rideData.totalFare!.toStringAsFixed(2)}"
+                                    : '',
+                                imageAsset: VehicleAssets.getAsset(
+                                  rideData.vehicleType ?? "",
+                                ),
+                              ),
+                            ] else if (rideData.vehicle != null &&
+                                rideData.driver != null) ...[
+                              VehicleAndDriverCard(
+                                vehicleImage: VehicleAssets.getAsset(
+                                  rideData.vehicleType ?? "",
+                                ),
+                                vehicleCard: VehicleCard(
+                                  vehicleType: rideData.vehicleType!,
+                                  vehicleModel:
+                                      rideData.vehicle?.vehicleModel ?? "",
+                                  vehicleRegNumber:
+                                      rideData.vehicle?.vehicleRegNumber ?? "",
+                                  makeName: rideData.vehicle?.makeName ?? "",
+                                  vehicleColor:
+                                      rideData.vehicle?.vehicleColor ?? "",
+                                  vehicleTypeImage: VehicleAssets.getAsset(
+                                    rideData.vehicleType ?? "",
+                                  ),
+                                ),
+                                driverInfoCard: DriverInfoCard(
+                                  firstName:
+                                      rideData.driver?.firstName ?? 'Driver',
+                                  lastName: rideData.driver?.lastName ?? '',
+                                  profilePic: rideData.driver?.profilePic ?? '',
+                                  rating:
+                                      (double.tryParse(
+                                                rideData.driver?.rating
+                                                        ?.toString() ??
+                                                    '0.0',
+                                              ) ??
+                                              0.0) ==
+                                          0.0
+                                      ? 0.0
+                                      : (double.tryParse(
+                                                  rideData.driver?.rating
+                                                          ?.toString() ??
+                                                      '0.0',
+                                                ) ??
+                                                0.0) /
+                                            20.0,
+
+                                  onChatTap: () {},
+                                  onCallTap: () {},
+                                ),
+                              ),
+                            ],
+                            if (rideData.status != "Requested")
+                              const SizedBox(height: 16),
+
+                            // Ride details card
+                            if (rideData.status != "Requested")
+                              RideDetailsCard(
+                                fare: '\$${rideData.totalFare ?? ''}',
+                                profileType: 'Personal',
+                                paymentMethod: rideData.paymentBrand ?? '',
+                                locationStepper: RouteStepper(
+                                  coordinates: rideData.coordinates ?? [],
+                                ),
+                              ),
+
+                            // Payment options row
+                            if (rideData.status == "Requested")
+                              Divider(color: Color(0xFFEAEAEA)),
+
+                            if (rideData.status == "Requested")
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: OptionButton2(
+                                      icon: AppSvgs.forMe,
+                                      label: "Personal",
+                                      onPressed: () {},
+                                      showDividerRight: false,
+                                    ),
+                                  ),
+                                  // Center divider
+                                  Container(
+                                    margin: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                    ),
+                                    height: 40,
+                                    width: 2,
+                                    color: Colors.grey.shade300,
+                                  ),
+                                  Expanded(
+                                    child: OptionButton2(
+                                      icon: AppSvgs.visa,
+                                      label:
+                                          _rideStatusModel!
+                                              .data!
+                                              .paymentBrand! ??
+                                          "",
+                                      onPressed: () {},
+                                      showDividerRight: false,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            if (rideData.status == "Requested")
+                              const Divider(
+                                color: Color(0xFFEAEAEA),
+                                thickness: 2,
+                              ),
+
+                            _buildManageRideButton(),
+
+                            if (rideData.status != "requested")
+                              _buildShareRideDetails(),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
         );
       },
     );
   }
-}
 
-class RideData {
-  final latNew.LatLng driverLocation;
-  final latNew.LatLng userLocation;
-  final latNew.LatLng destination;
-  final String rideStatus;
-  RideData({
-    required this.driverLocation,
-    required this.userLocation,
-    required this.destination,
-    required this.rideStatus,
-  });
-}
-
-Widget buildMapControlButton({
-  required IconData icon,
-  required VoidCallback onTap,
-}) {
-  return InkWell(
-    onTap: onTap,
-    child: Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: Colors.black,
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.2),
-            blurRadius: 4,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Icon(icon, size: 28, color: Color(0xffBFFA39)),
-    ),
-  );
-}
-
-// MARKERS
-Widget customMarker() => Container(
-  width: 8,
-  height: 8,
-  decoration: BoxDecoration(
-    color: Colors.red,
-    shape: BoxShape.circle,
-    border: Border.all(color: Colors.black, width: 4),
-  ),
-);
-Widget driverMarker() => Container(
-  width: 40,
-  height: 40,
-  decoration: BoxDecoration(
-    color: Colors.black,
-    shape: BoxShape.circle,
-    border: Border.all(color: Colors.white, width: 4),
-  ),
-  child: const Center(
-    child: Icon(
-      Icons.car_rental,
-      color: Colors.green,
-      size: 20, // 👈 size adjust karo yahan
-    ),
-  ),
-);
-
-Widget stopMarker({required int number}) => Container(
-  width: 12,
-  height: 12,
-  decoration: BoxDecoration(
-    color: Colors.orange,
-    shape: BoxShape.circle,
-    border: Border.all(color: Colors.white, width: 2),
-  ),
-  alignment: Alignment.center,
-  child: Text(
-    "$number",
-    style: const TextStyle(
-      color: Colors.white,
-      fontWeight: FontWeight.bold,
-      fontSize: 10,
-    ),
-  ),
-);
-
-// No changes needed for these classes
-class RideInfo {
-  final String status;
-  final double? distanceKm;
-  final int? etaMinutes;
-
-  RideInfo({required this.status, this.distanceKm, this.etaMinutes});
-}
-
-class RideInfoNotifier extends StateNotifier<RideInfo?> {
-  RideInfoNotifier() : super(null);
-
-  void updateRide(String status, double? distanceKm, int? etaMinutes) {
-    state = RideInfo(
-      status: status,
-      distanceKm: distanceKm,
-      etaMinutes: etaMinutes,
+  Widget _buildManageRideButton({VoidCallback? onPressed}) {
+    return ManageRideButton(
+      onPressed: () {
+        // Navigate to Manage Ride Screen using context.push with proper route
+        debugPrint('Navigating to manage ride screen');
+        try {
+          context.push(AppRoutes.manageRideScreen.withLeadingSlash());
+        } catch (e) {
+          debugPrint('Navigation error: $e');
+          // Fallback navigation
+          Navigator.pushNamed(
+            context,
+            AppRoutes.manageRideScreen.withLeadingSlash(),
+          );
+        }
+      },
     );
   }
 
-  void clear() {
-    state = null;
+  Widget _buildShareRideDetails() {
+    return ShareRideButton();
   }
 }
-
-final rideInfoProvider = StateNotifierProvider<RideInfoNotifier, RideInfo?>(
-  (ref) => RideInfoNotifier(),
-);

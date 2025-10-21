@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:quicoo_driver_app/core/constants/app_styles.dart';
 
 class RideVehicleDetails extends StatelessWidget {
   final String vehicleType;

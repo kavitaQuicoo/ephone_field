@@ -1,9 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:quicoo_driver_app/features/profile/i_user_profile_api.dart';
 import 'package:quicoo_driver_app/features/profile/models/otp_resend_model.dart';
-import 'package:quicoo_driver_app/models/app_user_model.dart';
 import 'package:quicoo_driver_app/features/profile/models/profile_verify.dart';
+import 'package:quicoo_driver_app/features/profile/models/user_modal.dart';
 import '../models/update_profile.dart';
 
 part "profile_state.dart";
@@ -31,7 +33,9 @@ class ProfileCubit extends Cubit<ProfileState> {
 
   Future<void> updateUserProfile(ProfileParam param) async {
     emit(ProfileState.loading());
+    print("====params. ${jsonEncode(param)}");
     final result = await userProfileApi.updateProfile(param);
+    print("====result. ${result.data}");
     if (result.isSuccess) {
       emit(ProfileState.updated(result.data!));
     } else {
@@ -53,6 +57,7 @@ class ProfileCubit extends Cubit<ProfileState> {
   Future<void> resendOtpProfile(String type) async {
     emit(ProfileState.resendOtpLoading());
     final result = await userProfileApi.resendOtpProfile(type);
+    print("====>${result.data}");
     if (result.isSuccess) {
       emit(ProfileState.resendOtp(result.data!));
     } else {

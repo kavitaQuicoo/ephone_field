@@ -1,5 +1,5 @@
 import 'package:core/core.dart';
-import 'package:quicoo_driver_app/models/app_user_model.dart';
+import 'package:quicoo_driver_app/features/profile/models/user_modal.dart';
 import 'package:quicoo_driver_app/features/auth/models/auth_otp_params.dart';
 import 'package:quicoo_driver_app/features/auth/models/auth_otp_verify_params.dart';
 

@@ -1,3 +1,5 @@
+// current_location_provider.dart
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,14 +8,15 @@ import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart' show LatLng;
 import 'package:quicoo_driver_app/core/constants/app_constants.dart';
 
-/// ------------------ STATE ------------------
+/// --------------------
+/// LOCATION STATE MODEL
+/// --------------------
 class LocationState {
   final bool permissionGranted;
   final Position? position;
   final String? locationName;
   final String? locationAddress;
   final String? locationDistance;
-
 
   const LocationState({
     required this.permissionGranted,
@@ -40,180 +43,201 @@ class LocationState {
   }
 }
 
-/// ------------------ PROVIDERS ------------------
-final locationProvider = NotifierProvider<LocationNotifier, LocationState>(
-  LocationNotifier.new,
-);
-
-final addressFromLatLngProvider = FutureProvider.family<String, LatLng>((
-  ref,
-  position,
-) async {
+/// --------------------
+/// REVERSE GEOCODE PROVIDER
+/// --------------------
+final addressFromLatLngProvider = FutureProvider.family<String, LatLng>((ref, position) async {
   try {
     final url =
         'https://api.nextbillion.io/revgeocode?at=${position.latitude},${position.longitude}&key=${AppConstants.nextBillionKey}';
-
-    print("===url: $url");
+    debugPrint("🌍 Fetching reverse geocode: $url");
 
     final response = await http.get(Uri.parse(url));
+    debugPrint("📨 Reverse geocode response: ${response.statusCode}");
+
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-      if (data['items'] != null && data['items'].isNotEmpty) {
-        final place = data['items'][0];
+      debugPrint("📦 Reverse geocode data: $data");
+
+      final items = data['items'];
+      if (items != null && items.isNotEmpty) {
+        final place = items[0];
         final address = place['address'] as Map<String, dynamic>?;
-        final distance = place['distance']; // ✅ distance from API
+        final distance = place['distance']?.toString() ?? "0";
 
         if (address != null) {
-          // ✅ Short location name
           final locationName = [
             if (address['houseNumber'] != null) address['houseNumber'],
             if (address['street'] != null) address['street'],
             if (address['neighborhood'] != null) address['neighborhood'],
           ].where((part) => part != null && part.toString().isNotEmpty).join(', ');
 
-          // ✅ Full formatted address
-          final fullAddress = [
-            if (address['houseNumber'] != null) address['houseNumber'],
-            if (address['street'] != null) address['street'],
-            if (address['neighborhood'] != null) address['neighborhood'],
-            if (address['city'] != null) address['city'],
-            if (address['postalCode'] != null) address['postalCode'],
+          final subtext = [
+            if (address['county'] != null) address['county'],
             if (address['state'] != null) address['state'],
-            if (address['countryName'] != null) address['countryName'],
+            if (address['postalCode'] != null) address['postalCode'],
           ].where((part) => part != null && part.toString().isNotEmpty).join(', ');
+          print("===subtext===$subtext");
+          print("===locationName===$locationName");
 
-          return "$locationName|$fullAddress|${position.latitude},${position.longitude}|${distance ?? '0'}";
+          debugPrint("✅ Parsed address: $locationName | $subtext | $distance");
+          print("✅ Parsed address: $locationName | $subtext | $distance");
+          return "$locationName|$subtext|${position.latitude},${position.longitude}|$distance";
         }
       }
     }
   } catch (e) {
-    print("Reverse geocode error: $e");
+    debugPrint("💥 Reverse geocode error: $e");
   }
-  return "Unknown|Unknown|${position.latitude},${position.longitude}|0m";
+
+  return "Unknown|Unknown|${position.latitude},${position.longitude}|0";
 });
 
-/// ------------------ NOTIFIER ------------------
-class LocationNotifier extends Notifier<LocationState> {
+/// --------------------
+/// LOCATION PROVIDER
+/// --------------------
+final locationProvider =
+    StreamNotifierProvider<LocationNotifier, LocationState>(LocationNotifier.new);
+
+class LocationNotifier extends StreamNotifier<LocationState> {
+  StreamSubscription<Position>? _positionStream;
+  Timer? _debounceTimer;
+
   @override
-  LocationState build() {
-    return const LocationState(
+  Stream<LocationState> build() async* {
+    ref.onDispose(() {
+      _positionStream?.cancel();
+      _debounceTimer?.cancel();
+    });
+
+    // Initial state
+    yield const LocationState(
       permissionGranted: false,
       position: null,
       locationName: null,
       locationAddress: null,
       locationDistance: null,
     );
+
+    // Check permission
+    final granted = await ensurePermission();
+    if (!granted) {
+      yield const LocationState(permissionGranted: false);
+      return;
+    }
+
+    // Permission OK
+    yield const LocationState(permissionGranted: true);
+
+    // Get initial position
+    final currentPos = await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high,
+    );
+    final initialAddress = await _reverseAndParse(currentPos);
+
+    yield LocationState(
+      permissionGranted: true,
+      position: currentPos,
+      locationName: initialAddress.$1,
+      locationAddress: initialAddress.$2,
+      locationDistance: initialAddress.$3,
+    );
+
+    // Start streaming updates
+    _positionStream = Geolocator.getPositionStream(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.high,
+        distanceFilter: 10, // Reduce frequency
+      ),
+    ).listen((pos) {
+      // Debounce reverse geocoding (avoid API spam)
+      _debounceTimer?.cancel();
+      _debounceTimer = Timer(const Duration(seconds: 2), () async {
+        debugPrint("📍 New position: ${pos.latitude}, ${pos.longitude}");
+        final result = await _reverseAndParse(pos);
+
+        update((prev) => prev.copyWith(
+              permissionGranted: true,
+              position: pos,
+              locationName: result.$1,
+              locationAddress: result.$2,
+              locationDistance: result.$3,
+            ));
+
+        debugPrint("✅ Updated state: ${result.$1} | ${result.$2}");
+      });
+    });
   }
 
-  /// ✅ Request & check permission
-  Future<void> requestPermission() async {
+  /// Helper: Reverse geocode + parse result into tuple
+  Future<(String?, String?, String?)> _reverseAndParse(Position pos) async {
+    try {
+      final response = await ref.read(
+        addressFromLatLngProvider(LatLng(pos.latitude, pos.longitude)).future,
+      );
+
+      final parts = response.split('|');
+      final name = parts.isNotEmpty ? parts[0] : null;
+      final address = parts.length > 1 ? parts[1] : null;
+      final distance = parts.length > 3 ? parts[3] : '0';
+      return (name, address, distance);
+    } catch (e) {
+      debugPrint("💥 Reverse parse error: $e");
+      return (null, null, '0');
+    }
+  }
+
+  /// Manual one-time update
+  Future<void> updateCurrentLocation() async {
+    final granted = await ensurePermission();
+    if (!granted) return;
+
+    try {
+      final pos = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+      final result = await _reverseAndParse(pos);
+
+      update((prev) => prev.copyWith(
+            position: pos,
+            locationName: result.$1,
+            locationAddress: result.$2,
+            locationDistance: result.$3,
+          ));
+    } catch (e) {
+      debugPrint("💥 Manual update error: $e");
+      final lastPos = await Geolocator.getLastKnownPosition();
+      if (lastPos != null) {
+        update((prev) => prev.copyWith(position: lastPos));
+      }
+    }
+  }
+
+  /// Check & request permission
+  Future<bool> ensurePermission() async {
     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
+      debugPrint("⚠️ Location service disabled");
       await Geolocator.openLocationSettings();
-      state = state.copyWith(permissionGranted: false);
-      return;
+      return false;
     }
 
     LocationPermission permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) {
-        state = state.copyWith(permissionGranted: false);
-        return;
+        debugPrint("❌ Permission denied");
+        return false;
       }
     }
 
     if (permission == LocationPermission.deniedForever) {
+      debugPrint("🚫 Permission denied forever");
       await Geolocator.openAppSettings();
-      state = state.copyWith(permissionGranted: false);
-      return;
+      return false;
     }
 
-    if (permission == LocationPermission.always ||
-        permission == LocationPermission.whileInUse) {
-      state = state.copyWith(permissionGranted: true);
-    }
-  }
-
-  /// ✅ Get current location and reverse geocode
-  Future<void> getCurrentLocation() async {
-    await requestPermission();
-
-    if (!state.permissionGranted) return;
-
-    try {
-      final pos = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-      );
-
-      debugPrint("Latitude Raw: ${pos.latitude}");
-      debugPrint("Longitude Raw: ${pos.longitude}");
-
-      // Use actual position data without forcing to Australia
-      final locationString = await ref.read(
-        addressFromLatLngProvider(LatLng(pos.latitude, pos.longitude)).future,
-      );
-
-      final parts = locationString.split('|');
-      final locationName = parts.isNotEmpty ? parts[0] : null;
-      final locationAddress = parts.length > 1 ? parts[1] : null;
-      final locationDistance = parts.length > 4 ? parts[4] : '0';
-
-      // Save position with all required fields
-      state = state.copyWith(
-        position: pos,
-        locationName: locationName,
-        locationAddress: locationAddress,
-        locationDistance: locationDistance,
-      );
-    } catch (e) {
-      // fallback last known position
-      final lastPos = await Geolocator.getLastKnownPosition();
-      if (lastPos != null) {
-        state = state.copyWith(position: lastPos);
-      }
-    }
-  }
-
-  double get latitude => state.position?.latitude ?? 0.0;
-  double get longitude => state.position?.longitude ?? 0.0;
-}
-
-/// ------------------ UI SCREEN ------------------
-class LocationScreen extends ConsumerWidget {
-  const LocationScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final location = ref.watch(locationProvider);
-
-    return Scaffold(
-      appBar: AppBar(title: const Text("Location Example")),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            ElevatedButton(
-              onPressed: () {
-                ref.read(locationProvider.notifier).getCurrentLocation();
-              },
-              child: const Text("📍 Get Current Location"),
-            ),
-            const SizedBox(height: 20),
-            if (!location.permissionGranted)
-              const Text("❌ Location permission not granted"),
-            if (location.position != null) ...[
-              Text("Latitude: ${location.position!.latitude}"),
-              Text("Longitude: ${location.position!.longitude}"),
-              if (location.locationName != null)
-                Text("Place: ${location.locationName}"),
-              if (location.locationAddress != null)
-                Text("Address: ${location.locationAddress}"),
-            ],
-          ],
-        ),
-      ),
-    );
+    return permission == LocationPermission.always ||
+        permission == LocationPermission.whileInUse;
   }
 }
-            

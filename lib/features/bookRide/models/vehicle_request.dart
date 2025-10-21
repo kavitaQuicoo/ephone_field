@@ -1,7 +1,9 @@
+import 'package:quicoo_driver_app/features/my_activity_screen/models/earning_model.dart';
+
 class VehicleRequest {
   final String countryCode;
   final String stateCode;
-  final List<Coordinate> coordinates;
+  final List<CoordinateInfo> coordinates;
   final String? dayType;
   final String? timeSlot;
 
@@ -27,7 +29,7 @@ class VehicleRequest {
 class EstimateRequestUpdate {
   final String countryCode;
   final String stateCode;
-  final List<Coordinate> coordinates;
+  final List<CoordinateInfo> coordinates;
   final String? dayType;
   final String? timeSlot;
   final String estimateGuid;
@@ -64,7 +66,7 @@ class EstimateRequestUpdate {
 class VehicleEstimateRequest {
   final String countryCode;
   final String stateCode;
-  final List<Coordinate> coordinates;
+  final List<CoordinateInfo> coordinates;
   final String? dayType;
   final String? timeSlot;
   final String vehicleGuid;
@@ -93,26 +95,4 @@ class VehicleEstimateRequest {
   }
 }
 
-class Coordinate {
-  final double lat;
-  final double lng;
-  final String label;
-  final String address;
-  final String distanceKm; // in kilometers
 
-  Coordinate({
-    required this.lat,
-    required this.lng,
-    required this.label,
-    required this.address,
-    required this.distanceKm,
-  });
-
-  Map<String, dynamic> toJson() => {
-    'lat': lat,
-    'lng': lng,
-    'label': label,
-    'address': address,
-    'distance': distanceKm,
-  };
-}

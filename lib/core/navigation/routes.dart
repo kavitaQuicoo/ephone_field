@@ -1,32 +1,33 @@
 import 'package:go_router/go_router.dart';
-import 'package:quicoo_driver_app/features/auth/models/tern_and_condition_documents.dart';
-import 'package:quicoo_driver_app/features/bookRide/models/booking_respones_modal.dart';
-import 'package:quicoo_driver_app/features/bookRide/models/vehicle_request.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/screens/add_addrees_screen.dart';
+import 'package:quicoo_driver_app/features/dashboard/screens/comming_soon_screen.dart';
+import 'package:quicoo_driver_app/features/map/widgets/fullscreenmap.dart' show FullScreenMapScreen;
+import 'package:quicoo_driver_app/features/profile/screen/upload_profile_photo_screen.dart';
+import 'package:quicoo_driver_app/features/bookRide/models/ride_status_modal.dart';
 import 'package:quicoo_driver_app/features/bookRide/presentation/screens/location_stepper.dart';
 import 'package:quicoo_driver_app/features/bookRide/provider/selected_locations_provider.dart';
-import 'package:quicoo_driver_app/features/map/RideToDestinationScreen.dart';
-import 'package:quicoo_driver_app/features/map/ride_received_screen.dart';
+import 'package:quicoo_driver_app/features/dashboard/screens/dashboard_screen.dart';
+
 import 'package:quicoo_driver_app/features/map/ride_to_pickup.dart';
+import 'package:quicoo_driver_app/features/my_activity_screen/models/earning_model.dart';
+import 'package:quicoo_driver_app/features/my_activity_screen/my_activity_screen.dart';
 import 'package:sizer/sizer.dart';
 
 import 'package:quicoo_driver_app/features/auth/screens/otp_verification_screen.dart';
 import 'package:quicoo_driver_app/features/auth/screens/set_password_screen.dart';
 import 'package:quicoo_driver_app/features/auth/screens/set_profile_screen.dart';
-import 'package:quicoo_driver_app/features/auth/screens/sign_up_screen.dart';
-import 'package:quicoo_driver_app/features/auth/screens/term_and_condition_view_screen.dart';
+
 import 'package:quicoo_driver_app/features/bookRide/presentation/screens/add_stop_screen.dart';
 import 'package:quicoo_driver_app/features/bookRide/presentation/screens/choose_ride_screen.dart';
 import 'package:quicoo_driver_app/features/bookRide/presentation/screens/fare_breakup_screen.dart';
 import 'package:quicoo_driver_app/features/bookRide/presentation/screens/manage_ride_screen.dart';
 import 'package:quicoo_driver_app/features/bookRide/presentation/screens/more_fare_information_screen.dart';
 import 'package:quicoo_driver_app/features/bookRide/presentation/screens/payment_screen.dart';
-import 'package:quicoo_driver_app/features/bookRide/presentation/screens/ride_assigned_screen.dart';
 import 'package:quicoo_driver_app/features/bookRide/presentation/screens/ride_booking_screen.dart';
 import 'package:quicoo_driver_app/features/bookRide/presentation/screens/ride_confimation.dart';
-import 'package:quicoo_driver_app/features/bookRide/presentation/screens/ride_finding_screen.dart';
 import 'package:quicoo_driver_app/features/bookRide/presentation/screens/ride_location_screen.dart';
 import 'package:quicoo_driver_app/features/bookRide/presentation/screens/ride_reserved_screen.dart';
-import 'package:quicoo_driver_app/features/bookRide/presentation/screens/ride_ongoing_screen.dart';
 
 import 'package:quicoo_driver_app/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:quicoo_driver_app/features/onboarding/presentation/screens/welcome_screen.dart';
@@ -56,11 +57,7 @@ class AppRouter {
         path: AppRoutes.welcome.withLeadingSlash(),
         builder: (context, state) => WelcomeScreen(),
       ),
-      GoRoute(
-        name: AppRoutes.signup,
-        path: AppRoutes.signup.withLeadingSlash(),
-        builder: (context, state) => SignupScreen(),
-      ),
+
       GoRoute(
         name: AppRoutes.otpVerification,
         path: AppRoutes.otpVerification.withLeadingSlash(),
@@ -84,29 +81,26 @@ class AppRouter {
       ),
 
       GoRoute(
-        name: AppRoutes.termsandConditionView,
-        path: AppRoutes.termsandConditionView.withLeadingSlash(),
-
-        builder: (context, state) {
-          // final onBack = (state.extra as Map<String, String>)["onBack"];
-          return TermAndConditionViewScreen(doc: state.extra as DriverDocument);
-        },
-      ),
-
-      GoRoute(
         name: AppRoutes.setUpdateProfileScreen,
         path: AppRoutes.setUpdateProfileScreen.withLeadingSlash(),
-        builder: (context, state) =>
-            SetUpdateProfileScreen(countreCode: state.extra as String?),
+        builder: (context, state) {
+          final showSkip = state.extra as bool? ?? true;
+          return  SetUpdateProfileScreen(showSkip: showSkip);
+        },
       ),
 
       GoRoute(
         name: AppRoutes.chooseRideScreen,
         path: AppRoutes.chooseRideScreen.withLeadingSlash(),
         builder: (context, state) {
-          final coordinates = state.extra as List<Coordinate>;
+          final coordinates = state.extra as List<CoordinateInfo>;
           return ChooseRideScreen(coordinates: coordinates);
         },
+      ),
+      GoRoute(
+        name: MyActivityScreen.routeName,
+        path: MyActivityScreen.routeName.withLeadingSlash(),
+        builder: (context, state) => MyActivityScreen(),
       ),
       GoRoute(
         name: AppRoutes.fareInfoScreen,
@@ -148,10 +142,26 @@ class AppRouter {
       GoRoute(
         name: AppRoutes.rideLocationScreen,
         path: AppRoutes.rideLocationScreen.withLeadingSlash(),
-        builder: (context, state){
-          return RideLocationScreen(showRatingFlow: state.extra as bool? ?? false);
+        builder: (context, state) {
+          final extras = state.extra;
+          bool showRatingFlow = false;
+          String? rideGuid;
+          String? driverName;
+
+          if (extras is Map<String, dynamic>) {
+            showRatingFlow = extras["showRatingFlow"] as bool? ?? false;
+            rideGuid = extras["rideGuid"] as String?;
+            driverName = extras["driverName"] as String?;
+          }
+
+          return RideLocationScreen(
+            showRatingFlow: showRatingFlow,
+            rideGuid: rideGuid,
+            driverName: driverName,
+          );
         },
       ),
+
       GoRoute(
         name: AppRoutes.rideBookScreen,
         path: AppRoutes.rideBookScreen.withLeadingSlash(),
@@ -163,12 +173,7 @@ class AppRouter {
         path: AppRoutes.addStopScreen.withLeadingSlash(),
         builder: (context, state) {
           final params = state.extra as Map<String, dynamic>;
-          return AddStopsScreen(
-            // pickupLocation: params['pickupLocation'] as String,
-            // destinationLocation: params['destinationLocation'] as String,
-            // pickupCoordinates: params['pickupCoordinates'] as Coordinate,
-            // destinationCoordinates: params['destinationCoordinates'] as Coordinate,
-          );
+          return AddStopsScreen();
         },
       ),
 
@@ -177,32 +182,31 @@ class AppRouter {
         path: AppRoutes.rideConfirmScreen.withLeadingSlash(),
         builder: (context, state) => RideConfirmationScreen(),
       ),
-      GoRoute(
-        name: AppRoutes.rideDriverAssignedScreen,
-        path: AppRoutes.rideDriverAssignedScreen.withLeadingSlash(),
-        builder: (context, state) => RideDriverAssignedScreen(),
-      ),
+
       GoRoute(
         name: AppRoutes.rideFindingScreen,
         path: AppRoutes.rideFindingScreen.withLeadingSlash(),
         builder: (context, state) => Sizer(
           builder: (context, orientation, deviceType) {
-            final params = state.extra == null
-                ? BookingResponseModel()
-                : state.extra as BookingResponseModel;
-            return RideFindingScreen(rideData: params);
+            // final BookingResponseModel extraData = BookingResponseModel();
+            // return RideFindingScreen(rideData: extraData);
+            return DriverTrackingScreen(
+              // rideId:"a9e585096f9346eafcca9fbccb44ee0a"
+              rideId: state.extra as String,
+            );
           },
         ),
       ),
-      GoRoute(
-        name: AppRoutes.rideStatusScreen,
-        path: AppRoutes.rideStatusScreen.withLeadingSlash(),
-        builder: (context, state) => Sizer(
-          builder: (context, orientation, deviceType) {
-            return RideStatusScreen();
-          },
-        ),
-      ),
+      // GoRoute(
+      //   name: AppRoutes.rideStatusScreen,
+      //   path: AppRoutes.rideStatusScreen.withLeadingSlash(),
+      //   builder: (context, state) => Sizer(
+      //     builder: (context, orientation, deviceType) {
+      //       final isHistory = state.extra as bool? ?? true;
+      //       return UserRideMap(isHistory: isHistory);
+      //     },
+      //   ),
+      // ),
       GoRoute(
         name: AppRoutes.manageRideScreen,
         path: AppRoutes.manageRideScreen.withLeadingSlash(),
@@ -216,9 +220,15 @@ class AppRouter {
       GoRoute(
         name: AppRoutes.rideCompletedScreen,
         path: AppRoutes.rideCompletedScreen.withLeadingSlash(),
-        builder: (context, state) =>
-            RideCompletedScreen(rideData: state.extra as Map<String, dynamic>?),
+        builder: (context, state) {
+          // Handle null or invalid extra gracefully
+          final rideData = state.extra is RideStatusModel
+              ? state.extra as RideStatusModel
+              : RideStatusModel();
+          return RideCompletedScreen(rideData: rideData);
+        },
       ),
+
       GoRoute(
         name: AppRoutes.locationStepper,
         path: AppRoutes.locationStepper.withLeadingSlash(),
@@ -226,20 +236,60 @@ class AppRouter {
           locationsState: state.extra as SelectedLocationsState,
         ),
       ),
+
       GoRoute(
-        name: AppRoutes.rideReceivedScreen,
-        path: AppRoutes.rideReceivedScreen.withLeadingSlash(),
-        builder: (context, state) => const RideReceivedScreen(),
+        name: AppRoutes.uploadProfilePicture,
+        path: AppRoutes.uploadProfilePicture.withLeadingSlash(),
+        builder: (context, state) => UploadProfilePhotoScreen(),
+      ),
+
+      // GoRoute(
+      //   path: AppRoutes.rideToPickupScreen.withLeadingSlash(),
+      //   name: AppRoutes.rideToPickupScreen,
+      //   builder: (context, state) {
+      //     String? rideGuid;
+
+      //     // check type safety
+      //     if (state.extra is Map<String, dynamic>) {
+      //       rideGuid =
+      //           (state.extra as Map<String, dynamic>)['rideGuid'] as String?;
+      //     } else if (state.extra is String) {
+      //       rideGuid = state.extra as String?;
+      //     }
+
+      //     return UserRideMap(isHistory: false, rideGuid: rideGuid);
+      //   },
+      // ),
+      GoRoute(
+        name: AppRoutes.dashboard,
+        path: AppRoutes.dashboard.withLeadingSlash(),
+        builder: (context, state) => DashboardScreen(),
       ),
       GoRoute(
-        path: AppRoutes.rideToPickupScreen.withLeadingSlash(),
-        name: AppRoutes.rideToPickupScreen,
-        builder: (context, state) => RideToPickupScreen(),
+        name: MyActivityScreen.routeName.withLeadingSlash(),
+        path: MyActivityScreen.routeName,
+        builder: (context, state) => MyActivityScreen(),
       ),
       GoRoute(
-        path: AppRoutes.rideToDestinationScreen.withLeadingSlash(),
-        name: AppRoutes.rideToDestinationScreen,
-        builder: (context, state) => RideToDestinationScreen(),
+        path: AppRoutes.comingSoon,
+        builder: (context, state) {
+          final serviceName = state.extra as String? ?? "Coming Soon";
+          return ComingSoonScreen(serviceName: serviceName);
+        },
+      ),
+      GoRoute(
+        path: '/add-address',
+        builder: (context, state) => const AddAddressScreen(),
+      ),
+      GoRoute(
+        path: '/fullscreen-map',
+        builder: (context, state) {
+          final Map<String, dynamic> extra = state.extra as Map<String, dynamic>;
+          return FullScreenMapScreen(
+            coordinates: extra['coordinates'] as List<LatLng>,
+            currentLocation: extra['currentLocation'] as LatLng,
+          );
+        },
       ),
     ],
   );
@@ -248,6 +298,7 @@ class AppRouter {
 class AppRoutes {
   static const String splash = 'splash';
   static const String welcome = 'welcome';
+  static const String comingSoon = '/coming-soon';
 
   static const String setPassword = 'setPassword';
   static const String setProfile = 'setProfile';
@@ -298,7 +349,11 @@ class AppRoutes {
   static const String paymentOptionsScreen = 'paymentOptionsScreen';
   static const String rideConfirmScreen = 'rideConfirmScreen';
   static const String rideStatusScreen = 'rideStatusScreen';
+  static const String rideFindingHistoryScreen = 'rideFindingHistoryScreen';
   static const String rideFindingScreen = 'rideFindingScreen';
+  static const String activeRideScreen = 'activeRideScreen';
+  static const String historyRideScreen = 'historyRideScreen';
+
   static const String manageRideScreen = 'manageRideScreen';
   static const String rideReservedScreen = 'rideReservedScreen';
   static const String rideDriverAssignedScreen = 'rideDriverAssignedScreen';
@@ -307,6 +362,9 @@ class AppRoutes {
   static const String rideReceivedScreen = 'rideReceivedScreen';
   static const String rideToPickupScreen = 'rideToPickupScreen';
   static const String rideToDestinationScreen = 'rideToDestinationScreen';
+  static const String userRideMapHistory = 'userRideMapHistory';
+
+  static const String dashboard = 'dashboard';
 }
 
 extension AddLeadingSlash on String {

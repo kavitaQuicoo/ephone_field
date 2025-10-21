@@ -1,21 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:quicoo_driver_app/core/constants/app_constants.dart' show AppConstants;
+import 'package:quicoo_driver_app/core/constants/app_constants.dart'
+    show AppConstants;
 import 'package:quicoo_driver_app/core/constants/app_styles.dart';
 import 'package:quicoo_driver_app/core/constants/static_svg.dart';
 import 'package:quicoo_driver_app/core/navigation/routes.dart';
 import 'package:quicoo_driver_app/core/widgets/beautiful_alert.dart';
 import 'package:quicoo_driver_app/features/bookRide/models/vehicle.dart';
 import 'package:quicoo_driver_app/features/bookRide/presentation/screens/add_addrees_screen.dart';
-import 'package:quicoo_driver_app/features/bookRide/presentation/screens/add_stop_screen.dart';
 import 'package:quicoo_driver_app/features/bookRide/presentation/screens/choose_ride_screen.dart';
 import 'package:quicoo_driver_app/features/bookRide/presentation/services/ride_options_service.dart';
+import 'package:quicoo_driver_app/features/bookRide/presentation/widgets/stop_tile.dart';
 import 'package:quicoo_driver_app/features/bookRide/presentation/widgets/toggle_actionbtn.dart';
-import 'package:quicoo_driver_app/features/bookRide/provider/book_ride_provider.dart';
 import 'package:quicoo_driver_app/features/bookRide/provider/current_location_provider.dart';
+import 'package:quicoo_driver_app/features/bookRide/provider/ride_navigation_handler.dart';
 import 'package:quicoo_driver_app/features/bookRide/provider/ride_options_provider.dart';
 import 'package:quicoo_driver_app/features/bookRide/provider/ride_status_provider.dart';
 import 'package:quicoo_driver_app/features/bookRide/provider/select_payment_method_provider.dart';
@@ -25,8 +27,8 @@ import 'package:quicoo_driver_app/features/bookRide/provider/selected_vehicle_pr
 import 'package:quicoo_driver_app/features/bookRide/providers/cancel_ride_provider.dart';
 import 'package:quicoo_driver_app/features/bookRide/providers/update_estimate_provider.dart';
 import 'package:quicoo_driver_app/features/map/nb_mp_widget.dart';
-import 'package:quicoo_driver_app/features/map/ride_received_screen.dart';
-import 'package:quicoo_driver_app/features/map/shared_ride_map.dart';
+
+import 'package:quicoo_driver_app/features/my_activity_screen/models/earning_model.dart';
 
 class ManageRideScreen extends ConsumerStatefulWidget {
   const ManageRideScreen({Key? key}) : super(key: key);
@@ -52,6 +54,68 @@ class _ManageRideScreenState extends ConsumerState<ManageRideScreen> {
   @override
   void initState() {
     super.initState();
+    _initializeControllers();
+  }
+
+  void _initializeControllers() {
+    // Check if we have ride status data (for history rides)
+    final rideStatusState = ref.read(rideStatusProvider);
+
+    if (rideStatusState?.data?.coordinates != null &&
+        rideStatusState!.data!.coordinates!.isNotEmpty) {
+      // Use ride status coordinates for history rides
+      _initializeFromRideStatus(rideStatusState.data!.coordinates!);
+    } else {
+      // Use location provider for current booking
+      _initializeFromLocationProvider();
+    }
+  }
+
+  void _initializeFromRideStatus(List<CoordinateInfo> coordinates) {
+    stopControllers = [];
+
+    // Find pickup (first coordinate with pickup/origin label)
+    final pickupCoord = coordinates.firstWhere(
+      (coord) =>
+          coord.label?.toLowerCase() == 'pickup' ||
+          coord.label?.toLowerCase() == 'origin',
+      orElse: () => coordinates.first,
+    );
+
+    // Find destination (last coordinate with destination/drop label)
+    final destinationCoord = coordinates.lastWhere(
+      (coord) =>
+          coord.label?.toLowerCase() == 'destination' ||
+          coord.label?.toLowerCase() == 'drop',
+      orElse: () => coordinates.last,
+    );
+
+    // Add pickup
+    stopControllers.add(
+      TextEditingController(
+        text: pickupCoord.address ?? pickupCoord.label ?? "Pickup Location",
+      ),
+    );
+
+    // Add intermediate stops (exclude pickup and destination)
+    for (final coord in coordinates) {
+      if (coord != pickupCoord && coord != destinationCoord) {
+        stopControllers.add(
+          TextEditingController(text: coord.address ?? coord.label ?? "Stop"),
+        );
+      }
+    }
+
+    // Add destination
+    stopControllers.add(
+      TextEditingController(
+        text:
+            destinationCoord.address ?? destinationCoord.label ?? "Destination",
+      ),
+    );
+  }
+
+  void _initializeFromLocationProvider() {
     final locationsState = ref.read(selectedLocationsProvider);
 
     // Initialize with pickup and destination
@@ -70,7 +134,7 @@ class _ManageRideScreenState extends ConsumerState<ManageRideScreen> {
   }
 
   void _addStop() {
-    if (stopControllers.length >= 7) {
+    if (stopControllers.length >= 4) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("You can add max 5 stops only")),
       );
@@ -175,7 +239,7 @@ class _ManageRideScreenState extends ConsumerState<ManageRideScreen> {
     );
   }
 
-  void _handleCancelRide(String reason) async {
+  Future<void> _handleCancelRide(String reason) async {
     // Close cancel reason bottom sheet
     Navigator.pop(context);
     setState(() => _showMainSheet = true);
@@ -185,13 +249,12 @@ class _ManageRideScreenState extends ConsumerState<ManageRideScreen> {
       context: context,
       barrierDismissible: false,
       builder: (BuildContext dialogContext) {
-        return AlertDialog(
+        return const AlertDialog(
           backgroundColor: Colors.white,
-          content: Container(
+          content: SizedBox(
             height: 120,
             width: 120,
-            padding: const EdgeInsets.all(20),
-            child: const Center(child: CircularProgressIndicator()),
+            child: Center(child: CircularProgressIndicator()),
           ),
         );
       },
@@ -199,19 +262,55 @@ class _ManageRideScreenState extends ConsumerState<ManageRideScreen> {
 
     try {
       final cancelState = ref.read(cancelRideProvider.notifier);
-      final locationState = ref.read(locationProvider);
-      // final rideGuid = "f59197c52b9f08573eebbe49c27cde70";
 
-      final rideGuid =
-          ref.watch(bookRideProvider).data!.data!.rideGuid ?? '----';
+      // 1️⃣ Get ride GUID
+      String? rideGuid;
+      final hasActiveRide = await ref.read(rideStartupCheckProvider.future);
 
-      if (locationState.position == null) {
-        await ref.read(locationProvider.notifier).getCurrentLocation();
+      if (hasActiveRide && mounted) {
+        rideGuid = ref.read(rideStatusProvider)?.data?.rideGuid;
       }
 
-      final position = locationState.position;
+      if (rideGuid == null) {
+        Navigator.pop(context);
+        await BeautifulAlert.show(
+          context: context,
+          title: 'Error',
+          message: 'Unable to find ride information',
+          isError: true,
+        );
+        return;
+      }
+
+      // 2️⃣ Get current location safely
+      Position? position;
+      String address = "Unknown location";
+
+      final locationAsync = ref.read(locationProvider);
+
+      // Wait if location not ready
+      if (locationAsync is AsyncData<LocationState>) {
+        position = locationAsync.value.position;
+        address = locationAsync.value.locationName ?? "Unknown location";
+      }
+
+      // Request location if null
       if (position == null) {
-        Navigator.pop(context); // Close loading
+        await ref.read(locationProvider.notifier).updateCurrentLocation();
+        final updatedLocation = ref.read(locationProvider);
+        if (updatedLocation is AsyncData<LocationState>) {
+          position = updatedLocation.value.position;
+          address = updatedLocation.value.locationName ?? "Unknown location";
+        }
+      }
+
+      // Fallback to Geolocator
+      position ??= await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+
+      if (position == null) {
+        Navigator.pop(context);
         Fluttertoast.showToast(
           msg: "Unable to get current location",
           backgroundColor: Colors.red,
@@ -219,22 +318,21 @@ class _ManageRideScreenState extends ConsumerState<ManageRideScreen> {
         return;
       }
 
+      // 3️⃣ Cancel ride API call
       await cancelState.cancelRide(
-        rideGuid: rideGuid!,
-        // rideGuid: "ce3bf4dbd47787f969de6b709d685840",
+        rideGuid: rideGuid,
         endWaypointIndex: 3,
         endCoordinate: {
           "lat": position.latitude,
           "lng": position.longitude,
-          "address": locationState.locationAddress ?? "Unknown location",
+          "address": address,
         },
         endReason: reason,
       );
 
-      // Close loading dialog
-      Navigator.pop(context);
+      Navigator.pop(context); // Close loading dialog
 
-      // Check the final state
+      // 4️⃣ Show result
       final cancelResponse = ref.read(cancelRideProvider);
 
       if (cancelResponse.isSuccess) {
@@ -243,7 +341,6 @@ class _ManageRideScreenState extends ConsumerState<ManageRideScreen> {
           title: 'Success',
           message: 'Ride cancelled successfully',
           onConfirm: () {
-            // Use replaceAll to avoid stack issues
             context.replaceNamed(AppRoutes.rideLocationScreen);
           },
         );
@@ -255,8 +352,9 @@ class _ManageRideScreenState extends ConsumerState<ManageRideScreen> {
           isError: true,
         );
       }
-    } catch (e) {
+    } catch (e, st) {
       Navigator.pop(context); // Close loading dialog
+      debugPrint("Cancel Ride Error: $e\n$st");
       await BeautifulAlert.show(
         context: context,
         title: 'Error',
@@ -370,6 +468,8 @@ class _ManageRideScreenState extends ConsumerState<ManageRideScreen> {
   }
 
   Future<void> _updateEstimate(BuildContext context, WidgetRef ref) async {
+    // Check if we're working with ride status or location provider
+    final rideStatusState = ref.read(rideStatusProvider);
     final locationsState = ref.read(selectedLocationsProvider);
     final selectedVehicle = ref.read(selectedVehicleProvider);
     final estimateGuid = ref.read(selectedEstimateGuidProvider);
@@ -399,13 +499,34 @@ class _ManageRideScreenState extends ConsumerState<ManageRideScreen> {
     );
 
     try {
+      // Use coordinates from ride status if available, otherwise from location provider
+      List<CoordinateInfo> coordinates;
+      if (rideStatusState?.data?.coordinates != null &&
+          rideStatusState!.data!.coordinates!.isNotEmpty) {
+        // Convert from ride status coordinates
+        coordinates = rideStatusState.data!.coordinates!
+            .map(
+              (coord) => CoordinateInfo(
+                lat: coord.lat,
+                lng: coord.lng,
+                label: coord.label,
+                address: coord.address,
+                distance: coord.distance,
+              ),
+            )
+            .toList();
+      } else {
+        // Use location provider coordinates
+        coordinates = locationsState.allCoordinates;
+      }
+
       final response = await ref
           .read(updateEstimateProvider.notifier)
           .updateEstimate(
             estimateGuid: estimateGuid,
             countryCode: 'AU',
             stateCode: 'VIC',
-            coordinates: locationsState.allCoordinates,
+            coordinates: coordinates,
             vehicleGuid: selectedVehicle?.vehicleGuid ?? '',
           );
 
@@ -441,6 +562,7 @@ class _ManageRideScreenState extends ConsumerState<ManageRideScreen> {
         baseFare: response.baseCharges?.baseFare ?? 0.0,
         driversCount: 1,
         estimatedFare: response.summary?.totalFare ?? 0.0,
+        fareBreakdown: {},
       );
 
       ref.read(selectedVehicleProvider.notifier).setVehicle(updatedVehicle);
@@ -473,13 +595,13 @@ class _ManageRideScreenState extends ConsumerState<ManageRideScreen> {
       child: Scaffold(
         body: Stack(
           children: [
-           Positioned.fill(
-            child: NbMapWidget(
-              apiKey: AppConstants.nextBillionKey,
-              // onLocationPicked: (latlng) {},
+            Positioned.fill(
+              child: NbMapWidget(
+                apiKey: AppConstants.nextBillionKey,
+                // onLocationPicked: (latlng) {},
+              ),
             ),
-          ),
-            
+
             if (_showMainSheet)
               // Top-attached Bottom Sheet (white container)
               Align(
@@ -772,8 +894,6 @@ class _ManageRideScreenState extends ConsumerState<ManageRideScreen> {
                   ),
                 ),
               ),
-        
-        
           ],
         ),
       ),

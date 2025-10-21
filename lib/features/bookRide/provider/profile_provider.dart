@@ -45,7 +45,9 @@ class PaymentUpdateNotifier extends StateNotifier<AsyncValue<String>> {
     required String paymentMethod,
     String? stripePaymentMethodId,
     String? stripePaymentMethodType,
-    String? userGuid
+    String? userGuid,
+    String? paymentLast4,
+    String? paymentBrand,
   }) async {
     state = const AsyncValue.loading();
     try {
@@ -55,6 +57,8 @@ class PaymentUpdateNotifier extends StateNotifier<AsyncValue<String>> {
         "paymentMethod": paymentMethod,
         if (stripePaymentMethodId != null) "stripePaymentMethodId": stripePaymentMethodId,
         if (stripePaymentMethodType != null) "stripePaymentMethodType": stripePaymentMethodType,
+        if (paymentLast4 != null) "paymentLast4": paymentLast4,
+        if (paymentBrand != null) "paymentBrand": paymentBrand,
       };
       final response = await APIService.instance.request<Map<String, dynamic>>(
         '/users/profile?includeSetupIntent=Yes',

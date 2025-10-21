@@ -29,7 +29,7 @@ class RideEstimateState {
 class RideEstimateNotifier extends StateNotifier<RideEstimateState> {
   RideEstimateNotifier() : super(RideEstimateState());
 
-  Future<void> getFareEstimate(Map<String, dynamic> request) async {
+  Future<Map<String, dynamic>?> getFareEstimate(Map<String, dynamic> request) async {
     state = state.copyWith(isLoading: true, error: null);
     debugPrint('Getting fare estimate with request: $request');
 
@@ -39,23 +39,28 @@ class RideEstimateNotifier extends StateNotifier<RideEstimateState> {
         DioMethod.post,
         param: request,
         fromJson: (json) {
-        
+          debugPrint('Estimate API Response: $json');
           return json;
         },
       );
 
-     
+      debugPrint('Estimate Response Code: ${response.responseCode}, Message: ${response.message}');
 
       if (response.responseCode == 0 || response.responseCode == 200) {
         state = state.copyWith(
           data: response.data,
           isLoading: false,
         );
+        print("=====> Fare Estimate Data: ${response.data!['coordinates']}");
+
+        return response.data;
       } else {
         state = state.copyWith(
           error: response.message ?? 'Failed to get fare estimate',
           isLoading: false,
         );
+
+        return null;
       }
     } catch (e) {
       debugPrint('Error getting fare estimate: $e');
@@ -63,6 +68,8 @@ class RideEstimateNotifier extends StateNotifier<RideEstimateState> {
         error: e.toString(),
         isLoading: false,
       );
+
+      return null;
     }
   }
 }

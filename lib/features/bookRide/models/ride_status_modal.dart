@@ -1,3 +1,5 @@
+import 'package:quicoo_driver_app/features/my_activity_screen/models/earning_model.dart';
+
 class RideStatusModel {
   final int? responseCode;
   final String? message;
@@ -35,8 +37,19 @@ class RideData {
   final String? status;
   final Driver? driver;
   final Vehicle? vehicle;
+  final List<CoordinateInfo>? coordinates;
+  final double? totalFare;
+  final String? currency;
+  final String? otp;
+  final String? rideCompletedMins;
+  final String? vehicleType;
+  final String? paymentBrand;
+  final String? paymentLast4;
 
   RideData({
+    this.paymentLast4,
+    this.paymentBrand,
+    this.vehicleType,
     this.rideGuid,
     this.bookedAt,
     this.arrivedAt,
@@ -45,10 +58,18 @@ class RideData {
     this.status,
     this.driver,
     this.vehicle,
+    this.coordinates,
+    this.totalFare,
+    this.currency,
+    this.otp,
+    this.rideCompletedMins,
   });
 
   factory RideData.fromJson(Map<String, dynamic> json) {
     return RideData(
+      paymentLast4: _asString(json['paymentLast4']),
+      paymentBrand: _asString(json['paymentBrand']),
+      vehicleType: _asString(json['vehicleType']),
       rideGuid: _asString(json['rideGuid']),
       bookedAt: _asString(json['bookedAt']),
       arrivedAt: _asString(json['arrivedAt']),
@@ -61,11 +82,23 @@ class RideData {
       vehicle: json['vehicle'] != null && (json['vehicle'] as Map).isNotEmpty
           ? Vehicle.fromJson(json['vehicle'])
           : null,
+      coordinates: (json['coordinates'] as List<dynamic>?)
+          ?.map((e) => CoordinateInfo.fromJson(e))
+          .toList(),
+      totalFare: (json['totalFare'] != null)
+          ? double.tryParse(json['totalFare'].toString())
+          : null,
+      currency: _asString(json['currency']),
+      otp: _asString(json['otp']),
+      rideCompletedMins: _asString(json['rideCompletedMins']),
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
+      "paymentLast4": paymentLast4,
+      "paymentBrand": paymentBrand,
+      "vehicleType": vehicleType,
       "rideGuid": rideGuid,
       "bookedAt": bookedAt,
       "arrivedAt": arrivedAt,
@@ -74,6 +107,11 @@ class RideData {
       "status": status,
       "driver": driver?.toJson(),
       "vehicle": vehicle?.toJson(),
+      "coordinates": coordinates?.map((e) => e.toJson()).toList(),
+      "totalFare": totalFare,
+      "currency": currency,
+      "otp": otp,
+      "rideCompletedMins": rideCompletedMins,
     };
   }
 }
@@ -136,6 +174,7 @@ class Vehicle {
   final String? vehicleRegNumber;
   final String? vehicleColor;
   final String? makeName;
+  final String? vehicleType;
 
   Vehicle({
     this.vehicleModel,
@@ -143,6 +182,7 @@ class Vehicle {
     this.vehicleRegNumber,
     this.vehicleColor,
     this.makeName,
+    this.vehicleType,
   });
 
   factory Vehicle.fromJson(Map<String, dynamic> json) {
@@ -152,6 +192,7 @@ class Vehicle {
       vehicleRegNumber: _asString(json['vehicleRegNumber']),
       vehicleColor: _asString(json['vehicleColor']),
       makeName: _asString(json['makeName']),
+      vehicleType: _asString(json['vehicleType']),
     );
   }
 
@@ -162,9 +203,12 @@ class Vehicle {
       "vehicleRegNumber": vehicleRegNumber,
       "vehicleColor": vehicleColor,
       "makeName": makeName,
+      "vehicleType": vehicleType,
     };
   }
 }
+
+
 
 /// Helper function to normalize null / "" values
 String? _asString(dynamic value) {

@@ -4,6 +4,7 @@ import '../models/vehicle.dart';
 import '../models/vehicle_request.dart';
 import '../../../core/api/api_service.dart';
 
+/// --------------------- Vehicle State ---------------------
 class VehicleState {
   final List<Vehicle> vehicles;
   final bool isLoading;
@@ -28,8 +29,12 @@ class VehicleState {
   }
 }
 
+/// --------------------- Vehicle Notifier ---------------------
 class VehicleNotifier extends StateNotifier<VehicleState> {
   VehicleNotifier() : super(VehicleState());
+
+  /// Store API-level datetime
+  DateTime? localDateTime;
 
   Future<void> fetchVehicles(VehicleRequest request) async {
     state = state.copyWith(isLoading: true, error: null);
@@ -41,36 +46,41 @@ class VehicleNotifier extends StateNotifier<VehicleState> {
         DioMethod.post,
         param: request.toJson(),
         fromJson: (json) {
-        
-          final data = json;
-          final vehicles = data['vehicles'] as List?;
-          if (vehicles == null || vehicles.isEmpty) {
-            throw 'No vehicles available';
-          }
+          debugPrint('Raw API Response: $json');
           
-          // Update global totals
+          // The response itself is the data, no 'data' wrapper
+          final data = json as Map<String, dynamic>;
+          debugPrint('Parsed data: $data');
+
+          // Parse API-level datetime (if exists)
+          final dtStr = data['localDateTime'] as String?;
+          localDateTime = dtStr != null ? DateTime.parse(dtStr) : null;
+
+          // Parse vehicle list
+          final vehiclesJson = data['vehicles'] as List?;
+          if (vehiclesJson == null) throw 'Invalid vehicles format';
+
+          debugPrint('Vehicles JSON length: ${vehiclesJson.length}');
+
           Vehicle.updateTotalsFromJson(data);
+
+          final vehicleList = vehiclesJson
+              .map((v) => Vehicle.fromJson(v, dt: localDateTime))
+              .toList();
           
-          // Map vehicle data with all details
-          return vehicles.map((v) {
-            final vehicleDetails = v as Map<String, dynamic>;
-            return Vehicle(
-              vehicleGuid: vehicleDetails['vehicleGuid']?.toString() ?? '',
-              vehicleType: vehicleDetails['vehicleType']?.toString() ?? '',
-              vehicleDesc: vehicleDetails['vehicleDesc']?.toString() ?? '',
-              maxPassengers: vehicleDetails['maxPassengers']?.toString() ?? '0',
-              baseFare: (vehicleDetails['baseFare'] as num?)?.toDouble() ?? 0.0,
-              driversCount: (vehicleDetails['driversCount'] as num?)?.toInt() ?? 0,
-              estimatedFare: (vehicleDetails['estimatedFare'] as num?)?.toDouble() ?? 0.0,
-            );
-          }).toList();
+          debugPrint('Parsed vehicles count: ${vehicleList.length}');
+          return vehicleList;
         },
       );
 
       debugPrint('Response Code: ${response.responseCode}, Message: ${response.message}');
+      debugPrint('Response data type: ${response.data.runtimeType}');
+      debugPrint('Response data: ${response.data}');
 
       if (response.responseCode == 0 || response.responseCode == 200) {
         final vehicles = response.data ?? [];
+        debugPrint('Final vehicles count: ${vehicles.length}');
+        
         if (vehicles.isEmpty) {
           state = state.copyWith(
             vehicles: [],
@@ -78,31 +88,24 @@ class VehicleNotifier extends StateNotifier<VehicleState> {
             isLoading: false,
           );
         } else {
-          state = state.copyWith(
-            vehicles: vehicles,
-            isLoading: false,
-          );
+          state = state.copyWith(vehicles: vehicles, isLoading: false);
+          debugPrint('State updated with ${vehicles.length} vehicles');
         }
       } else {
-        state = state.copyWith(
-          error: response.message,
-          isLoading: false,
-        );
+        state = state.copyWith(error: response.message, isLoading: false);
       }
     } catch (e) {
       debugPrint('Error fetching vehicles: $e');
-      final errorMessage = e.toString().contains('No vehicles available') 
+      final errorMessage = e.toString().contains('No vehicles available')
           ? 'No vehicles currently available in your area'
           : 'Failed to load vehicles: $e';
-          
-      state = state.copyWith(
-        error: errorMessage,
-        isLoading: false,
-      );
+
+      state = state.copyWith(error: errorMessage, isLoading: false);
     }
   }
 }
-
-final vehiclesProvider = StateNotifierProvider<VehicleNotifier, VehicleState>((ref) {
+final vehiclesProvider = StateNotifierProvider<VehicleNotifier, VehicleState>((
+  ref,
+) {
   return VehicleNotifier();
 });

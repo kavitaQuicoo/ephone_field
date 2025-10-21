@@ -1,9 +1,7 @@
-
 import 'package:core/core.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:quicoo_driver_app/core/error/server_exception.dart';
-
 
 class APIService {
   APIService._singleton() {
@@ -38,6 +36,8 @@ class APIService {
     formData,
     T Function(Map<String, dynamic>)? fromJson,
   }) async {
+    final fullUrl = _dio.options.baseUrl + endpoint;
+    print("➡️ Request: $method $fullUrl");
     try {
       late Response response;
 
@@ -55,13 +55,15 @@ class APIService {
           response = await _dio.delete(endpoint, data: param ?? formData);
           break;
       }
-   ;
+      // print("  ⬅️ Response [$fullUrl]: ${response.data}");
+      // print("=====status code: ${response.statusCode}");
       final int responseCode = response.data['responseCode'] ?? 200;
       final String serverMsg = response.data['message'] ?? '';
       final String type = _errorMessages[responseCode] ?? '';
       final Map<String, dynamic> data = response.data['data'];
 
-      if (responseCode==0||response.statusCode == 200 && responseCode == 200 ||
+      if (responseCode == 0 ||
+          response.statusCode == 200 && responseCode == 200 ||
           (responseCode >= 700 && responseCode < 800)) {
         return ApiResponse<T>(
           responseCode: responseCode,
@@ -89,13 +91,10 @@ class APIService {
     try {
       final response = await _dio.get(
         'https://api-staging.quicoo.com/users/profile',
-        options: Options(
-          headers: {'Authorization': 'Bearer $token'},
-        ),
+        options: Options(headers: {'Authorization': 'Bearer $token'}),
       );
       return response.statusCode == 200;
     } catch (e) {
-      
       return false;
     }
   }

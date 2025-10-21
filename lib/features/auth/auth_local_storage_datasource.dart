@@ -2,11 +2,10 @@ abstract class IAuthLocalStorageService {
   Future<void> saveAccessToken(String token);
   String? getAccessToken();
   Future<void> clearToken();
-  String? lastOnboardingScreen();
   Future<void> saveLastOnboardingScreen(String path);
+  String? lastOnboardingScreen();
+  Future<void> saveSkip(bool value);
+  bool? getSkip();
+
   Future<void> clearLastOnboardingScreen();
-  String? lastRideStatusUrl();
-  String? getLastRideGuid();
-  Future<void> setLastRideGuid(String rideGuid);
-  Future<void> clearLastRideGuid();
 }

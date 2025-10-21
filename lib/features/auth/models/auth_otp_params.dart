@@ -15,7 +15,7 @@ class AuthOtpParams {
 
   Map<String, dynamic> toMap() {
     return {
-      'roleType': roleType,
+      'roleType': 'User',
       'countryCode': countryCode,
       'identifier': identifier,
       'deviceType': deviceType,

@@ -1,5 +1,3 @@
-
-
 import '../constants/app_constants.dart';
 
 class ApiRequest {
@@ -61,4 +59,19 @@ class ApiRequest {
   static const String rideEnd = '/ride/driver/end';
   static const String rideCancel = '/ride/cancel';
   static const String rideRating = '/ride/rate';
+  static String earningReport(String from, String to) =>
+      "/drivers/earnings?from=$from&to=$to";
+  static activity(String from, String to, {int? pageNo, int? pageSize}) {
+    String url = '/users/activity?from=$from&to=$to';
+    
+    // Add pagination parameters if provided
+    if (pageNo != null) {
+      url += '&pageNo=$pageNo';
+    }
+    if (pageSize != null) {
+      url += '&pageSize=$pageSize';
+    }
+    
+    return url;
+  }
 }

@@ -10,6 +10,7 @@ import 'package:quicoo_driver_app/features/bookRide/models/vehicle_request.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:quicoo_driver_app/core/api/api_service.dart';
 import 'package:quicoo_driver_app/features/bookRide/models/vehicle_request.dart';
+import 'package:quicoo_driver_app/features/my_activity_screen/models/earning_model.dart';
 
 // ==================== STATE MODEL ====================
 class UpdateEstimateState {
@@ -297,7 +298,7 @@ class UpdateEstimateNotifier extends StateNotifier<UpdateEstimateState> {
     required String estimateGuid,
     required String countryCode,
     required String stateCode,
-    required List<Coordinate> coordinates,
+    required List<CoordinateInfo> coordinates,
     required String vehicleGuid,
   }) async {
     try {

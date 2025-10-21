@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:quicoo_driver_app/core/constants/app_styles.dart';
 import 'package:quicoo_driver_app/core/ui/colors.dart';
 import 'package:sizer/sizer.dart';
 
@@ -10,6 +11,7 @@ class CustomButton extends StatelessWidget {
   final BoxDecoration? buttonDecoration;
   final double? borderRadius;
   final VoidCallback? onTap;
+  final FontWeight fontWeight;
   const CustomButton({
     super.key,
     required this.title,
@@ -19,36 +21,20 @@ class CustomButton extends StatelessWidget {
     this.onTap,
     this.borderRadius,
     this.enabled = true,
+    this.fontWeight = FontWeight.w500,
   });
 
   @override
   Widget build(BuildContext context) {
-    final appBarColor = inverted ? AppColors.grey_500 : AppColors.green_500;
-    final appTextColor = inverted ? AppColors.green_500 : AppColors.grey_500;
-    return InkWell(
-      onTap: enabled ? onTap : null,
-      borderRadius: BorderRadius.circular(44.px),
-      child: Container(
-        height: 6.h,
-        width: 100.w,
-        decoration:
-            buttonDecoration ??
-            BoxDecoration(
-              color: enabled ? appBarColor : AppColors.grey_50,
-              borderRadius: BorderRadius.circular(borderRadius?.px ?? 44.px),
-            ),
-        child: Center(
-          child: Text(
-            title,
-            textAlign: TextAlign.center,
-            style:
-                textStyle ??
-                TextStyle(
-                  fontSize: 22.px,
-                  fontWeight: FontWeight.w500,
-                  color: enabled ? appTextColor : AppColors.grey_200,
-                ),
-          ),
+    return Container(
+      // height: 6.h,
+      width: 100.w,
+
+      child: Center(
+        child: ElevatedButton(
+          style: AppStyles.primaryButton,
+          onPressed: enabled ? onTap : null,
+          child: Text(title),
         ),
       ),
     );

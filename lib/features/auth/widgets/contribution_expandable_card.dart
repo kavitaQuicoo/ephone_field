@@ -10,12 +10,14 @@ class ContributionExpandableCard extends StatefulWidget {
   final ServiceModel service;
   final Function(ServiceModel selectedVehicle) onSelect;
   final List<ServiceModel> selectedServices;
+  final bool isDisabled;
   // ignore: prefer_const_constructors_in_immutables
   ContributionExpandableCard({
     super.key,
     required this.service,
     required this.onSelect,
     required this.selectedServices,
+    this.isDisabled = false,
   });
 
   @override
@@ -30,7 +32,7 @@ class _ContributionExpandableCardState
       padding: EdgeInsets.symmetric(vertical: 5),
       child: ContributionExpandableItem(
         isSelected: isSelected,
-       // tag: "Delivery",
+        // tag: "Delivery",
         title: name,
         subtitle: subt,
         // info: Text.rich(
@@ -64,105 +66,139 @@ class _ContributionExpandableCardState
       titleBuilder: (animationValue, easeInValue, isExpanded, toggleFunction) =>
           InkWell(
             borderRadius: BorderRadius.circular(10.px),
-            onTap: () => toggleFunction(animated: true),
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
-              width: 100.w,
-              decoration: BoxDecoration(
-                color: AppColors.grey_50.withAlpha(50),
-                borderRadius: BorderRadius.circular(10.px),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            onTap: widget.isDisabled
+                ? null
+                : () => toggleFunction(animated: true),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
+                  width: 100.w,
+                  decoration: BoxDecoration(
+                    color: widget.isDisabled
+                        ? Color.fromRGBO(27, 136, 162, 0.15)
+                        : AppColors.grey_50.withAlpha(50),
+                    borderRadius: BorderRadius.circular(10.px),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        widget.service.serviceName,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16.px,
-                          color: AppColors.grey_500,
-                        ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.service.serviceName,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16.px,
+                              color: widget.isDisabled
+                                  ? AppColors.grey_200
+                                  : AppColors.grey_500,
+                            ),
+                          ),
+                          SizedBox(height: 1.h),
+                          Text(
+                            widget.service.serviceDesc,
+                            style: TextStyle(
+                              color: AppColors.grey_200,
+                              fontSize: 12.px,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          // Row(
+                          //   children: [
+                          //     Text(
+                          //       "Age:",
+                          //       style: TextStyle(
+                          //         color: AppColors.grey_500,
+                          //         fontSize: 12.px,
+                          //         fontWeight: FontWeight.w500,
+                          //       ),
+                          //     ),
+                          //     SizedBox(width: 2.w),
+                          //     Text(
+                          //       "20+",
+                          //       style: TextStyle(
+                          //         color: AppColors.grey_200,
+                          //         fontSize: 12.px,
+                          //         fontWeight: FontWeight.w500,
+                          //       ),
+                          //     ),
+                          //   ],
+                          // ),
+                          // Row(
+                          //   children: [
+                          //     Text(
+                          //       "Vehicle:",
+                          //       style: TextStyle(
+                          //         color: AppColors.grey_500,
+                          //         fontSize: 12.px,
+                          //         fontWeight: FontWeight.w500,
+                          //       ),
+                          //     ),
+                          //     SizedBox(width: 2.w),
+                          //     Text(
+                          //       "Registered; 2009 or newer",
+                          //       style: TextStyle(
+                          //         color: AppColors.grey_200,
+                          //         fontSize: 12.px,
+                          //         fontWeight: FontWeight.w500,
+                          //       ),
+                          //     ),
+                          //   ],
+                          // ),
+                          // Text.rich(
+                          //   TextSpan(
+                          //     text: 'License:',
+                          //     style: TextStyle(
+                          //       color: AppColors.grey_500,
+                          //       fontSize: 12.px,
+                          //       fontWeight: FontWeight.w500,
+                          //     ),
+                          //     children: <InlineSpan>[
+                          //       TextSpan(
+                          //         text:
+                          //             ' Unrestricted in state driving license;\nhave held full Aus. license for 12+months',
+                          //         style: TextStyle(
+                          //           fontSize: 12.px,
+                          //           fontWeight: FontWeight.w500,
+                          //           color: AppColors.grey_200,
+                          //         ),
+                          //       ),
+                          //     ],
+                          //   ),
+                          // ),
+                        ],
                       ),
-                      SizedBox(height: 1.h),
-                      Text(
-                        widget.service.serviceDesc,
-                        style: TextStyle(
-                          color: AppColors.grey_200,
-                          fontSize: 12.px,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      // Row(
-                      //   children: [
-                      //     Text(
-                      //       "Age:",
-                      //       style: TextStyle(
-                      //         color: AppColors.grey_500,
-                      //         fontSize: 12.px,
-                      //         fontWeight: FontWeight.w500,
-                      //       ),
-                      //     ),
-                      //     SizedBox(width: 2.w),
-                      //     Text(
-                      //       "20+",
-                      //       style: TextStyle(
-                      //         color: AppColors.grey_200,
-                      //         fontSize: 12.px,
-                      //         fontWeight: FontWeight.w500,
-                      //       ),
-                      //     ),
-                      //   ],
-                      // ),
-                      // Row(
-                      //   children: [
-                      //     Text(
-                      //       "Vehicle:",
-                      //       style: TextStyle(
-                      //         color: AppColors.grey_500,
-                      //         fontSize: 12.px,
-                      //         fontWeight: FontWeight.w500,
-                      //       ),
-                      //     ),
-                      //     SizedBox(width: 2.w),
-                      //     Text(
-                      //       "Registered; 2009 or newer",
-                      //       style: TextStyle(
-                      //         color: AppColors.grey_200,
-                      //         fontSize: 12.px,
-                      //         fontWeight: FontWeight.w500,
-                      //       ),
-                      //     ),
-                      //   ],
-                      // ),
-                      // Text.rich(
-                      //   TextSpan(
-                      //     text: 'License:',
-                      //     style: TextStyle(
-                      //       color: AppColors.grey_500,
-                      //       fontSize: 12.px,
-                      //       fontWeight: FontWeight.w500,
-                      //     ),
-                      //     children: <InlineSpan>[
-                      //       TextSpan(
-                      //         text:
-                      //             ' Unrestricted in state driving license;\nhave held full Aus. license for 12+months',
-                      //         style: TextStyle(
-                      //           fontSize: 12.px,
-                      //           fontWeight: FontWeight.w500,
-                      //           color: AppColors.grey_200,
-                      //         ),
-                      //       ),
-                      //     ],
-                      //   ),
-                      // ),
+                      Assets.images.sedanLeftAngle.image(width: 20.w),
                     ],
                   ),
-                  Assets.images.sedanLeftAngle.image(width: 20.w),
-                ],
-              ),
+                ),
+
+                if (widget.isDisabled)
+                  Positioned.fill(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Color.fromRGBO(158, 158, 158, 0.6),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        'Coming Soon!',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 24,
+                          height: 29 / 24, // line-height / font-size = 1.208
+                          letterSpacing:
+                              -0.011 * 24, // Convert em to logical pixels
+                          color: Color(0xFF212121),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
       content: Column(
@@ -266,7 +302,7 @@ class _ContributionExpandableCardState
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 2.w),
             child: Text(
-              "Reminder: Drivers can enable or disable Q-Delivery, Q-Rental, Click & Collect services anytime via Manage Services.",
+              "Reminder: Drivers can enable or disable Q-Flexi, Q-Delivery, Click & Collect services anytime via Manage Services.",
               style: TextStyle(
                 color: AppColors.purple_300,
                 fontSize: 15.px,

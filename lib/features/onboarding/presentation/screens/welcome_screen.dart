@@ -1,272 +1,220 @@
-import 'package:ephone_field/ephone_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:quicoo_driver_app/state/country_app_state/country_app_state.dart';
-import 'package:quicoo_driver_app/models/country_data_model.dart' as countryModel;
-import 'package:quicoo_driver_app/core/navigation/routes.dart';
+import 'package:ephone_field/ephone_field.dart';
+import 'package:quicoo_driver_app/core/constants/app_styles.dart';
+import 'package:sizer/sizer.dart';
 import 'package:quicoo_driver_app/core/ui/colors.dart';
-import 'package:quicoo_driver_app/core/ui/widgets/custom_button.dart';
+import 'package:quicoo_driver_app/core/navigation/routes.dart';
 import 'package:quicoo_driver_app/features/auth/otp_cubit/otp_cubit.dart';
 import 'package:quicoo_driver_app/features/auth/screens/otp_verification_screen.dart';
-import 'package:quicoo_driver_app/gen/assets.gen.dart';
-import 'package:sizer/sizer.dart';
+import 'package:quicoo_driver_app/features/profile/providers/country_provider.dart';
+import 'package:quicoo_driver_app/models/country_data_model.dart'
+    as countryModel;
 
-class WelcomeScreen extends StatefulWidget {
+final isPhoneEmailAddedProvider = StateProvider<bool>((ref) => false);
+
+class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key});
 
   @override
-  State<WelcomeScreen> createState() => _WelcomeScreenState();
+  ConsumerState<WelcomeScreen> createState() => _WelcomeScreenState();
 }
 
-class _WelcomeScreenState extends State<WelcomeScreen> {
-  late ValueNotifier<bool> isPhoneEmailAdded;
-  late ValueNotifier<countryModel.Country> country;
-  final TextEditingController loginController = TextEditingController();
-  @override
-  void initState() {
-    super.initState();
-    isPhoneEmailAdded = ValueNotifier<bool>(false);
+class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
+  final TextEditingController _controller = TextEditingController();
 
-    country = ValueNotifier(context.read<CountryAppState>().countries!.first);
+@override
+void dispose() {
+  // Remove listeners and check if controller is still attached
+  if (mounted) {
+    _controller.dispose();
   }
+  super.dispose();
+}
 
-  String? validateEmailOrPhone(String value) {
-    isPhoneEmailAdded.value = value.isNotEmpty;
-    final numberRegExp = RegExp(r'^\+?\d+$');
 
-    if (value.isNotEmpty) {
-      var isNumber = numberRegExp.hasMatch(value);
-      if (!isNumber) {
-        final emailRegExp = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
-        isPhoneEmailAdded.value = emailRegExp.hasMatch(value);
-      } else {
-        var maxLength = Country.values
-            .where((c) => c.name == country.value.countryName)
-            .first
-            .maxLength;
+  void _validate(String val, countryModel.CountryModel? country) {
+    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+    final phoneRegex = RegExp(r'^\+?\d+$');
 
-        isPhoneEmailAdded.value = value.startsWith('+')
-            ? maxLength == value.substring(3).length
-            : false;
-      }
+    final notifier = ref.read(isPhoneEmailAddedProvider.notifier);
+
+    if (emailRegex.hasMatch(val)) {
+      notifier.state = true;
+    } else if (phoneRegex.hasMatch(val) && country != null) {
+      notifier.state = val.length >= 8 && val.length <= 15;
+    } else {
+      notifier.state = false;
     }
-    return null; // Valid
   }
 
   @override
   Widget build(BuildContext context) {
-    var countries = context.read<CountryAppState>().countries!;
-    return Scaffold(
-      backgroundColor: AppColors.white,
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 3.w),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              SizedBox(height: 5.h),
-              Center(
-                child: Text(
-                  "Log in or\ncreate an account",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 28.px,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.grey_500,
-                  ),
-                ),
-              ),
-              SizedBox(height: 2.h),
-              InkWell(
-                borderRadius: BorderRadius.circular(44.px),
-                child: Container(
-                  height: 5.h,
-                  width: 100.w,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: AppColors.grey_200),
-                    borderRadius: BorderRadius.circular(44.px),
-                  ),
-                  child: Center(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Assets.images.gmail.image(width: 24.px, height: 24.px),
-                        SizedBox(width: 3.w),
-                        Text(
-                          "Sign in with Google",
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 13.px,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.grey_500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(height: 2.0.h),
-              // ElevatedButton(onPressed: (){
-              //   context.read<OnboardingState>().triggerGetData();
-              // }, child: Text("data")),
-              InkWell(
-                borderRadius: BorderRadius.circular(44.px),
-                child: Container(
-                  height: 5.h,
-                  width: 100.w,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: AppColors.grey_200),
-                    borderRadius: BorderRadius.circular(44.px),
-                  ),
-                  child: Center(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Assets.images.applelogo.image(
-                          width: 24.px,
-                          height: 24.px,
-                        ),
-                        SizedBox(width: 3.w),
-                        Text(
-                          "Sign in with Apple",
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 13.px,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.grey_500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(height: 4.h),
-              SizedBox(
-                height: 4.h,
-                child: EPhoneField(
-                  
-                  controller: loginController,
+    final countries = ref.watch(countryProvider);
+    final selectedCountry = ref.watch(selectedCountryProvider);
+    final isValid = ref.watch(isPhoneEmailAddedProvider);
 
-                  onChanged: (value) {
-                    validateEmailOrPhone(value);
-                  },
-                  initialCountry: countries
+    if (countries == null ||
+        countries.data == null ||
+        countries.data!.countries.isEmpty ||
+        selectedCountry == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+          child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                SizedBox(height: 6.h),
+                Center(
+                  child: Text(
+                    "Log in or\ncreate an account",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 28.px,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.grey_500,
+                    ),
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                EPhoneField(
+                  countryPickerButtonWidth: 70,
+                  controller: _controller,
+                  initialCountry: Country.values.firstWhere(
+                    (e) => e.name == selectedCountry.countryName,
+                    orElse: () => Country.india,
+                  ),
+                  countries: countries.data!.countries
                       .map(
-                        (e) => Country.values
-                            .where((c) => c.name == e.countryName)
-                            .first,
-                      )
-                      .toList()
-                      .first,
-                  spacing: 2.w,
-                  countries: countries
-                      .map(
-                        (e) => Country.values
-                            .where((c) => c.name == e.countryName)
-                            .first,
+                        (e) => Country.values.firstWhere(
+                          (c) => c.name == e.countryName,
+                          orElse: () => Country.india,
+                        ),
                       )
                       .toList(),
-                  pickerHeight: CountryPickerHeigth.h50,
-
-                  boxDecoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(40.sp),
-                    border: Border.all(color: AppColors.grey_100),
-                  ),
-                  countryPickerButtonPadding: EdgeInsets.symmetric(
-                    horizontal: 2.w,
-                    vertical: 1.h,
-                  ),
-                  onCountryChanged: (value) {
-                    country.value = countries
-                        .where((e) => e.countryName == value.name)
-                        .first;
+                  // spacing: 2.w,
+                  // boxDecoration: BoxDecoration(
+                  //   borderRadius: BorderRadius.circular(40),
+                  //   border: Border.all(color: AppColors.grey_100),
+                  // ),
+                  onChanged: (val) {
+                   if (!mounted) return;
+  _validate(val, selectedCountry);
+  setState(() {}); // refresh suffix icon safely
                   },
-
-                  countryPickerButtonWidth: 20.w,
-                  emptyLabelText: "",
-                  cursorColor: AppColors.green_500,
+                  onCountryChanged: (c) {
+                    final newCountry = countries.data!.countries.firstWhere(
+                      (x) => x.countryName == c.name,
+                    );
+                    ref.read(selectedCountryProvider.notifier).state = newCountry;
+                  },
+                  
                   decoration: InputDecoration(
-                    contentPadding: EdgeInsets.symmetric(
-                      vertical: 0.5.h,
-                      horizontal: 6.w,
+                    labelText: 'Email or Phone Number',
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
                     ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(40.sp),
-                      borderSide: BorderSide(color: AppColors.grey_100),
+                    hintText: '',
+                  labelStyle: const TextStyle(color: Color(0xFF999999),fontSize: 14,fontWeight: FontWeight.w500),
+                    hintStyle: const TextStyle(color: Color(0xFF999999),fontSize: 14,fontWeight: FontWeight.w500),
+                    // Border style (matches: border 1px solid #6A6A6A, radius 30)
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(30),
+                      borderSide: const BorderSide(
+                        color: Color(0xFF6A6A6A),
+                        width: 1,
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(40.sp),
-                      borderSide: BorderSide(color: AppColors.grey_100),
+                      borderRadius: BorderRadius.circular(30),
+                      borderSide: const BorderSide(
+                        color: Color(0xFF6A6A6A),
+                        width: 1,
+                      ),
                     ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(40.sp),
-                      borderSide: BorderSide(color: AppColors.grey_100),
-                    ),
-
-                    labelText: 'Enter Email or Phone Number',
-                    labelStyle: TextStyle(color: AppColors.grey_200),
-                  ),
-                ),
-              ),
-            
-              SizedBox(height: 8.h),
-              ValueListenableBuilder(
-                valueListenable: isPhoneEmailAdded,
-                builder: (context, value, child) {
-                  return BlocConsumer<OtpCubit, OtpState>(
-                    listener: (context, state) {
-                      state.maybeWhen(
-                        orElse: () {},
-                        initial: () {},
-                        loading: () {},
-                        success: (otp) {
-                          final location = GoRouter.of(
-                            context,
-                          ).currentRouteName;
-                          if (location != "otpVerification") {
-                            context.push(
-                              AppRoutes.otpVerification.withLeadingSlash(),
-                              extra: OtpVerificationScreenParams(
-                                countryCode: country.value.countryCode!,
-                                identifier: loginController.text,
-                                deviceToken:
-                                    'b2c86f4aa1bd7030ce37e8bd312c3ff69c867490aa1d1ee7ac305d7db69bba17',
+                    filled: true,
+                    fillColor: Colors.white,
+                    suffixIcon: _controller.text.isNotEmpty
+                        ? Padding(
+                            padding: const EdgeInsets.all(
+                              6.0,
+                            ), // similar to your padding:3px
+                            child: Container(
+                              width: 16,
+                              height: 16,
+                              decoration: BoxDecoration(
+                                color: const Color(
+                                  0xFFFAFAFA,
+                                ), // background: #FAFAFA
+                                shape: BoxShape.circle, // border-radius:16px
                               ),
-                            );
-                          }
-                        },
-                        otpVerified: (verified) {},
-                        error: (e) {},
-                      );
-                    },
-                    builder: (context, state) {
-                      return state.maybeWhen(
-                        orElse: () => CustomButton(
-                          title: "Sign In",
-                          enabled: value,
-                          onTap: () {
-                            context.read<OtpCubit>().sendOTP(
-                              countryCode: country.value.countryCode!,
-                              identifier: loginController.text,
-                            );
-                          },
-                        ),
-                        loading: () => const Center(
-                          child: CircularProgressIndicator(
-                            color: AppColors.black,
+                              child: IconButton(
+                                padding: EdgeInsets.zero,
+                                iconSize: 14, // fits nicely inside 16x16 box
+                                icon: const Icon(Icons.clear, color: Colors.grey),
+                                onPressed: () {
+                                  _controller.clear();
+                                  ref
+                                          .read(
+                                            isPhoneEmailAddedProvider.notifier,
+                                          )
+                                          .state =
+                                      false;
+                                  setState(() {});
+                                },
+                              ),
+                            ),
+                          )
+                        : null,
+                  ),
+                
+                ),
+                SizedBox(height: 4.h),
+                BlocConsumer<OtpCubit, OtpState>(
+                  listener: (context, state) {
+                    state.maybeWhen(
+                      success: (_) {
+                        context.push(
+                          AppRoutes.otpVerification.withLeadingSlash(),
+                          extra: OtpVerificationScreenParams(
+                            countryCode: selectedCountry.countryCode,
+                            identifier: _controller.text,
                           ),
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-            ],
+                        );
+                      },
+                      orElse: () {},
+                    );
+                  },
+                  builder: (context, state) {
+                    return state.maybeWhen(
+                      loading: () => const Center(
+                        child: CircularProgressIndicator(color: AppColors.black),
+                      ),
+                      orElse: () => ElevatedButton(
+                        onPressed:isValid? () {
+                          context.read<OtpCubit>().sendOTP(
+                            countryCode: selectedCountry.countryCode,
+                            identifier: _controller.text,
+                          );
+                        }:null,
+                        child: Text("Sign In"),
+                        style: AppStyles.primaryButton,
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),

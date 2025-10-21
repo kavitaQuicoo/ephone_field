@@ -5,8 +5,7 @@ final vehicleAssetsProvider = Provider<VehicleAssets>((ref) => VehicleAssets());
 
 /// Class that handles mapping vehicle types to their respective asset paths
 class VehicleAssets {
-  /// Returns the appropriate asset path for a vehicle type
-  String getAssetForType(String type) {
+  static String getAssetForType(String type) {
     switch (type.toLowerCase()) {
       case 'q-comfort': return 'assets/images/q_comfort.png';
       case 'q-xl': return 'assets/images/q_xl.png';

@@ -5,8 +5,8 @@ import 'package:quicoo_driver_app/core/logging/custom_logger.dart';
 import 'package:quicoo_driver_app/features/auth/models/auth_otp_params.dart';
 import 'package:quicoo_driver_app/features/auth/models/auth_otp_verify_params.dart';
 import 'package:quicoo_driver_app/features/auth/i_auth_api.dart';
+import 'package:quicoo_driver_app/features/profile/models/user_modal.dart';
 import 'package:quicoo_driver_app/injection_container.dart';
-import 'package:quicoo_driver_app/models/app_user_model.dart';
 
 class AuthApi implements IAuthApi {
   @override
@@ -17,6 +17,7 @@ class AuthApi implements IAuthApi {
       param: params.toMap(),
       fromJson: (data) {
         sl.get<AppLogger>().logger.d(data['otp']);
+        print("send otp =======================${data['otp']}");
         return data['otp'];
       },
     );
@@ -30,7 +31,6 @@ class AuthApi implements IAuthApi {
       ApiRequest.authVerify,
       DioMethod.post,
       fromJson: (data) {
-       
         return AppUserModel.fromJson(data);
       },
       param: params.toMap(),

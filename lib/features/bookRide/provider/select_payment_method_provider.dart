@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SelectPaymentMethodState {
-  final String icon;
+  final String? icon;
   final String label;
   final String method;
 
   const SelectPaymentMethodState({
-    this.icon = "assets/svg/visa.svg",
-    this.label = "select payment",
+    this.icon = null,
+    this.label = "Select Payment",
     this.method = "",
   });
 

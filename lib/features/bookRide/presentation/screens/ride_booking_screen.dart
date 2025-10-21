@@ -10,6 +10,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:quicoo_driver_app/core/constants/app_constants.dart';
 import 'package:quicoo_driver_app/core/constants/app_styles.dart';
 import 'package:quicoo_driver_app/core/constants/static_svg.dart';
+import 'package:quicoo_driver_app/core/helpers/formated_distance_utils.dart.dart';
 import 'package:quicoo_driver_app/core/navigation/routes.dart';
 import 'package:quicoo_driver_app/core/utils/custum_divider.dart';
 import 'package:quicoo_driver_app/features/bookRide/models/place_suggestion.dart';
@@ -22,6 +23,7 @@ import 'package:quicoo_driver_app/features/bookRide/provider/ride_options_provid
 import 'package:quicoo_driver_app/features/bookRide/provider/selected_locations_provider.dart';
 import 'package:quicoo_driver_app/features/bookRide/provider/current_location_provider.dart';
 import 'package:quicoo_driver_app/features/map/set_location_by_map.dart';
+import 'package:quicoo_driver_app/service/local_data/recent_locations_storage.dart';
 import 'package:sizer/sizer.dart';
 
 class RideBookingScreen extends ConsumerStatefulWidget {
@@ -50,17 +52,18 @@ class _RideBookingScreenState extends ConsumerState<RideBookingScreen> {
   void initState() {
     super.initState();
     _initializeLocation();
-    _initializePickupLocation();
 
+    // Move focus request to after frame is built
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      FocusScope.of(context).requestFocus(_destinationFocusNode);
+      if (mounted) {
+        FocusScope.of(context).requestFocus(_destinationFocusNode);
+      }
     });
   }
 
   Future<void> _initializeLocation() async {
-    await ref.read(locationProvider.notifier).requestPermission();
-    await ref.read(locationProvider.notifier).getCurrentLocation();
-    final locState = ref.read(locationProvider);
+    await ref.read(locationProvider.notifier).updateCurrentLocation();
+    final locState = ref.read(locationProvider).value!;
 
     setState(() {
       _currentLocation = locState.position != null
@@ -68,36 +71,29 @@ class _RideBookingScreenState extends ConsumerState<RideBookingScreen> {
           : null;
     });
 
+    // Check if we have the current location details
     if (locState.locationName != null &&
         locState.locationAddress != null &&
         locState.position != null) {
-      selectedPickupLocation = PlaceSuggestion(
+      // Create a PlaceSuggestion from current location
+      final currentLocationSuggestion = PlaceSuggestion(
         name: locState.locationName!,
         address: locState.locationAddress!,
         latitude: locState.position!.latitude,
         longitude: locState.position!.longitude,
         distance: locState.locationDistance ?? '0',
-        // distance: '5000',
       );
-      _selectPickupLocation(selectedPickupLocation!);
-    }
-  }
 
-  void _initializePickupLocation() {
-    if (widget.pickupLocation != null) {
-      final parts = widget.pickupLocation!.split('|');
-      if (parts.isNotEmpty) {
-        pickupController.text = parts[1];
-
-        if (parts.length > 2) {
-          final latLng = parts[2].split(',');
-          if (latLng.length == 2) {
-            final lat = double.tryParse(latLng[0]);
-            final lng = double.tryParse(latLng[1]);
-            if (lat != null && lng != null) {
-              _currentLocation = LatLng(lat, lng);
-            }
-          }
+      // If pickup is null or empty, assign the current location as pickup
+      final selectedLocations = ref.read(selectedLocationsProvider);
+      if (selectedLocations.pickup == null) {
+        selectedPickupLocation = currentLocationSuggestion;
+        _selectPickupLocation(selectedPickupLocation!);
+      } else {
+        // If pickup already exists, keep the existing selection
+        selectedPickupLocation = selectedLocations.pickup;
+        if (selectedPickupLocation != null) {
+          pickupController.text = selectedPickupLocation!.name;
         }
       }
     }
@@ -105,9 +101,11 @@ class _RideBookingScreenState extends ConsumerState<RideBookingScreen> {
 
   @override
   void dispose() {
+    // Cancel focus before disposal
+    _destinationFocusNode.unfocus();
+    _destinationFocusNode.dispose();
     pickupController.dispose();
     destinationController.dispose();
-    _destinationFocusNode.dispose();
     _debounceTimer?.cancel();
     super.dispose();
   }
@@ -138,13 +136,16 @@ class _RideBookingScreenState extends ConsumerState<RideBookingScreen> {
 
   void _selectPickupLocation(PlaceSuggestion suggestion) {
     setState(() {
-      pickupController.text = suggestion.address ?? suggestion.name;
+      pickupController.text = suggestion.name;
       selectedPickupLocation = suggestion;
       _showPickupSuggestions = false;
     });
 
     // Store in provider
     ref.read(selectedLocationsProvider.notifier).setPickup(suggestion);
+
+    // Save to recent locations
+    recentLocationsStorage.addRecentLocation(suggestion);
 
     // Check if both fields have content and navigate
     if (destinationController.text.isNotEmpty) {
@@ -161,6 +162,9 @@ class _RideBookingScreenState extends ConsumerState<RideBookingScreen> {
 
     // Store in provider
     ref.read(selectedLocationsProvider.notifier).setDestination(suggestion);
+
+    // Save to recent locations
+    recentLocationsStorage.addRecentLocation(suggestion);
   }
 
   void _navigateToChooseRideScreen() async {
@@ -183,7 +187,6 @@ class _RideBookingScreenState extends ConsumerState<RideBookingScreen> {
     }
 
     final coordinates = locationsState.allCoordinates;
-    print("===coordinates: ${jsonEncode(coordinates)}");
 
     Future.delayed(const Duration(milliseconds: 300), () {
       context.push(
@@ -198,27 +201,14 @@ class _RideBookingScreenState extends ConsumerState<RideBookingScreen> {
       return _buildRecentLocations();
     }
 
-    return Container(
-      margin: const EdgeInsets.only(top: 8),
-      constraints: const BoxConstraints(maxHeight: 300),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+    return SizedBox(
+      height: 35.h,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(height: 12),
           const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
+            padding: EdgeInsets.symmetric(horizontal: 0),
             child: Text(
               "Suggestions",
               style: TextStyle(
@@ -246,35 +236,37 @@ class _RideBookingScreenState extends ConsumerState<RideBookingScreen> {
   }
 
   Widget _buildRecentLocations() {
+    final recentLocations = recentLocationsStorage.getRecentLocations();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          "Recent Locations",
-          style: TextStyle(
-            fontFamily: "Poppins",
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
-            height: 1.0,
-            color: Colors.black,
+        if (recentLocations.isNotEmpty) ...[
+          const Text(
+            "Recent Locations",
+            style: TextStyle(
+              fontFamily: "Poppins",
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+              height: 1.0,
+              color: Colors.black,
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        const _RecentLocationTile(
-          title: "Circular Quay",
-          subtitle: "30 Pitt Street, Sydney Harbour Marriott, 2000",
-          distance: "12 Km",
-        ),
-        const _RecentLocationTile(
-          title: "Adelaide Oval",
-          subtitle: "War Memorial Dr, North Adelaide",
-          distance: "5.5 Km",
-        ),
-        const _RecentLocationTile(
-          title: "Semaphore Beach",
-          subtitle: "Esplanade, Semaphore, SA, 5019",
-          distance: "13 Km",
-        ),
+          const SizedBox(height: 12),
+          ...recentLocations.map(
+            (location) => _RecentLocationTile(
+              title: location.name,
+              subtitle: location.address ?? '',
+              distance: formatDistance(location.distance),
+              onTap: () => _showPickupSuggestions
+                  ? _selectPickupLocation(location)
+                  : _selectDestinationLocation(location),
+            ),
+          ),
+        ],
+
+        const SizedBox(height: 16),
+        // Map pin option
         ListTile(
           visualDensity: VisualDensity.compact,
           contentPadding: const EdgeInsets.symmetric(
@@ -295,11 +287,7 @@ class _RideBookingScreenState extends ConsumerState<RideBookingScreen> {
               color: Colors.black,
             ),
           ),
-          onTap: () {
-            setState(() {
-              setlocationByMap = true;
-            });
-          },
+          onTap: () => setState(() => setlocationByMap = true),
         ),
       ],
     );
@@ -391,9 +379,16 @@ class _RideBookingScreenState extends ConsumerState<RideBookingScreen> {
               ),
             ),
             destinationController.text.isNotEmpty
-                ? IconButton(
-                    icon: const Icon(Icons.close, color: Colors.black54),
-                    onPressed: () {
+                ? GestureDetector(
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 10, right: 10),
+                      child: Image.asset(
+                        "assets/images/close.png",
+                        width: 30,
+                        height: 30,
+                      ),
+                    ),
+                    onTap: () {
                       setState(() {
                         destinationController.clear();
                         selectedDestLocation = null;
@@ -428,7 +423,7 @@ class _RideBookingScreenState extends ConsumerState<RideBookingScreen> {
                     latLng.latitude!,
                     latLng.longitude!,
                   );
-                  pickupController.text = latLng.address ?? latLng.name;
+                  pickupController.text = latLng.name;
                   setlocationByMap = false;
                 });
               },
@@ -490,7 +485,7 @@ class _RideBookingScreenState extends ConsumerState<RideBookingScreen> {
                         ),
                         // Header
                         Padding(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Column(
                             children: [
                               Row(
@@ -517,7 +512,7 @@ class _RideBookingScreenState extends ConsumerState<RideBookingScreen> {
                               const RideOptionsSelector(),
                               const SizedBox(height: 16),
                               _buildLocationFields(),
-                              const SizedBox(height: 24),
+                              const SizedBox(height: 16),
                               // Add Stops button
                               Align(
                                 alignment: Alignment.centerLeft,
@@ -565,52 +560,62 @@ class _RideBookingScreenState extends ConsumerState<RideBookingScreen> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 24),
-                              // Option buttons
-                              SizedBox(
-                                width: double.infinity,
-                                child: Wrap(
-                                  alignment: WrapAlignment.start,
-                                  children: [
-                                    OptionButton(
-                                      icon: AppSvgs.home,
-                                      label: "Home",
-                                      isSelected: true,
-                                      arrowDirection:
-                                          OptionArrowDirection.forward,
-                                      onPressed: () {},
+                              SizedBox(height: 6),
+                              if (!_showDestinationSuggestions &&
+                                  !_showPickupSuggestions)
+                                const SizedBox(height: 12),
+                              if (!_showDestinationSuggestions &&
+                                  !_showPickupSuggestions)
+                                // Option buttons
+                                SizedBox(
+                                  width: double.infinity,
+                                  // height: 60, // adjust height as needed
+                                  child: SingleChildScrollView(
+                                    scrollDirection: Axis.horizontal,
+                                    child: Row(
+                                      children: [
+                                        OptionButton(
+                                          icon: AppSvgs.home,
+                                          label: "Home",
+                                          isSelected: true,
+                                          arrowDirection:
+                                              OptionArrowDirection.forward,
+                                          onPressed: () {},
+                                        ),
+
+                                        OptionButton(
+                                          icon: AppSvgs.work,
+                                          label: "Work",
+                                          isSelected: true,
+                                          arrowDirection:
+                                              OptionArrowDirection.forward,
+                                          onPressed: () {},
+                                        ),
+                                        OptionButton(
+                                          icon: AppSvgs.star,
+                                          label: "Favourite",
+                                          isSelected: true,
+                                          arrowDirection:
+                                              OptionArrowDirection.forward,
+                                          onPressed: () {},
+                                        ),
+                                      ],
                                     ),
-                                    OptionButton(
-                                      icon: AppSvgs.work,
-                                      label: "Work",
-                                      isSelected: true,
-                                      arrowDirection:
-                                          OptionArrowDirection.forward,
-                                      onPressed: () {},
-                                    ),
-                                    OptionButton(
-                                      icon: AppSvgs.star,
-                                      label: "Favourite",
-                                      isSelected: true,
-                                      arrowDirection:
-                                          OptionArrowDirection.forward,
-                                      onPressed: () {},
-                                    ),
-                                  ],
+                                  ),
                                 ),
-                              ),
+
                               const SizedBox(height: 5),
                             ],
                           ),
                         ),
 
                         CustomDivider(),
+                        const SizedBox(height: 12),
+
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 20),
                           child: Column(
                             children: [
-                              const SizedBox(height: 24),
-                              // Suggestions or Recent Locations
                               _buildSuggestions(),
                               const SizedBox(height: 20),
                               // Continue button
@@ -619,6 +624,7 @@ class _RideBookingScreenState extends ConsumerState<RideBookingScreen> {
                                 onPressed: _navigateToChooseRideScreen,
                                 child: const Text("Continue"),
                               ),
+                              const SizedBox(height: 20),
                             ],
                           ),
                         ),
@@ -638,11 +644,13 @@ class _RecentLocationTile extends StatelessWidget {
   final String title;
   final String subtitle;
   final String distance;
+  final VoidCallback onTap; // Add this line
 
   const _RecentLocationTile({
     required this.title,
     required this.subtitle,
     required this.distance,
+    required this.onTap, // Add this line
   });
 
   @override
@@ -650,6 +658,7 @@ class _RecentLocationTile extends StatelessWidget {
     return Column(
       children: [
         ListTile(
+          onTap: onTap, // Add this line
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 8,
             vertical: 4,
@@ -732,12 +741,14 @@ class SuggestionsList extends ConsumerWidget {
           height: 0.2,
           thickness: 0.8,
           color: Color(0xFFE0E0E0),
-          indent: 50,
+          indent: 10,
           endIndent: 12,
         ),
         itemBuilder: (context, index) {
           final suggestion = suggestions[index];
           return ListTile(
+            dense: true,
+            visualDensity: VisualDensity.compact,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 8,
               vertical: 4,
@@ -769,7 +780,7 @@ class SuggestionsList extends ConsumerWidget {
               ),
             ),
             trailing: Text(
-              "${(double.tryParse("${suggestion.distance}") ?? 0) / 1000 < 0.01 ? '' : ((double.tryParse("${suggestion.distance}") ?? 0) / 1000).toStringAsFixed(2)}Km",
+              "${formatDistance(suggestion.distance)}",
               style: const TextStyle(
                 fontFamily: "SF UI Display",
                 fontWeight: FontWeight.w500,

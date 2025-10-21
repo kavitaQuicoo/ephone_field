@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:quicoo_driver_app/core/helpers/formated_distance_utils.dart.dart';
 import 'package:stepper_list_view/stepper_list_view.dart';
 import 'package:quicoo_driver_app/features/bookRide/provider/selected_locations_provider.dart';
 
@@ -17,9 +18,13 @@ class LocationStepper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final List<StepperItemData> stepperData = [];
+    double cumulativeDistance = 0;
 
     // Pickup
     if (locationsState.pickup != null) {
+      final pickupDistance =
+          double.tryParse(locationsState.pickup!.distance ?? '0') ?? 0;
+      cumulativeDistance += pickupDistance;
       stepperData.add(
         StepperItemData(
           id: 'pickup',
@@ -28,7 +33,7 @@ class LocationStepper extends StatelessWidget {
             'address': locationsState.pickup!.address ?? '',
             'color': Colors.green,
             'number': null,
-            'distance': locationsState.pickup!.distance,
+            'distance': cumulativeDistance.toString(),
           },
         ),
       );
@@ -37,6 +42,8 @@ class LocationStepper extends StatelessWidget {
     // Stops
     for (int i = 0; i < locationsState.stops.length; i++) {
       final stop = locationsState.stops[i];
+      final stopDistance = double.tryParse(stop.distance ?? '0') ?? 0;
+      cumulativeDistance += stopDistance;
       stepperData.add(
         StepperItemData(
           id: 'stop_$i',
@@ -45,7 +52,7 @@ class LocationStepper extends StatelessWidget {
             'address': stop.address ?? '',
             'color': Colors.orange,
             'number': '${i + 1}',
-            'distance': stop.distance,
+            'distance': cumulativeDistance.toString(),
           },
         ),
       );
@@ -53,6 +60,9 @@ class LocationStepper extends StatelessWidget {
 
     // Destination
     if (locationsState.destination != null) {
+      final destDistance =
+          double.tryParse(locationsState.destination!.distance ?? '0') ?? 0;
+      cumulativeDistance += destDistance;
       stepperData.add(
         StepperItemData(
           id: 'destination',
@@ -61,7 +71,7 @@ class LocationStepper extends StatelessWidget {
             'address': locationsState.destination!.address ?? '',
             'color': Colors.red,
             'number': null,
-            'distance': locationsState.destination!.distance,
+            'distance': cumulativeDistance.toString(),
           },
         ),
       );
@@ -84,13 +94,10 @@ class LocationStepper extends StatelessWidget {
             preferredSize: const Size(12, 12),
             child: Center(
               child: Container(
-                margin: EdgeInsets.only(top:4, bottom:7),
+                margin: EdgeInsets.only(top: 4, bottom: 7),
                 width: 12,
                 height: 12,
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                ),
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
                 alignment: Alignment.center,
                 child: number != null
                     ? Text(
@@ -124,7 +131,7 @@ class LocationStepper extends StatelessWidget {
               // Title + Address
               Expanded(
                 child: Padding(
-                  padding:  EdgeInsets.only(left: 10),
+                  padding: EdgeInsets.only(left: 10),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -193,7 +200,7 @@ class LocationDistanceWidget extends StatelessWidget {
       ),
       child: Center(
         child: Text(
-          "${double.tryParse(distance) != null ? (double.parse(distance) / 1000).toStringAsFixed(2) : distance} Km",
+          "${formatDistance(distance)}",
           style: const TextStyle(
             fontWeight: FontWeight.w500,
             fontSize: 12,

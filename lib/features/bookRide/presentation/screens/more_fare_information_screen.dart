@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:quicoo_driver_app/core/constants/app_constants.dart';
 import 'package:quicoo_driver_app/core/constants/app_styles.dart';
 import 'package:quicoo_driver_app/core/navigation/routes.dart';
-import 'package:quicoo_driver_app/features/bookRide/provider/ride_estimate_provider.dart';
+import 'package:quicoo_driver_app/core/utils/vehicle_assets.dart';
 import 'package:quicoo_driver_app/features/bookRide/provider/selected_vehicle_provider.dart';
 import 'package:quicoo_driver_app/features/bookRide/models/vehicle.dart';
 import 'package:quicoo_driver_app/features/map/nb_mp_widget.dart';
@@ -22,13 +22,11 @@ class FareInfoScreen extends ConsumerStatefulWidget {
 class _FareRow extends StatelessWidget {
   final String label;
   final dynamic amount;
-  final bool isBold;
 
   const _FareRow({
     Key? key,
     required this.label,
     required this.amount,
-    this.isBold = false,
   }) : super(key: key);
 
   String _formatAmount(dynamic amount) {
@@ -45,13 +43,11 @@ class _FareRow extends StatelessWidget {
         children: [
           Text(
             label,
-            style: TextStyle(
-              fontFamily:
-                  "SF UI Display", // 👈 make sure font added in pubspec.yaml
-              fontWeight: FontWeight.w500, // 👈 500 = medium
+            style: const TextStyle(
+              fontFamily: "SF UI Display",
+              fontWeight: FontWeight.w500,
               fontSize: 14,
-
-              letterSpacing: 0, // 👈 letter-spacing
+              letterSpacing: 0,
             ),
           ),
           Text(_formatAmount(amount), style: AppStyles.bodyText2),
@@ -65,77 +61,43 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
   late final PageController _pageController;
   int _currentVehicleIndex = 0;
   List<Vehicle> vehicles = [];
+  int _actualIndex = 0; // For infinite scroll
 
   @override
   void initState() {
     super.initState();
-    final List<Vehicle> vehiclesList = widget.extraData?['vehicle'];
 
-    vehicles = vehiclesList;
+    vehicles = List<Vehicle>.from(widget.extraData?['vehicle'] ?? []);
 
-    final selectedVehicle = widget.extraData?['selectedVehicle'];
-    _currentVehicleIndex = selectedVehicle != null
-        ? vehicles.indexOf(selectedVehicle)
-        : 0;
+    final selectedVehicleIndex = widget.extraData?['selectedVehicleIndex'] as int? ?? 0;
+    _currentVehicleIndex = selectedVehicleIndex;
+    _actualIndex = selectedVehicleIndex;
+    
     if (_currentVehicleIndex < 0) _currentVehicleIndex = 0;
+    if (_actualIndex < 0) _actualIndex = 0;
 
-    _pageController = PageController(initialPage: _currentVehicleIndex);
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _updateFareEstimate();
-    });
+    // Start at a high number to enable infinite scrolling
+    final initialPage = vehicles.isEmpty ? 0 : (10000 + _currentVehicleIndex);
+    _pageController = PageController(initialPage: initialPage);
   }
 
-  void _updateFareEstimate() {
-    if (widget.extraData?['request'] != null && vehicles.isNotEmpty) {
-      final request = Map<String, dynamic>.from(widget.extraData!['request']);
-      request['vehicleGuid'] = vehicles[_currentVehicleIndex].vehicleGuid;
-      ref.read(rideEstimateProvider.notifier).getFareEstimate(request);
-    }
-  }
-
-  String _getVehicleAsset(String type) {
-    switch (type.toLowerCase()) {
-      case 'q-comfort':
-        return 'assets/images/q_comfort.png';
-      case 'q-xl':
-        return 'assets/images/q_xl.png';
-      case 'q-lux':
-        return 'assets/images/q_lux.png';
-      case 'q-bussiness':
-        return 'assets/images/bussiness.png';
-      default:
-        return 'assets/images/q_comfort.png';
-    }
-  }
+ 
 
   void _onPreviousVehicle() {
-    if (_currentVehicleIndex > 0) {
-      final newIndex = _currentVehicleIndex - 1;
-      setState(() {
-        _currentVehicleIndex = newIndex;
-      });
-      _pageController.animateToPage(
-        newIndex,
+    if (vehicles.isNotEmpty) {
+      _pageController.previousPage(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
       );
-      _updateFareEstimate(); // <-- call API and update data
     }
   }
 
   void _onNextVehicle() {
-    if (_currentVehicleIndex < vehicles.length - 1) {
-      final newIndex = _currentVehicleIndex + 1;
-      setState(() {
-        _currentVehicleIndex = newIndex;
-      });
-      _pageController.animateToPage(
-        newIndex,
+    if (vehicles.isNotEmpty) {
+      _pageController.nextPage(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
       );
-      _updateFareEstimate(); // <-- call API and update data
     }
   }
 
@@ -146,46 +108,33 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final fareEstimateState = ref.watch(rideEstimateProvider);
-
-    if (fareEstimateState.isLoading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
-
-    if (fareEstimateState.error != null) {
-      return Scaffold(body: Center(child: Text(fareEstimateState.error!)));
-    }
-
-    final fareBreakdown = fareEstimateState.data?['fareBreakdown'];
-    final vehicleType = fareEstimateState.data?['vehicleType'];
-    final distance = fareEstimateState.data?['distance'];
-
-    final estimatedDuration = fareEstimateState.data?['estimatedDuration'];
+    final vehicle = vehicles.isEmpty ? null : vehicles[_actualIndex];
+    final fareBreakdown = vehicle?.fareBreakdown ?? {};
 
     return Scaffold(
       backgroundColor: Colors.grey.shade200,
       body: Stack(
         children: [
-          // 🔹 Background map
-          Positioned.fill(
+          // Background map
+          SizedBox(
+            height: MediaQuery.of(context).size.height,
+            width: double.infinity,
             child: NbMapWidget(
               apiKey: AppConstants.nextBillionKey,
-              // onLocationPicked: (latlng) {},
+              // showControls: true,
+              fitToRoute: true,
             ),
           ),
 
-          // 🔹 Bottom Sheet Card
+          // Bottom sheet card
           Align(
             alignment: Alignment.bottomCenter,
             child: SingleChildScrollView(
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 35,
-                  vertical: 12,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 35, vertical: 12),
                 decoration: BoxDecoration(
                   color: const Color(0xffF1F1F1),
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withOpacity(0.1),
@@ -197,6 +146,7 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // Vehicle Carousel Card
                     Container(
                       width: double.infinity,
                       margin: const EdgeInsets.only(top: 30),
@@ -210,164 +160,141 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
                         children: [
                           Padding(
                             padding: const EdgeInsets.only(top: 70),
-                            child: Column(
-                              children: [
-                                SizedBox(
-                                  height: 50,
-                                  child: vehicles.isEmpty
-                                      ? const Center(
-                                          child: Text('No vehicles available'),
-                                        )
-                                      : PageView.builder(
-                                          controller: _pageController,
-                                          itemCount: vehicles.length,
-                                          onPageChanged: (index) {
-                                            if (index >= 0 &&
-                                                index < vehicles.length) {
-                                              setState(() {
-                                                _currentVehicleIndex = index;
-                                                ref
-                                                    .read(
-                                                      selectedVehicleProvider
-                                                          .notifier,
-                                                    )
-                                                    .setVehicle(
-                                                      vehicles[index],
-                                                    );
-                                                _updateFareEstimate();
-                                              });
-                                            }
-                                          },
-                                          itemBuilder: (context, index) {
-                                            if (index >= vehicles.length)
-                                              return const SizedBox();
-                                            final vehicle = vehicles[index];
-                                            return Column(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
+                            child: SizedBox(
+                              height: 50,
+                              child: vehicles.isEmpty
+                                  ? const Center(child: Text('No vehicles available'))
+                                  : PageView.builder(
+                                      controller: _pageController,
+                                      itemCount: null, // Infinite items
+                                      onPageChanged: (index) {
+                                        setState(() {
+                                          _actualIndex = index % vehicles.length;
+                                          _currentVehicleIndex = _actualIndex;
+                                         
+                                        });
+                                      },
+                                      itemBuilder: (context, index) {
+                                        final actualIndex = index % vehicles.length;
+                                        final vehicle = vehicles[actualIndex];
+                                        return Column(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            Row(
+                                              mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                // Inside your widget:
-                                                Row(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: [
-                                                    Text(
-                                                      "$vehicleType   |   ",
-                                                      style: TextStyle(
-                                                        fontFamily:
-                                                            'SF UI Display',
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                        fontStyle:
-                                                            FontStyle.normal,
-                                                        fontSize: 20,
-                                                        color: Colors.black,
-                                                      ),
-                                                    ),
-                                                    SvgPicture.asset(
-                                                      'assets/svg/forMe.svg', // Path to your custom SVG
-                                                      width: 10,
-                                                      height:
-                                                          10, // Adjust size as needed
-                                                    ),
-                                                    SizedBox(
-                                                      width: 4,
-                                                    ), // small spacing between icon and number
-                                                    Text(
-                                                      "${vehicle.maxPassengers}",
-                                                      style: TextStyle(
-                                                        fontFamily:
-                                                            'SF UI Display',
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                        fontStyle:
-                                                            FontStyle.normal,
-                                                        fontSize: 20,
-                                                        height: 1.4,
-                                                        letterSpacing: 0,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-
                                                 Text(
-                                                  vehicle.vehicleDesc.isEmpty
-                                                      ? 'Everyday simple rides'
-                                                      : vehicle.vehicleDesc,
-                                                  style: AppStyles.bodyText2,
+                                                  "${vehicle.vehicleType}   |   ",
+                                                  style: const TextStyle(
+                                                    fontFamily: 'SF UI Display',
+                                                    fontWeight: FontWeight.w600,
+                                                    fontSize: 20,
+                                                    color: Colors.black,
+                                                  ),
+                                                ),
+                                                SvgPicture.asset(
+                                                  'assets/svg/forMe.svg',
+                                                  width: 10,
+                                                  height: 10,
+                                                ),
+                                                const SizedBox(width: 4),
+                                                Text(
+                                                  "${vehicle.maxPassengers}",
+                                                  style: const TextStyle(
+                                                    fontFamily: 'SF UI Display',
+                                                    fontWeight: FontWeight.w600,
+                                                    fontSize: 20,
+                                                    height: 1.4,
+                                                  ),
                                                 ),
                                               ],
-                                            );
-                                          },
-                                        ),
-                                ),
-
-                                // 🔹 Dashed line only at bottom
-                              ],
+                                            ),
+                                            Text(
+                                              vehicle.vehicleDesc.isEmpty
+                                                  ? 'Everyday simple rides'
+                                                  : vehicle.vehicleDesc,
+                                              style: AppStyles.bodyText2,
+                                            ),
+                                          ],
+                                        );
+                                      },
+                                    ),
                             ),
                           ),
 
-                          // 🔹 Vehicle Image
+                          // Vehicle image
                           Positioned(
                             top: -60,
                             left: 0,
                             right: 0,
                             child: Center(
-                              child: Image.asset(
-                                _getVehicleAsset(
-                                  vehicles[_currentVehicleIndex].vehicleType,
-                                ),
+                              child: vehicle != null ? Image.asset(
+                                VehicleAssets.getAsset(vehicle.vehicleType),
                                 height: 150,
                                 fit: BoxFit.contain,
-                              ),
+                              ) : Container(),
                             ),
                           ),
 
-                          // 🔹 Left Arrow
+                          // Left arrow
                           Positioned(
                             top: 37,
                             left: -25,
                             child: GestureDetector(
-                              onTap: () {
-                                if (_currentVehicleIndex > 0) {
-                                  _onPreviousVehicle();
-                                }
-                              },
-                              child: CircleAvatar(
-                                radius: 18,
-                                backgroundColor: Colors.white,
-                                child: Icon(
-                                  Icons.chevron_left,
-                                  size: 22,
-                                  color: _currentVehicleIndex > 0
-                                      ? Colors.black
-                                      : Colors.grey,
+                              onTap: _onPreviousVehicle,
+                              child: Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.1),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: GestureDetector(
+                                  onTap: _onPreviousVehicle,
+                                  child: Icon(
+                                    Icons.chevron_left,
+                                    size: 22,
+                                    color: Colors.black,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
 
-                          // 🔹 Right Arrow
+                          // Right arrow
                           Positioned(
                             top: 37,
                             right: -25,
                             child: GestureDetector(
-                              onTap: () {
-                                if (_currentVehicleIndex <
-                                    vehicles.length - 1) {
-                                  _onNextVehicle();
-                                }
-                              },
-                              child: CircleAvatar(
-                                radius: 18,
-                                backgroundColor: Colors.white,
-                                child: Icon(
-                                  Icons.chevron_right,
-                                  size: 22,
-                                  color:
-                                      _currentVehicleIndex < vehicles.length - 1
-                                      ? Colors.black
-                                      : Colors.grey,
+                              onTap: _onNextVehicle,
+                              child: Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.1),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: GestureDetector(
+                                  onTap: _onNextVehicle,
+                                  child: Icon(
+                                    Icons.chevron_right,
+                                    size: 22,
+                                    color: Colors.black,
+                                  ),
                                 ),
                               ),
                             ),
@@ -375,14 +302,10 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
                         ],
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: CustomPaint(
-                        painter: _DashedLinePainter(),
-                        child: SizedBox(height: 1, width: double.infinity),
-                      ),
-                    ),
-                    // 🔹 Fare Breakdown Card
+
+                    const SizedBox(height: 20),
+
+                    // Fare Breakdown Card
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
@@ -391,89 +314,43 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
                       ),
                       child: Column(
                         children: [
-                          // Total fare
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                "Fare",
-                                style: AppStyles.bodyText1.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              Text(
-                                _formatAmount(
-                                  fareBreakdown?['summary']?['totalFare'],
-                                ),
-                                style: AppStyles.bodyText1.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
+                              Text("Fare", style: AppStyles.bodyText1.copyWith(fontWeight: FontWeight.w700)),
+                              Text(_formatAmount(fareBreakdown['summary']?['totalFare']),
+                                  style: AppStyles.bodyText1.copyWith(fontWeight: FontWeight.w700)),
                             ],
                           ),
                           const SizedBox(height: 12),
-
                           CustomPaint(
                             painter: _DashedLinePainter(),
-                            child: SizedBox(height: 1, width: double.infinity),
+                            child: const SizedBox(height: 1, width: double.infinity),
                           ),
                           const SizedBox(height: 12),
 
-                          // Show only API fields
-                          if (fareBreakdown != null) ...[
-                            _FareRow(
-                              label: 'Fare',
-                              amount: fareBreakdown['baseCharges']?['baseFare'],
-                            ),
-                            _FareRow(
-                              label: 'Estimated Tolls',
-                              amount:
-                                  fareBreakdown['usageCharges']?['tollCharges'],
-                            ),
-                            _FareRow(
-                              label: 'Platform Fee',
-                              amount:
-                                  fareBreakdown['platformFees']?['bookingFee'],
-                            ),
-                            _FareRow(
-                              label: 'Govt Levy',
-                              amount: fareBreakdown['taxes']?['govtLevy'],
-                            ),
-                            _FareRow(
-                              label: 'Fuel Surcharge',
-                              amount:
-                                  fareBreakdown['usageCharges']?['fuelSurcharge'],
-                            ),
-                            _FareRow(
-                              label: 'Trip Handling Fee',
-                              amount:
-                                  fareBreakdown['platformFees']?['handlingFee'],
-                            ),
-                            // GST only if present and > 0
+                          if (fareBreakdown.isNotEmpty) ...[
+                            _FareRow(label: 'Fare', amount: fareBreakdown['baseCharges']?['baseFare']),
+                            _FareRow(label: 'Estimated Tolls', amount: fareBreakdown['usageCharges']?['tollCharges']),
+                            _FareRow(label: 'Platform Fee', amount: fareBreakdown['platformFees']?['bookingFee']),
+                            _FareRow(label: 'Govt Levy', amount: fareBreakdown['taxes']?['govtLevy']),
+                            _FareRow(label: 'Fuel Surcharge', amount: fareBreakdown['usageCharges']?['fuelSurcharge']),
+                            _FareRow(label: 'Trip Handling Fee', amount: fareBreakdown['platformFees']?['handlingFee']),
                             if (fareBreakdown['taxes']?['gstAmount'] != null &&
                                 fareBreakdown['taxes']?['gstAmount'] > 0)
-                              _FareRow(
-                                label: 'GST',
-                                amount: fareBreakdown['taxes']?['gstAmount'],
-                              ),
+                              _FareRow(label: 'GST', amount: fareBreakdown['taxes']?['gstAmount']),
                           ],
 
-                          Divider(color: Colors.grey.shade300, height: 24),
+                          const Divider(height: 24, color: Colors.grey),
 
-                          // Learn more link
                           GestureDetector(
                             onTap: () {
-                              final fareEstimateState = ref.read(
-                                rideEstimateProvider,
-                              );
-                              if (fareEstimateState.data != null) {
+                              if (vehicle != null) {
                                 context.push(
-                                  AppRoutes.fareBreakUpScreen
-                                      .withLeadingSlash(),
+                                  AppRoutes.fareBreakUpScreen.withLeadingSlash(),
                                   extra: {
-                                    'vehicle': vehicles[_currentVehicleIndex],
-                                    'fareBreakdown': fareEstimateState
-                                        .data?['fareBreakdown'],
+                                    'vehicle': vehicle,
+                                    'fareBreakdown': fareBreakdown,
                                   },
                                 );
                               }
@@ -482,20 +359,15 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
                               children: [
                                 Text(
                                   "Learn more about your fare",
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w500,
                                     color: Colors.blue,
                                     decoration: TextDecoration.underline,
                                   ),
                                 ),
-                                SizedBox(width: 6),
-
-                                SvgPicture.asset(
-                                  'assets/svg/fareinfo.svg', // Path to your custom SVG
-                                  width: 20, // Adjust size as needed
-                                  height: 20,
-                                ),
+                                const SizedBox(width: 6),
+                                SvgPicture.asset('assets/svg/fareinfo.svg', width: 20, height: 20),
                               ],
                             ),
                           ),
@@ -505,49 +377,26 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
 
                     const SizedBox(height: 20),
 
-                    // 🔹 Done Button
+                    // Done Button
                     SafeArea(
-                      child: SizedBox(
+                      child: Container(
                         width: double.infinity,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 8,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
                         child: ElevatedButton(
                           onPressed: () {
-                            final updatedVehicle = Vehicle(
-                              vehicleGuid:
-                                  vehicles[_currentVehicleIndex].vehicleGuid ??
-                                  '',
-                              vehicleType:
-                                  vehicles[_currentVehicleIndex].vehicleType ??
-                                  '',
-                              vehicleDesc:
-                                  '${fareEstimateState.data?['estimatedDuration'] ?? ''}',
-                              maxPassengers:
-                                  vehicles[_currentVehicleIndex].maxPassengers,
-                              baseFare:
-                                  fareBreakdown['baseCharges']?['baseFare'] ??
-                                  0.0,
-                              driversCount: 1,
-                              estimatedFare:
-                                  fareBreakdown?['summary']?['totalFare'] ??
-                                  0.0,
-                            );
-
-                            // Update state
-                            ref
-                                .read(selectedVehicleProvider.notifier)
-                                .setVehicle(updatedVehicle);
-
-                            ref
-                                .read(selectedEstimateGuidProvider.notifier)
-                                .setEstimateGuid(
-                                  fareEstimateState.data?['estimateGuid'] ?? '',
-                                );
-                            context.push(
-                              AppRoutes.rideConfirmScreen.withLeadingSlash(),
-                            );
+                          context.pop();
                           },
                           style: AppStyles.primaryButton,
-
-                          child: Text("Done"),
+                          child: const Text("Done"),
                         ),
                       ),
                     ),
@@ -557,26 +406,6 @@ class _FareInfoScreenState extends ConsumerState<FareInfoScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  /// 🔹 Reusable Nav Arrow
-  Widget _navArrow({
-    required VoidCallback onTap,
-    required bool enabled,
-    required IconData icon,
-  }) {
-    return GestureDetector(
-      onTap: enabled ? onTap : null,
-      child: CircleAvatar(
-        radius: 18,
-        backgroundColor: Colors.white,
-        child: Icon(
-          icon,
-          size: 22,
-          color: enabled ? Colors.black : Colors.grey,
-        ),
       ),
     );
   }

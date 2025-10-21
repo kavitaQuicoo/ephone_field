@@ -71,6 +71,14 @@ class CancelRideNotifier extends StateNotifier<CancelRideState> {
           'endReason': endReason,
         },
       );
+      var data={
+         'rideGuid': rideGuid,
+          'endWaypointIndex': endWaypointIndex,
+          'endCoordinate': endCoordinate,
+          'endReason': endReason,
+
+      };
+      print("====dtaa $data");
 
       debugPrint('✅ Response Status: ${response.statusCode}');
       debugPrint('✅ Response Data: ${response.data}');

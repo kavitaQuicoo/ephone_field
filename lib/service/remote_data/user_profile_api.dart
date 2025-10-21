@@ -1,14 +1,17 @@
 import 'package:dio/dio.dart';
+import 'package:get_it/get_it.dart';
 import 'package:quicoo_driver_app/core/api/api_requests.dart';
 import 'package:core/core.dart';
 import 'package:quicoo_driver_app/core/api/api_service.dart';
+import 'package:quicoo_driver_app/features/auth/auth_local_storage_datasource.dart';
 import 'package:quicoo_driver_app/features/profile/i_user_profile_api.dart';
-import 'package:quicoo_driver_app/models/app_user_model.dart';
+import 'package:quicoo_driver_app/features/profile/models/user_modal.dart';
 import 'package:quicoo_driver_app/core/logging/custom_logger.dart';
 import 'package:quicoo_driver_app/features/profile/models/profile_verify.dart';
 import 'package:quicoo_driver_app/features/profile/models/update_profile.dart';
 import 'package:quicoo_driver_app/injection_container.dart';
 import 'package:quicoo_driver_app/features/profile/models/otp_resend_model.dart';
+
 
 class UserProfileApi implements IUserProfileApi {
   UserProfileApi();
@@ -20,6 +23,7 @@ class UserProfileApi implements IUserProfileApi {
       DioMethod.put,
       param: param.toJson(),
       fromJson: (data) {
+        
         sl.get<AppLogger>().logger.d(data['otpMobile']);
         sl.get<AppLogger>().logger.d(data['otpEmail']);
         return AppUserModel.fromJson(data);
@@ -46,71 +50,65 @@ class UserProfileApi implements IUserProfileApi {
       DioMethod.post,
       param: {"type": type},
       fromJson: (data) {
+
+  
         sl.get<AppLogger>().logger.d(data['otpMobile']);
         sl.get<AppLogger>().logger.d(data['otpEmail']);
         return OtpResendModel.fromJson(data);
       },
     );
-   
+  
   }
 
   @override
-  Future<ApiResponse<String>> uploadProfilePicture(FormData formData) async {
-    return await APIService.instance.request(
+Future<ApiResponse> uploadProfilePicture(FormData formData) async {
+  try {
+    final dio = Dio();
+    dio.options.baseUrl = APIService.instance.baseUrl;
+
+    final authStorage = GetIt.I<IAuthLocalStorageService>();
+    var token = authStorage.getAccessToken();
+    dio.options.headers = {'Authorization': 'Bearer $token'};
+  
+
+    final response = await dio.post(
       ApiRequest.uploadProfilePicture,
-      DioMethod.post,
-      formData: formData,
-      fromJson: (data) {
-        return data['profilePic'];
-      },
+      data: formData,
     );
+  
+
+    if (response.data is Map) {
+      final code = response.data['responseCode'];
+      final data = response.data['data'];
+
+     
+      if (code == 200) {
+        
+        return ApiResponse(
+          data: data,
+          message: response.data['message'] ?? 'Profile picture uploaded successfully',
+          responseCode: code,
+        );
+      } else {
+        return ApiResponse(
+          data: null,
+          message: response.data['message'] ?? 'Failed to upload profile picture',
+          responseCode: code,
+        );
+      }
+    }
+
+    return ApiResponse(
+      message: "Could not process the server response",
+      responseCode: 400,
+    );
+  } catch (e) {
+    
+    return ApiResponse(data: null, message: e.toString(), responseCode: 500);
   }
+}
 
-  // @override
-  // Future<Either<Failure, ProfileEntity>> updateProfile(
-  //   ProfileParam param,
-  // ) async {
-  //   if (await networkInfo.isConnected) {
-  //     try {
-  //       final response = await profileRemoteDataSource.updateProfile(param);
-  //       return Right(response);
-  //     } on ServerException catch (e) {
-  //       return Left(ServerFailure(e.serverMessage ?? e.type));
-  //     }
-  //   } else {
-  //     return Left(NoInternetFailure());
-  //   }
-  // }
 
-  // @override
-  // Future<Either<Failure, void>> verifyProfile(
-  //   ProfileVerificationParams param,
-  // ) async {
-  //   if (await networkInfo.isConnected) {
-  //     try {
-  //       await profileRemoteDataSource.verifyProfile(param);
-  //       return Right(null);
-  //     } on ServerException catch (e) {
-  //       return Left(ServerFailure(e.serverMessage ?? e.type));
-  //     }
-  //   } else {
-  //     return Left(NoInternetFailure());
-  //   }
-  // }
-
-  // @override
-  // Future<Either<Failure, void>> resendOtpProfile(String type) async {
-  //   if (await networkInfo.isConnected) {
-  //     try {
-  //       await profileRemoteDataSource.resendOtpProfile(type);
-  //       return Right(null);
-  //     } on ServerException catch (e) {
-  //       return Left(ServerFailure(e.serverMessage ?? e.type));
-  //     }
-  //   } else {
-  //     return Left(NoInternetFailure());
-  //   }
-  // }
 
   @override
   Future<ApiResponse<AppUserModel>> getProfile() async {
@@ -118,6 +116,8 @@ class UserProfileApi implements IUserProfileApi {
       ApiRequest.getProfile,
       DioMethod.get,
       fromJson: (data) {
+        print("====data from get profile=== $data");
+      
         return AppUserModel.fromJson(data);
       },
     );

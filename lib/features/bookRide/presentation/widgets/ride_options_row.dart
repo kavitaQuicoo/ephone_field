@@ -39,8 +39,8 @@ class RideOptionsRow extends ConsumerWidget {
            icon: AppSvgs.forMe,
             label: rideOptions.selectedRiderType,
             arrowDirection: OptionArrowDirection.down,
-            // onPressed: onRiderTypePressed ?? () {},
-              onPressed:(){},
+            onPressed: onRiderTypePressed ?? () {},
+              // onPressed:(){},
           ),
       ],
     );

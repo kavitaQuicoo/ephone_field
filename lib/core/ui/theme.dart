@@ -33,6 +33,15 @@ class AppTheme {
     scaffoldBackgroundColor: scaffoldColor,
     brightness: Brightness.light,
 
+     snackBarTheme: SnackBarThemeData(
+      backgroundColor: Color(0xFFF5BC2F),
+      contentTextStyle: TextStyle(
+        fontSize: 18,
+        color: Color(0xFF212121),
+      ),
+      behavior: SnackBarBehavior.fixed, // full width
+    ),
+
     // AppBar Theme
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.white,
@@ -76,7 +85,7 @@ class AppTheme {
       fillColor: Colors.white,
       contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
       isDense: true,
-      floatingLabelBehavior: FloatingLabelBehavior.always,
+      // floatingLabelBehavior: FloatingLabelBehavior.always,
       alignLabelWithHint: true,
       prefixIconColor: gray600,
       suffixIconColor: gray600,

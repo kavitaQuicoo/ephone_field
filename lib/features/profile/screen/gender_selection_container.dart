@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 class GenderSelectionContainer extends StatefulWidget {
+  final String? selectedGender;
   final ValueChanged<String?> onGenderSelected;
 
   const GenderSelectionContainer({
     super.key,
     required this.onGenderSelected,
+    this.selectedGender,
   });
 
   @override
@@ -14,6 +16,12 @@ class GenderSelectionContainer extends StatefulWidget {
 }
 
 class _GenderSelectionContainerState extends State<GenderSelectionContainer> {
+  @override
+  void initState() {
+    selectedGender = widget.selectedGender;
+    super.initState();
+  }
+
   String? selectedGender;
   final List<String> genders = ['Male', 'Female', 'Other'];
 
@@ -32,7 +40,7 @@ class _GenderSelectionContainerState extends State<GenderSelectionContainer> {
               fontSize: 14,
               fontWeight: FontWeight.w500,
               letterSpacing: 0.5,
-              color: Color(0xFF4D4D4D),
+              color: Color(0xFF212121),
             ),
           ),
           SizedBox(height: 12),

@@ -29,8 +29,15 @@ class DocumentListItemWidget extends StatelessWidget {
     return Container(
       decoration: documentStatus != null
           ? BoxDecoration(
-              color: const Color.fromRGBO(191, 250, 57, 0.2),
-              border: Border.all(color: Color(0xFFBFFA39), width: 2),
+              color: documentStatus == DocumentStatus.rejected
+                  ? AppColors.orange_500.withAlpha(20)
+                  : AppColors.green_500.withAlpha(20),
+              border: Border.all(
+                color: documentStatus == DocumentStatus.rejected
+                    ? AppColors.orange_500
+                    : AppColors.green_500,
+                width: 2,
+              ),
               borderRadius: BorderRadius.circular(8),
             )
           : null,
@@ -44,9 +51,7 @@ class DocumentListItemWidget extends StatelessWidget {
                 style:
                     subtitleStyle ??
                     TextStyle(
-                      color: documentStatus != null
-                          ? AppColors.green_600
-                          : AppColors.grey_300,
+                      color: AppColors.grey_300,
                       fontSize: 12.px,
                       fontWeight: FontWeight.w400,
                     ),
@@ -67,7 +72,9 @@ class DocumentListItemWidget extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFBFFA39),
+                  color: documentStatus == DocumentStatus.rejected
+                      ? AppColors.orange_500
+                      : AppColors.green_500,
                   border: Border.all(color: Color(0xFF4D4D4D)),
                   borderRadius: BorderRadius.circular(18),
                 ),

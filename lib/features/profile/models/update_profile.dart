@@ -2,7 +2,7 @@ class ProfileParam {
   String userGuid;
   String? firstName;
   String? lastName;
-  String? userPicture;
+  String? profilePic;
   String? gender;
   String? birthDate;
   String? countryCode;
@@ -19,7 +19,7 @@ class ProfileParam {
     required this.userGuid,
     this.firstName,
     this.lastName,
-    this.userPicture,
+    this.profilePic,
     this.gender,
     this.birthDate,
     this.countryCode,
@@ -40,7 +40,7 @@ class ProfileParam {
 
     if (firstName?.isNotEmpty == true) data['firstName'] = firstName;
     if (lastName?.isNotEmpty == true) data['lastName'] = lastName;
-    if (userPicture?.isNotEmpty == true) data['userPicture'] = userPicture;
+    if (profilePic?.isNotEmpty == true) data['profilePic'] = profilePic;
     if (gender?.isNotEmpty == true) data['gender'] = gender;
     if (birthDate?.isNotEmpty == true) data['birthDate'] = birthDate;
     if (countryCode?.isNotEmpty == true) data['countryCode'] = countryCode;

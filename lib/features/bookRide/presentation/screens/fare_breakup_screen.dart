@@ -126,7 +126,7 @@ class FareBreakupScreen extends ConsumerWidget {
                     "Time Rate",
                     fareBreakdown?['fareRules']?['timeRatePerMin'] != null
                         ? "\$${fareBreakdown?['fareRules']?['timeRatePerMin'].toStringAsFixed(2)}/ min"
-                        : "--",
+                        : "",
                   ),
                   _fareRow(
                     "Minimum Fare",
@@ -146,13 +146,13 @@ class FareBreakupScreen extends ConsumerWidget {
                     "Fuel Surcharge",
                     fareBreakdown?['fareRules']?['fuelRatePerKm'] != null
                         ? "\$${fareBreakdown?['fareRules']?['fuelRatePerKm'].toStringAsFixed(2)}/ km"
-                        : "--",
+                        : "",
                   ),
                   _fareRow(
                     "Distance Rate",
                     fareBreakdown?['usageCharges']?['distanceRate'] != null
                         ? "\$${fareBreakdown?['usageCharges']?['distanceRate'].toStringAsFixed(2)}/ km"
-                        : "--",
+                        : "",
                   ),
                   SizedBox(height: FigmaSizer.h(8)),
 
@@ -172,7 +172,7 @@ class FareBreakupScreen extends ConsumerWidget {
                   SizedBox(height: FigmaSizer.h(16)),
 
                   // 🔹 Waiting Fee (as per image)
-                  _fareRow("Waiting fee", "nil"),
+                  _fareRow("Waiting fee", ""),
 
                   const SizedBox(height: 8),
 
@@ -195,7 +195,7 @@ class FareBreakupScreen extends ConsumerWidget {
 
                   // 🔹 Notes
                   _sectionText(
-                    "Changes",
+                    "Charges",
                     "Before your ride begins, you’ll see an estimated fare calculated from the expected distance and duration. "
                         "Your final fare may adjust if tolls are incurred, stops are added, the route changes, or if unexpected delays like traffic occur.",
                   ),

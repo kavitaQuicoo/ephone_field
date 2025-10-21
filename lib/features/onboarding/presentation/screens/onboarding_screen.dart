@@ -59,38 +59,71 @@ class OnboardingScreen extends StatelessWidget {
             child: Container(
               width: 120.px,
               height: 120.px,
+              padding: EdgeInsets.all(8),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.white,
+                //color: AppColors.white,
                 border: Border.all(color: AppColors.green_500, width: 6.px),
               ),
-            ),
-          ),
-          Positioned(
-            bottom: 15.h,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(60.px),
-              onTap: () => context.push(AppRoutes.welcome.withLeadingSlash()),
-              child: Container(
-                padding: EdgeInsets.symmetric(
-                  vertical: 32.px,
-                  horizontal: 29.px,
-                ),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.grey_500,
-                ),
-                child: Text(
-                  'Go',
-                  style: TextStyle(
-                    fontSize: 26.px,
-                    color: AppColors.green_500,
-                    fontWeight: FontWeight.w700,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(60.px),
+                onTap: () => context.push(AppRoutes.welcome.withLeadingSlash()),
+                child: Container(
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.grey_500,
+                  ),
+                  child: Text(
+                    'Go',
+                    style: TextStyle(
+                      fontSize: 26.px,
+                      color: AppColors.green_500,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
+
+          // Positioned(
+          //   bottom: 14.h,
+          //   child: Container(
+          //     width: 120.px,
+          //     height: 120.px,
+          //     decoration: BoxDecoration(
+          //       shape: BoxShape.circle,
+          //       color: AppColors.white,
+          //       border: Border.all(color: AppColors.green_500, width: 6.px),
+          //     ),
+          //   ),
+          // ),
+          // Positioned(
+          //   bottom: 15.h,
+          //   child: InkWell(
+          //     borderRadius: BorderRadius.circular(60.px),
+          //     onTap: () => context.push(AppRoutes.welcome.withLeadingSlash()),
+          //     child: Container(
+          //       padding: EdgeInsets.symmetric(
+          //         vertical: 32.px,
+          //         horizontal: 29.px,
+          //       ),
+          //       decoration: BoxDecoration(
+          //         shape: BoxShape.circle,
+          //         color: AppColors.grey_500,
+          //       ),
+          //       child: Text(
+          //         'Go',
+          //         style: TextStyle(
+          //           fontSize: 26.px,
+          //           color: AppColors.green_500,
+          //           fontWeight: FontWeight.w700,
+          //         ),
+          //       ),
+          //     ),
+          //   ),
+          // ),
           Positioned(
             bottom: 10.h,
             child: SizedBox(

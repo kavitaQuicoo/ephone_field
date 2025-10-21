@@ -14,7 +14,6 @@ class LogoutButton extends StatelessWidget {
       child: TextButton(
         onPressed: () {
           GetIt.I<IAuthLocalStorageService>().clearToken();
-          GetIt.I<IAuthLocalStorageService>().clearLastOnboardingScreen();
           APIService.instance.setAccessToken(null);
           MyApp.restartApp(context);
         },
